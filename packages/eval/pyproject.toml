@@ -2,8 +2,15 @@
 name = "brainfm-eval"
 version = "0.0.1"
 description = "brainfm.eval (see docs/decisions/0002-namespace-packages.md)"
-requires-python = ">=3.11"
-dependencies = ["brainfm-core", "brainfm-data", "brainfm-models", "scikit-learn", "braindecode"]
+requires-python = ">=3.12"
+dependencies = [
+    "brainfm-core",
+    "brainfm-data",
+    "brainfm-models",
+    "scikit-learn",
+    "braindecode",
+    "neuralbench==0.4.0",
+]
 
 [build-system]
 requires = ["hatchling"]
