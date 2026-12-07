@@ -2,7 +2,7 @@
 name = "brainfm-models"
 version = "0.0.1"
 description = "brainfm.models (see docs/decisions/0002-namespace-packages.md)"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = ["brainfm-core", "torch"]
 
 [build-system]

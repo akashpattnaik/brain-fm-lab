@@ -1,6 +1,6 @@
 # Roadmap
 
-Status as of 2026-12-07: **Phase 0 nearly done.** Environment verified; ADR 0005 and 0006 are proposed and need approval.
+Status as of 2026-12-07: **Phase 0 nearly done.** NeuralBench debug runs pass on sleep staging (EEGNet on MPS, CBraMod probe on CPU). ADR 0005 and 0006 still proposed.
 Full detail: [project-plan.md](project-plan.md).
 
 ## Phases
@@ -19,8 +19,8 @@ Full detail: [project-plan.md](project-plan.md).
 
 ## Next steps
 1. Approve or amend ADR 0005 and 0006.
-2. Add `neuralbench` to `packages/eval`; run `neuralbench eeg sleep_stage --debug` to see whether it works on MPS.
-3. Download Sleep-EDF, export the split manifest to `splits/`, run EEGNet and the feature + LR baseline.
+2. Export the Sleep-EDF split manifest to `splits/`.
+3. Full EEGNet and feature + LR baselines (3 seeds), then time a CBraMod probe to decide laptop CPU vs Kaggle.
 
 ## Open questions
 - Free remote for DVC.
