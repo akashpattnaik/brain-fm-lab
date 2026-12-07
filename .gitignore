@@ -3,6 +3,10 @@
 !/data/.gitkeep
 *.edf
 *.nwb
+*.bdf
+*.fif
+*.lmdb
+*.pth
 *.zarr/
 *.ckpt
 *.pt
