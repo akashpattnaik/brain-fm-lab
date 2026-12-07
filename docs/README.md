@@ -1,0 +1,11 @@
+# Docs index
+- [roadmap.md](roadmap.md): phases, current status, next steps, open questions (**update every session**)
+- [tools.md](tools.md): libraries/tools chosen, why, and rejected alternatives
+- [compute.md](compute.md): laptop vs free cloud GPU notes
+- [licenses.md](licenses.md): model weight + dataset licenses and access requirements
+- [decisions/](decisions/): ADRs
+- [models/](models/), [datasets/](datasets/): one card each
+- [benchmarks/](benchmarks/): paper numbers vs reproduced, with config hash
+- [experiments/](experiments/): dated experiment logs
+- [conversations/](conversations/): curated Claude session summaries
+- [project-plan.md](project-plan.md): original approved plan (gaps analysis, scope)

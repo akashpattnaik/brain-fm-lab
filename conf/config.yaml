@@ -1,0 +1,6 @@
+# Hydra root config. Per-package config groups (dataset, preprocess, storage, model, task, train)
+# will ship inside their packages; this repo holds composition only. See docs/decisions.
+defaults:
+  - compute: laptop-mps
+  - _self_
+seed: 0

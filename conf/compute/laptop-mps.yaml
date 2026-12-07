@@ -1,0 +1,4 @@
+# @package compute
+name: laptop-mps
+device: mps
+num_workers: 2

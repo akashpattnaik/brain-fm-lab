@@ -1,0 +1,4 @@
+# @package compute
+name: kaggle
+device: cuda
+num_workers: 2

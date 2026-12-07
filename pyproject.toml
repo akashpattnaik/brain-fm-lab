@@ -1,0 +1,32 @@
+[project]
+name = "brain-fm-lab"
+version = "0.0.1"
+description = "Exploring EEG/iEEG foundation models: benchmarks + data management"
+requires-python = ">=3.11"
+dependencies = [
+  "brainfm-core", "brainfm-data", "brainfm-models", "brainfm-eval", "brainfm-bench",
+  "hydra-core", "wandb",
+]
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+brainfm-core = { workspace = true }
+brainfm-data = { workspace = true }
+brainfm-models = { workspace = true }
+brainfm-eval = { workspace = true }
+brainfm-bench = { workspace = true }
+
+[dependency-groups]
+dev = ["pytest", "ruff", "pre-commit", "import-linter"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib"
+
+[tool.mypy]
+namespace_packages = true
+explicit_package_bases = true

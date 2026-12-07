@@ -1,0 +1,26 @@
+# data & artifacts (managed by DVC/DataLad, never git)
+/data/*
+!/data/.gitkeep
+*.edf
+*.nwb
+*.zarr/
+*.ckpt
+*.pt
+*.safetensors
+# secrets
+.env
+.env.*
+!.env.example
+# python / tooling
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+# hydra / wandb
+outputs/
+multirun/
+wandb/
+.DS_Store

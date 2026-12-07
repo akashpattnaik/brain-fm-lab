@@ -1,0 +1,4 @@
+# @package compute
+name: colab
+device: cuda
+num_workers: 2
