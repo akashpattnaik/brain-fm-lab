@@ -2,6 +2,7 @@
 
 import numpy as np
 import pandas as pd
+from scipy.stats import spearmanr
 
 
 def count_matches(truth: np.ndarray, found: np.ndarray, tolerance_s: float) -> int:
@@ -16,6 +17,21 @@ def count_matches(truth: np.ndarray, found: np.ndarray, tolerance_s: float) -> i
         else:
             j += 1
     return hits
+
+
+def rank_correlation(truth: pd.DataFrame, found: pd.DataFrame, channels: list[str]) -> float:
+    """Spearman correlation of marked and detected spike counts over ``channels``.
+
+    NaN if there are fewer than three channels or the marked counts are constant. Constant
+    detected counts (for example none at all) score 0: they rank nothing.
+    """
+    marked = truth["channel"].value_counts().reindex(channels, fill_value=0)
+    detected = found["channel"].value_counts().reindex(channels, fill_value=0)
+    if len(channels) < 3 or marked.nunique() < 2:
+        return float("nan")
+    if detected.nunique() < 2:
+        return 0.0
+    return float(spearmanr(marked, detected).statistic)
 
 
 def score(truth: pd.DataFrame, found: pd.DataFrame, tolerance_s: float = 0.1) -> dict:

@@ -1,5 +1,5 @@
 # 0009: Interictal spike detector
-Status: accepted (2026-12-10); **Janca is primary**, AiED the sensitivity analysis (scored 2026-12-10)
+Status: accepted (2026-12-10); **Janca at threshold 4.5 is primary**, AiED the sensitivity analysis (scored and amended 2026-12-10)
 
 **Context:** Spike rate is one of the comparators. A weak detector would flatter the model.
 **Options:** in the table below.
@@ -45,5 +45,17 @@ Janca's F1 was higher in 18 patients and AiED's in 7 (Wilcoxon p = 0.05, so the 
 - **Janca threshold:** swept over 3.65, 4, 4.5, 5, 6, 7, 8, 10, 12 on Falach. The frozen value maximizes the selection metric. Its performance is also estimated leave-one-patient-out (threshold chosen on the other 24), and that estimate is what is compared with AiED.
 - **AiED:** published settings only. This favours Janca, which gets one tuned parameter.
 - **Limit:** review was partial, so zero counts on unreviewed channels are not true negatives. This lowers both detectors' correlations.
+
+### Result under the amendment
+| Median over patients | Spearman, all channels | Spearman, annotated channels | F1 |
+|---|---|---|---|
+| Janca, threshold held out per patient | **0.44** (IQR 0.35-0.51) | 0.61 (24 patients) | 0.41 |
+| AiED, published settings | 0.39 (IQR 0.31-0.47) | 0.65 (24 patients) | 0.30 |
+
+- **Frozen Janca threshold: 4.5** (median Spearman 0.459 against 0.454 at the default).
+- **The threshold hardly affects ranking:** median Spearman stays between 0.44 and 0.46 from 3.65 to 7, so 4.5 is not meaningfully better than its neighbours. F1 does move, peaking at 0.54 at threshold 7.
+- **The detectors cannot be told apart on ranking:** Janca higher in 14 patients, AiED in 11 (Wilcoxon p = 0.56), and AiED is ahead on annotated channels only. Janca stays primary by the rule; AiED must be reported alongside it.
+
+The F1 table above is the original default-setting result. The CSV now holds every threshold.
 
 **Consequences:** The spike comparator is noisy, which makes "beats spikes" an easier bar; say so with any such result. HUP clips are short, so spike rates are noisier than in studies using whole admissions.
