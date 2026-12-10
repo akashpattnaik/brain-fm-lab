@@ -1,0 +1,14 @@
+# Interictal spike detectors
+Selection rule: [ADR 0009](../decisions/0009-spike-detector.md). Licenses: [../licenses.md](../licenses.md).
+
+## Janca envelope detector
+- **Paper:** Janca et al., Brain Topography 2015
+- **Code:** `brainmaze-eeg` (https://github.com/bnelair/brainmaze-eeg), `brainmaze_eeg/spikes/janca.py`
+- **Training:** none (statistical model of the signal envelope)
+
+## AiED
+- **Paper:** Quon et al., Clinical Neurophysiology (not read)
+- **Code and weights:** https://github.com/ecoglab/aied (`model_aied.pt`, 43 MB)
+- **Input:** average reference, 60 Hz notch, 1-250 Hz, 200 Hz
+- **Method:** template matching, then a ResNet-18 on a 2 s spectrogram
+- **Reported:** F1 0.95 per the README; evaluation split not stated

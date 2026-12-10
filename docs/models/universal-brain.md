@@ -1,0 +1,11 @@
+# Universal Brain Model (base)
+- **Paper:** in the code repo (`paper/universal_brain_model.pdf`), 2026
+- **Code:** https://github.com/facebookresearch/universal-brain
+- **Weights:** https://huggingface.co/facebook/universal-brain-base (ungated)
+- **License:** weights CC BY-NC 4.0, code MIT ([../licenses.md](../licenses.md))
+- **Pretraining:** 526 studies; the public checkpoint used a subset (which one is unconfirmed). HUP, Detroit, Zurich and fragility recordings appear in the pretraining config.
+- **Expected input (iEEG):** 500 Hz, 0.1-200 Hz, 50/60 Hz notch, robust scaling, 8 s windows, 3D MNI positions. Reference scheme not stated.
+- **Output:** one 768-d token per contact per 0.5 s
+- **Requires:** Python 3.12+, neuroai December 2026 release
+- **Reported numbers:** not collected
+- **Our numbers:** not run
