@@ -13,7 +13,7 @@ Plan v2 needs one harness, 2 FMs, 2 tasks and a reproduction tolerance. Repos we
 | [AdaBrain-Bench](https://github.com/Jamine-W/AdaBrain-Bench) | 2025-09-05 | MIT | not examined beyond repo metadata |
 
 ## Decision
-- **Harness:** NeuralBench 0.4.0. It resolves against our lockfile (dry run, same torch/numpy/braindecode), so no separate environment is needed. Not yet installed or run.
+- **Harness:** NeuralBench 0.4.0. It resolves against our lockfile (dry run, same torch/numpy/braindecode), so no separate environment is needed. Installed and debug-run on 2026-12-07 (requires Python >=3.12).
 - **FMs:** CBraMod and LaBraM. Both load from ungated braindecode repos on HF, take 200 Hz input, and are supported by the harness.
   - REVE deferred: custom license, pretraining datasets not listed on its card, and the harness config uses `bf16-mixed` (needs Ampere or newer; T4 and P100 are older).
   - BIOT rejected for v1: its checkpoint was trained with CHB-MIT labels.
@@ -29,4 +29,5 @@ Plan v2 needs one harness, 2 FMs, 2 tasks and a reproduction tolerance. Repos we
 - The paper's FM numbers are end-to-end fine-tunes reported in figures, so they are context, not probe targets. "Paper value" in `benchmarks/` will often be blank or marked as a different protocol.
 - One fixed split: seed std understates uncertainty from which subjects land in test, especially on CHB-MIT (about 5 test cases). Report that caveat.
 - The harness probe is trained by gradient descent (AdamW, early stopping), so our probe must do the same; sklearn logistic regression on cached embeddings is not a like-for-like comparison.
+- NeuralBench freezes backbone weights but leaves the backbone in train mode, so dropout is active during probe training. Embeddings cached in eval mode are therefore not the same protocol; our adapter must match this or we report the difference.
 - The harness also ships EEGNet, ShallowFBCSPNet and feature + LR baselines; check whether `cospectra_log_lr` can serve as the band-power baseline.

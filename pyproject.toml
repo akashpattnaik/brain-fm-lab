@@ -2,7 +2,7 @@
 name = "brain-fm-lab"
 version = "0.0.1"
 description = "Exploring EEG/iEEG foundation models: benchmarks + data management"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
   "brainfm-core", "brainfm-data", "brainfm-models", "brainfm-eval", "brainfm-bench",
   "hydra-core", "wandb",
