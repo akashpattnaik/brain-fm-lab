@@ -1,19 +1,24 @@
 # CLAUDE.md: brain-fm-lab
 
-Project: explore EEG/iEEG brain foundation models, reproduce benchmarks, compare EDF/NWB/Zarr storage.
+Project: explore EEG brain foundation models, reproduce benchmarks, compare storage formats. iEEG is v2.
+v1 scope limits are in `docs/project-plan.md`; do not widen them without an ADR.
 Read `docs/roadmap.md` for current phase and next steps, and `docs/decisions/` for settled choices.
 
 ## Rules
 - Never print or write secrets (`WANDB_API_KEY`, `HF_TOKEN`, etc.); reference by env var name only.
-- Never commit data, checkpoints or `.env`. Data lives under `data/` (gitignored), tracked via DVC/DataLad.
+- Never commit data, checkpoints or `.env`. Data lives under `data/` (gitignored), tracked with one versioning tool (ADR 0006: DVC or DataLad).
 - Repo is **private**; keep it that way.
 - Namespace packages (PEP 420): do NOT add `__init__.py` to `packages/*/src/brainfm/`. Only add it inside
   `brainfm/<pkg>/`. Dependency direction: core <- data/models <- eval; bench uses core+data.
-- Config via Hydra; every run logs resolved config, git SHA, package versions and data version hash to W&B.
+- Config via Hydra (all groups in root `conf/`, structured configs); every run logs resolved config, git SHA,
+  package versions, data version hash and seed to W&B.
 - Splits are versioned manifests (subject/patient-wise), never random window splits.
-- Always include non-FM baselines when reporting FM results.
+- Always include non-FM baselines when reporting FM results; at least 3 seeds; flag pretraining-data overlap.
+- Record license and access terms in `docs/licenses.md` before using any model or dataset.
 
 ## Workflow conventions
+- All work goes through sectioned pull requests that the user approves and merges. Never merge a PR, and never
+  commit or push to `main`.
 - Decisions: add an ADR in `docs/decisions/NNNN-title.md` (context, options, decision, consequences).
 - Tool/library choices: update `docs/tools.md` (chosen, why, rejected).
 - Each model/dataset gets a card in `docs/models/` or `docs/datasets/` (license, source, version, expected inputs).
