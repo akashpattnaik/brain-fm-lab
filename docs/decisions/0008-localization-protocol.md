@@ -38,3 +38,20 @@ Status: accepted (2026-12-10), written before any model was run
 **Overlap:** results are "patients seen without labels during pretraining". Resolve which studies the public checkpoint used, and whether the UCLA patients are clean, before the run.
 
 **Consequences:** Changing the primary test, preprocessing or detector after seeing HUP results needs a new ADR that says so.
+
+## Data notes, 2026-12-10 (from building the tables; no model or baseline had been run)
+- **Cohort:** 56 patients are eligible (SEEG 36, ECoG 20), against 38 and 20 expected above.
+- **Contacts:** every method uses contacts marked good in all of a patient's interictal recordings, with coordinates. This drops 13 onset-zone contacts marked bad.
+- **Labels:** a contact is onset zone if any interictal recording marks it (only HUP180 differs).
+- **Inner folds:** 5, mixed by implant type, seed 0, in `splits/hup_soz.json`.
+- **Still to build before the core comparison:** the bipolar sensitivity reference.
+
+## Amendment, 2026-12-10: time pooling (written before any HUP baseline or model result)
+**Main analysis (made explicit):** average each contact's 16 patch tokens within a window, then average over all full 8 s windows of all the patient's interictal recordings.
+**Two secondary checks.** Neither can replace the primary test, whatever it shows.
+1. **First 5 minutes only:** the first 37 windows of the patient's first interictal run. Applies to **every method**, spikes and band power included, so all still see the same data. Asks whether differing recording length affects the result.
+2. **Mean plus standard deviation:** for model embeddings only, concatenate the mean with the per-dimension standard deviation across windows (1536 values), using all windows. Asks whether the average loses brief events. Standard deviation is the only variant; no maximum or percentiles.
+
+Report both for the primary and key secondary comparisons.
+**Cost:** check 2 doubles the classifier's inputs with 56 patients.
+

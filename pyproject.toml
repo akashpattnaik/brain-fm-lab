@@ -19,7 +19,14 @@ brainfm-eval = { workspace = true }
 brainfm-bench = { workspace = true }
 
 [dependency-groups]
-dev = ["pytest", "ruff", "pre-commit", "import-linter"]
+dev = [
+    "pytest",
+    "ruff",
+    "pre-commit",
+    "import-linter",
+    "dvc>=3.67.1",
+    "edfio>=0.4.18",
+]
 
 [tool.ruff]
 line-length = 100

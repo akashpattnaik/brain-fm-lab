@@ -8,4 +8,6 @@
 **Workflow:** one PR at a time, then stop for review.
 **Feasibility (same day):** UBM runs on MPS at 0.10 s per window; positions and contact order checked. Replaced `neuralbench==0.4.0` with `universal-brain`; library upgrades left detector scores identical.
 **Correction:** the paper does not name HUP; overlap of the public checkpoint with HUP is unknown, not established.
-**Next:** data layer, on the user's go-ahead. Pooling checks undecided.
+**Data layer (same day):** layout in ADR 0010 (BIDS, Parquet, safetensors); one detector (Janca) for this phase; HUP tables and split manifest built, 56 eligible patients; DVC local cache only.
+**Pooling:** two secondary checks added to ADR 0008 (first 5 minutes; mean plus standard deviation).
+**Next:** baselines, on the user's go-ahead.

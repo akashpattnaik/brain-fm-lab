@@ -1,6 +1,13 @@
-# Hydra root config. All groups (dataset, preprocess, model, task, train, compute, experiment)
-# live under conf/. See docs/decisions/0004-v1-scope.md.
+# Hydra root config. All groups (dataset, preprocess, model, experiment, compute) live under
+# conf/. Scope: docs/project-plan.md.
 defaults:
+  - dataset: hup
+  - preprocess: car
   - compute: laptop-mps
   - _self_
 seed: 0
+hydra:
+  run:
+    dir: outputs/${now:%Y-%m-%d}/${now:%H-%M-%S}
+  job:
+    chdir: false
