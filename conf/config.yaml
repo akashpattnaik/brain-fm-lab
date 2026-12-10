@@ -1,5 +1,5 @@
-# Hydra root config. Per-package config groups (dataset, preprocess, storage, model, task, train)
-# will ship inside their packages; this repo holds composition only. See docs/decisions.
+# Hydra root config. All groups (dataset, preprocess, model, task, train, compute, experiment)
+# live under conf/. See docs/decisions/0004-v1-scope.md.
 defaults:
   - compute: laptop-mps
   - _self_
