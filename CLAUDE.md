@@ -33,3 +33,4 @@ Read `docs/roadmap.md` for current phase and next steps, and `docs/decisions/` f
 - Python via `uv` (workspace at repo root). Laptop: Apple Silicon, `PYTORCH_ENABLE_MPS_FALLBACK=1`.
 - Heavy runs go to Kaggle/Colab free GPUs; see `docs/compute.md`.
 - Commands: `uv sync`, `uv run pytest`, `uv run pre-commit run --all-files`.
+- Data: `uv run python scripts/download_hup.py`, then `uv run dvc repro` (tables and split manifest).

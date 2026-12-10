@@ -1,5 +1,5 @@
 # 0003: Storage format (EDF vs NWB vs Zarr)
-Status: **parked** by [0007](0007-rescope-ieeg-localization.md) (2026-12-10); not part of the current scope
+Status: superseded by [0010](0010-data-layout.md)
 
 Hypothesis to test: BIDS/EDF for archival, Zarr for training cache, NWB for sharing (and iEEG metadata in v2).
 Formats: EDF (and BDF), FIF, NWB (HDF5), Zarr v3, LMDB or per-window `.npy`.

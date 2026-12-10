@@ -3,13 +3,15 @@
 Files come from OpenNeuro's public S3 bucket into data/hup/ds004100/. Existing files of the
 right size are kept.
 
-Usage: uv run python scripts/download_hup.py sub-HUP060 sub-HUP064 ...
+Usage: uv run python scripts/download_hup.py                 # every patient in participants.tsv
+       uv run python scripts/download_hup.py sub-HUP060 ...  # chosen patients
 """
 
 import re
 import sys
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 BUCKET = "https://s3.amazonaws.com/openneuro.org"
@@ -46,12 +48,19 @@ def main(subjects: list[str]) -> None:
     for name in TOP_LEVEL:
         for key, size in listing(f"{DATASET}/{name}"):
             fetch(key, size)
-    for subject in subjects:
-        for key, size in listing(f"{DATASET}/{subject}/"):
+    if not subjects:
+        rows = (ROOT / "participants.tsv").read_text().splitlines()[1:]
+        subjects = [row.split("\t")[0].strip() for row in rows if row]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for subject in subjects:
             # interictal recordings and their sidecars, plus the per-subject electrode files
-            if "task-interictal" in key or "electrodes" in key or "coordsystem" in key:
-                fetch(key, size)
-        print(subject, flush=True)
+            wanted = [
+                (key, size)
+                for key, size in listing(f"{DATASET}/{subject}/")
+                if any(part in key for part in ("task-interictal", "electrodes", "coordsystem"))
+            ]
+            list(pool.map(lambda item: fetch(*item), wanted))
+            print(subject, flush=True)
 
 
 if __name__ == "__main__":

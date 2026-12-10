@@ -1,0 +1,5 @@
+# @package preprocess
+# Common average over included contacts (ADR 0008 primary). Bipolar sensitivity check: not built yet.
+name: car
+reference: car
+window_s: 8.0

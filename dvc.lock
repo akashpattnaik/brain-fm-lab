@@ -1,0 +1,37 @@
+schema: '2.0'
+stages:
+  hup_tables:
+    cmd: uv run python scripts/build_hup_tables.py
+    deps:
+    - path: data/hup/ds004100
+      hash: md5
+      md5: 588aea1fe72b9c62d7ad7da563193743.dir
+      size: 5505214451
+      nfiles: 459
+    - path: packages/data/src/brainfm/data
+      hash: md5
+      md5: caf44dc660a93eeaa9d7e842680485a7.dir
+      size: 8626
+      nfiles: 4
+    - path: scripts/build_hup_tables.py
+      hash: md5
+      md5: 0e9072effd6023b9f1fbad91d6f3a2a3
+      size: 1409
+    params:
+      conf/config.yaml:
+        seed: 0
+      conf/dataset/hup.yaml:
+        derived: data/derived/hup
+        inner_folds: 5
+        label: soz
+        root: data/hup/ds004100
+    outs:
+    - path: data/derived/hup/tables
+      hash: md5
+      md5: cd938f442084d9a2cb071289f20f2d72.dir
+      size: 232863
+      nfiles: 3
+    - path: splits/hup_soz.json
+      hash: md5
+      md5: 1d3de1b1d015337bb0705c7a87ec36a2
+      size: 4377
