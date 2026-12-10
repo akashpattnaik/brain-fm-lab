@@ -15,7 +15,7 @@ Status as of 2026-12-10: **rescoped to iEEG seizure localization** ([plan v3](pr
 ## Next steps
 1. Review and merge PR 8.
 2. On the user's go-ahead: baselines (step 5), including Janca detections on all of HUP.
-3. Undecided: add secondary pooling checks to ADR 0008 (first 5 minutes only; peaks or variability beside the mean). Decide before any HUP result.
+3. Run the two time-pooling checks in ADR 0008 with the main comparison.
 4. Before using half-precision model outputs, compare them with full precision.
 
 ## Open questions
