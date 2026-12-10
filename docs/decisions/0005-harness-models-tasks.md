@@ -1,5 +1,5 @@
 # 0005: Harness, models, tasks, protocol
-Status: **proposed** (2026-12-07), awaiting approval
+Status: superseded by [0007](0007-rescope-ieeg-localization.md) (proposed 2026-12-07, never accepted)
 
 ## Context
 Plan v2 needs one harness, 2 FMs, 2 tasks and a reproduction tolerance. Repos were read (not run) on 2026-12-07.

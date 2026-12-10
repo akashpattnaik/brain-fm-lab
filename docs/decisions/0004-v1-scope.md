@@ -1,5 +1,5 @@
 # 0004: v1 scope (plan v2)
-Status: accepted (2026-12-07)
+Status: superseded by [0007](0007-rescope-ieeg-localization.md) (accepted 2026-12-07)
 
 **Context:** The v1 plan ran data, storage and versioning studies before any model result, and included iEEG and two versioning tools.
 **Options:** keep the v1 phase order; or narrow to a vertical slice built on an existing benchmark harness.
