@@ -38,3 +38,10 @@ Status: accepted (2026-12-10), written before any model was run
 **Overlap:** results are "patients seen without labels during pretraining". Resolve which studies the public checkpoint used, and whether the UCLA patients are clean, before the run.
 
 **Consequences:** Changing the primary test, preprocessing or detector after seeing HUP results needs a new ADR that says so.
+
+## Data notes, 2026-12-10 (from building the tables; no model or baseline had been run)
+- **Cohort:** 56 patients are eligible (SEEG 36, ECoG 20), against 38 and 20 expected above.
+- **Contacts:** every method uses contacts marked good in all of a patient's interictal recordings, with coordinates. This drops 13 onset-zone contacts marked bad.
+- **Labels:** a contact is onset zone if any interictal recording marks it (only HUP180 differs).
+- **Inner folds:** 5, mixed by implant type, seed 0, in `splits/hup_soz.json`.
+- **Still to build before the core comparison:** the bipolar sensitivity reference.

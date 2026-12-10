@@ -1,0 +1,20 @@
+# Derived data is rebuilt by stage and pinned in dvc.lock; raw data (a dependency) is hashed there.
+stages:
+  hup_tables:
+    cmd: uv run python scripts/build_hup_tables.py
+    deps:
+      - data/hup/ds004100
+      - scripts/build_hup_tables.py
+      - packages/data/src/brainfm/data
+    params:
+      - conf/dataset/hup.yaml:
+          - root
+          - derived
+          - label
+          - inner_folds
+      - conf/config.yaml:
+          - seed
+    outs:
+      - data/derived/hup/tables
+      - splits/hup_soz.json:
+          cache: false

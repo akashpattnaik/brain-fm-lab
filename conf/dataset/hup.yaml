@@ -1,0 +1,9 @@
+# @package dataset
+# OpenNeuro ds004100 (CC0), interictal recordings; fetch with scripts/download_hup.py.
+name: hup
+root: data/hup/ds004100
+derived: data/derived/hup
+split: splits/hup_soz.json
+label: soz
+line_freq: 60.0
+inner_folds: 5
