@@ -34,7 +34,7 @@ Adopted 2026-12-10 ([ADR 0007](decisions/0007-rescope-ieeg-localization.md)). Ea
 [UBM base](https://huggingface.co/facebook/universal-brain-base): ungated weights CC BY-NC 4.0, code MIT. iEEG input is 500 Hz, 0.1-200 Hz, 8 s windows, with 3D MNI positions; output is one 768-d token per contact per 0.5 s.
 
 Two things shape the experiment:
-1. **It has seen these patients.** Its pretraining config and [leakage audit](https://github.com/facebookresearch/universal-brain/blob/main/universal_brain/neuralbench_holdout.py) show HUP and Detroit patients' recordings under several study names, and the Zurich and fragility sets too. Pretraining used no clinical labels, but results are not "unseen patient" results. The 50 UCLA patients did not appear in the overlap map; confirm that. The public checkpoint used a subset of studies, and which ones is unconfirmed.
+1. **It may have seen these patients.** The paper's pretraining configuration includes recordings from HUP patients; which datasets the public checkpoint used is unknown. No clinical labels were used in pretraining, but HUP results cannot be called "unseen patient" results. Detail and sources: [models/universal-brain.md](models/universal-brain.md#pretraining-overlap-with-hup) (corrected 2026-12-10).
 2. **It receives electrode position**, so it could rediscover the spatial null by itself.
 
 ## Experiment design
