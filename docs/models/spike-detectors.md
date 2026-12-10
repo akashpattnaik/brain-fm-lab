@@ -5,6 +5,7 @@ Selection rule: [ADR 0009](../decisions/0009-spike-detector.md). Licenses: [../l
 - **Paper:** Janca et al., Brain Topography 2015
 - **Code:** `brainmaze-eeg` (https://github.com/bnelair/brainmaze-eeg), `brainmaze_eeg/spikes/janca.py`
 - **Training:** none (statistical model of the signal envelope)
+- **Our numbers (Falach):** median F1 0.41, precision 0.26, sensitivity 0.88. **Primary detector.**
 
 ## AiED
 - **Paper:** Quon et al., Clinical Neurophysiology (not read)
@@ -12,3 +13,5 @@ Selection rule: [ADR 0009](../decisions/0009-spike-detector.md). Licenses: [../l
 - **Input:** average reference, 60 Hz notch, 1-250 Hz, 200 Hz
 - **Method:** template matching, then a ResNet-18 on a 2 s spectrogram
 - **Reported:** F1 0.95 per the README; evaluation split not stated
+- **Weights:** pinned by commit and SHA-256; read without running the pickle (`brainfm.eval.spikes.aied_weights`)
+- **Our numbers (Falach):** median F1 0.30, precision 0.41, sensitivity 0.28. Port not exact; see ADR 0009.
