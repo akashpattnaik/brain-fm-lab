@@ -1,5 +1,5 @@
 # 0009: Interictal spike detector
-Status: accepted (2026-12-10); winner to be recorded after the Falach scoring
+Status: accepted (2026-12-10); **Janca is primary**, AiED the sensitivity analysis (scored 2026-12-10)
 
 **Context:** Spike rate is one of the comparators. A weak detector would flatter the model.
 **Options:** in the table below.
@@ -19,4 +19,21 @@ A search on 2026-12-10 found **no agreed state of the art** for intracranial spi
 - **Selection rule:** run both with their published defaults on Falach (25 patients, CC BY-NC). The higher cross-patient median F1, scored only on annotated channels with a 100 ms match window, is primary; the other is reported as sensitivity analysis. No threshold tuning on HUP.
 - Falach is sleep data and annotated partly by channel, so precision is only estimable on the reviewed channels.
 
-**Consequences:** HUP clips are short, so spike rates are noisier than in studies using whole admissions.
+**Result** (25 patients, 3718 channel-level marks; median across patients, interquartile range in brackets):
+
+| Detector | F1 | Precision | Sensitivity | Detections |
+|---|---|---|---|---|
+| Janca | **0.41** (0.26-0.52) | 0.26 (0.17-0.43) | 0.88 (0.80-0.93) | 12817 |
+| AiED | 0.30 (0.11-0.50) | 0.41 (0.18-0.62) | 0.28 (0.17-0.44) | 2288 |
+
+Janca's F1 was higher in 18 patients and AiED's in 7 (Wilcoxon p = 0.05, so the margin is modest). Per-patient values: [../benchmarks/spike-detectors-falach.csv](../benchmarks/spike-detectors-falach.csv). Reproduce with `uv run python scripts/score_spike_detectors.py`.
+
+**How to read it**
+- Neither detector agrees closely with the experts. Janca over-detects; AiED misses most marks.
+- "Annotated channel" means a channel with at least one mark. Review was partial, so precision may be understated.
+- Marks are scored per channel. AiED rejects events on 12 or more channels (its published rule), which can drop widespread discharges.
+- Setup: common average of the non-bipolar channels; 50 Hz mains for sub-01..09, 60 Hz otherwise (AiED's second 60 Hz notch kept as published).
+- Not comparable with Falach's reported F1 of 0.875, which classified balanced epochs.
+- **AiED port is not exact.** On the first 10 min of the authors' sample file: 125 events against their 101, 61 identical, 92% of theirs within 0.5 s of ours. Cause unknown (`scripts/check_aied_port.py`). AiED's score may differ from the original code's.
+
+**Consequences:** The spike comparator is noisy, which makes "beats spikes" an easier bar; say so with any such result. HUP clips are short, so spike rates are noisier than in studies using whole admissions.
