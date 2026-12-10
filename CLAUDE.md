@@ -20,6 +20,8 @@ Read `docs/roadmap.md` for current phase and next steps, and `docs/decisions/` f
 ## Workflow conventions
 - All work goes through sectioned pull requests that the user approves and merges. Never merge a PR, and never
   commit or push to `main`.
+- One PR at a time: open it, then stop for the user to review, merge and delete the branch. Start the next section
+  only when the user says so.
 - Decisions: add an ADR in `docs/decisions/NNNN-title.md` (context, options, decision, consequences).
 - Tool/library choices: update `docs/tools.md` (chosen, why, rejected).
 - Each model/dataset gets a card in `docs/models/` or `docs/datasets/` (license, source, version, expected inputs).
