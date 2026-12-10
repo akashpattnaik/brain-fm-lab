@@ -5,7 +5,7 @@ Status as of 2026-12-10: **rescoped to iEEG seizure localization** ([plan v3](pr
 ## Steps
 - [x] 0. Bootstrap (repo, uv workspace, docs, pre-commit)
 - [x] 1. Docs rescope
-- [x] 2. Spike detectors: Janca primary (median F1 0.41), AiED secondary (0.30)
+- [x] 2. Spike detectors: Janca at 4.5 primary, AiED alongside (rank correlation 0.44 vs 0.39, not distinguishable)
 - [ ] 3. Feasibility: UBM on 5 HUP patients
 - [ ] 4. Data layer
 - [ ] 5. Baselines: spatial nulls, spikes, band power
@@ -13,8 +13,8 @@ Status as of 2026-12-10: **rescoped to iEEG seizure localization** ([plan v3](pr
 - [ ] 7. Resected-contact labels, pediatric transfer
 
 ## Next steps
-1. Merge PRs 1 to 5 in order.
-2. Run the feasibility check (UBM on 5 HUP patients).
+1. Review and merge PR 6.
+2. On the user's go-ahead: feasibility check (UBM on 5 HUP patients).
 
 ## Open questions
 - Which studies did the public UBM checkpoint use? Are the UCLA patients in them?
