@@ -10,21 +10,20 @@ stages:
       nfiles: 459
     - path: packages/data/src/brainfm/data
       hash: md5
-      md5: caf44dc660a93eeaa9d7e842680485a7.dir
-      size: 8626
+      md5: 1fd34b64c1e4ec6ba7601161c7149269.dir
+      size: 8646
       nfiles: 4
     - path: scripts/build_hup_tables.py
       hash: md5
-      md5: 0e9072effd6023b9f1fbad91d6f3a2a3
-      size: 1409
+      md5: edb82debc90d302c917b0851a085a985
+      size: 1416
     params:
-      conf/config.yaml:
-        seed: 0
       conf/dataset/hup.yaml:
         derived: data/derived/hup
         inner_folds: 5
         label: soz
         root: data/hup/ds004100
+        split_seed: 0
     outs:
     - path: data/derived/hup/tables
       hash: md5

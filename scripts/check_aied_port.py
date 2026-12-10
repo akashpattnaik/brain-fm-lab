@@ -12,30 +12,46 @@ import numpy as np
 import pandas as pd
 from brainfm.eval.spikes.aied import FS, MAX_CHANNELS, AiedDetector, group_events
 
-sample = Path(sys.argv[1])
-x = pd.read_csv(sample / "sample_eegdata.csv", header=None).to_numpy(float)
-expected = pd.read_csv(sample / "sample_finalspikes.csv")
-if len(sys.argv) > 2:
-    x = x[:, : int(sys.argv[2]) * FS]
-    expected = expected[expected.spikeStart < x.shape[1] - 5 * FS]
 
-detector = AiedDetector()
-hits = group_events(detector.classify_candidates(x))
-ours = hits.groupby("event").agg(
-    spikeStart=("start", "mean"), channels=("channel", set), n=("n_channels", "first")
-)
-ours = ours[ours.n < MAX_CHANNELS]
-ours["spikeStart"] = ours.spikeStart.astype(int)
-ours = ours[ours.spikeStart < x.shape[1] - 5 * FS] if len(sys.argv) > 2 else ours
+def compare(theirs: set, mine: set) -> dict:
+    """Agreement between two sets of (start sample, channels) events."""
+    ours = np.array([s for s, _ in mine])
+    near = [bool(len(ours)) and np.abs(ours - s).min() <= FS / 2 for s, _ in theirs]
+    return {
+        "published": len(theirs),
+        "ours": len(mine),
+        "identical": len(theirs & mine),
+        "published_within_half_second": float(np.mean(near)),
+    }
 
-theirs = {
-    (r.spikeStart, frozenset(map(int, ast.literal_eval(r.channels)))) for r in expected.itertuples()
-}
-mine = {(int(r.spikeStart), frozenset(int(c) for c in r.channels)) for r in ours.itertuples()}
-starts_t, starts_o = np.array([s for s, _ in theirs]), np.array([s for s, _ in mine])
-print(f"checkpoint saved in training mode: {detector.training}")
-print(f"events: published {len(theirs)}, ours {len(mine)}, identical {len(theirs & mine)}")
-print(
-    f"published events within 0.5 s of ours: "
-    f"{np.mean([np.abs(starts_o - s).min() <= FS / 2 for s in starts_t]):.3f}"
-)
+
+def main(argv: list[str]) -> None:
+    sample = Path(argv[0])
+    x = pd.read_csv(sample / "sample_eegdata.csv", header=None).to_numpy(float)
+    expected = pd.read_csv(sample / "sample_finalspikes.csv")
+    seconds = int(argv[1]) if len(argv) > 1 else None
+    if seconds:
+        x = x[:, : seconds * FS]
+        expected = expected[expected.spikeStart < x.shape[1] - 5 * FS]
+
+    detector = AiedDetector()
+    hits = group_events(detector.classify_candidates(x))
+    ours = hits.groupby("event").agg(
+        spikeStart=("start", "mean"), channels=("channel", set), n=("n_channels", "first")
+    )
+    ours = ours[ours.n < MAX_CHANNELS]
+    ours["spikeStart"] = ours.spikeStart.astype(int)
+    if seconds:
+        ours = ours[ours.spikeStart < x.shape[1] - 5 * FS]
+
+    theirs = {
+        (r.spikeStart, frozenset(map(int, ast.literal_eval(r.channels))))
+        for r in expected.itertuples()
+    }
+    mine = {(int(r.spikeStart), frozenset(int(c) for c in r.channels)) for r in ours.itertuples()}
+    print(f"checkpoint saved in training mode: {detector.training}")
+    print(compare(theirs, mine))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

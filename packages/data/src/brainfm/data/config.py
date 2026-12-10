@@ -14,6 +14,7 @@ class DatasetConfig:
     label: str  # contact column to predict
     line_freq: float
     inner_folds: int
+    split_seed: int
 
 
 @dataclass

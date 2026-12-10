@@ -22,7 +22,7 @@ def main(cfg: DictConfig) -> None:
     out.mkdir(parents=True, exist_ok=True)
     for name, table in [("contacts", contacts), ("recordings", recordings), ("patients", patients)]:
         table.to_parquet(out / f"{name}.parquet", index=False)
-    manifest = make_manifest(patients, data.label, data.inner_folds, cfg.seed)
+    manifest = make_manifest(patients, data.label, data.inner_folds, data.split_seed)
     write_manifest(manifest, Path(data.split))
     print(
         f"patients={len(patients)} recordings={len(recordings)} contacts={len(contacts)} "
