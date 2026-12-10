@@ -36,4 +36,14 @@ Janca's F1 was higher in 18 patients and AiED's in 7 (Wilcoxon p = 0.05, so the 
 - Not comparable with Falach's reported F1 of 0.875, which classified balanced epochs.
 - **AiED port is not exact.** On the first 10 min of the authors' sample file: 125 events against their 101, 61 identical, 92% of theirs within 0.5 s of ours. Cause unknown (`scripts/check_aied_port.py`). AiED's score may differ from the original code's.
 
+## Amendment, 2026-12-10 (written before the runs it governs)
+**Why:** F1 on individual marks is not what the study uses. The comparator is the **ranking of contacts by spike rate**, and Janca's default threshold looked too low (sensitivity 0.88, precision 0.26).
+**Seen when writing this:** the default-setting F1, precision and sensitivity above. No threshold sweep, no rank correlation, no HUP data.
+**New rule, replacing the F1 selection rule**
+- **Selection metric:** per patient, Spearman correlation between detected and expert-marked spike counts across **all channels** (a channel with no mark counts as zero); then the median over patients.
+- **Secondary:** the same correlation on annotated channels only, and channel-wise F1.
+- **Janca threshold:** swept over 3.65, 4, 4.5, 5, 6, 7, 8, 10, 12 on Falach. The frozen value maximizes the selection metric. Its performance is also estimated leave-one-patient-out (threshold chosen on the other 24), and that estimate is what is compared with AiED.
+- **AiED:** published settings only. This favours Janca, which gets one tuned parameter.
+- **Limit:** review was partial, so zero counts on unreviewed channels are not true negatives. This lowers both detectors' correlations.
+
 **Consequences:** The spike comparator is noisy, which makes "beats spikes" an easier bar; say so with any such result. HUP clips are short, so spike rates are noisier than in studies using whole admissions.
