@@ -1,0 +1,40 @@
+# 0008: Localization experiment protocol
+Status: accepted (2026-12-10), written before any model was run
+
+**Context:** Six comparators, two labels and two cohorts give many ways to find an apparent win. UBM also receives electrode position and has seen these patients' recordings in pretraining.
+**Options:** report every comparison on equal footing; or fix one primary test in advance.
+**Decision:**
+**Primary question (one test):** on HUP onset-zone contacts, does null + UBM beat the position-matched null in per-patient AUROC (paired patient-level bootstrap, 95% interval above zero)?
+**Key secondary:** does null + spikes + UBM beat null + spikes? Everything else is exploratory and labelled so.
+
+**Staging**
+- **Core:** HUP, onset zone.
+- **Then:** resected contacts in good-outcome patients (36), and pediatric transfer. Neither starts until the core result is written up.
+
+**Recording limits (measured 2026-12-10)**
+- HUP interictal data is short: median 10 minutes per patient (range 5-40), at 256-1024 Hz, with no stated reference or sleep state. Conrad used whole admissions, so the spike comparator is weaker here. Report this, and test spike-rate stability between a patient's two clips.
+- Pediatric clips are about 5.6 minutes median, in sleep, mostly 1000-2000 Hz.
+
+**Preprocessing (fixed in config before results)**
+- Drop non-brain and bad channels (HUP files include scalp and EKG channels).
+- One reference for all methods and cohorts: common average primary, bipolar as sensitivity check (pediatric files are already average-referenced).
+- Same contacts and same time windows for every method. Rules for artifacts, line noise and white matter. 256 Hz files are flagged, since resampling adds nothing above 128 Hz.
+
+**Comparators**
+- **Null, Conrad version:** coarse region + electrode density.
+- **Null, position-matched:** the same MNI x, y, z that UBM receives, fit nonlinearly across patients. Without this, UBM has an unfair advantage.
+- **Spikes:** rate per contact, from the detector chosen below.
+- **Band power + logistic regression:** shows whether a foundation model adds anything over simple features.
+- **Untrained UBM** (same architecture, random weights, 3 seeds): separates pretraining from architecture and position.
+- **UBM position controls:** blanked and shuffled positions.
+
+**Evaluation**
+- Leave-one-patient-out, regularization chosen inside the training patients, manifests in `splits/`.
+- Contact is the unit of prediction, patient is the unit of statistics.
+- Per-patient AUROC and PR-AUC; results split by SEEG (38) and ECoG (20).
+- Sample size is modest (56 patients). Estimate the smallest detectable AUROC gain from the null's per-patient spread before running UBM, and report it.
+- Position terms and atlas labels are approximate: HUP has MNI coordinates only, no patient imaging.
+
+**Overlap:** results are "patients seen without labels during pretraining". Resolve which studies the public checkpoint used, and whether the UCLA patients are clean, before the run.
+
+**Consequences:** Changing the primary test, preprocessing or detector after seeing HUP results needs a new ADR that says so.

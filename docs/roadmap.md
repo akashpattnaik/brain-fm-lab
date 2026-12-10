@@ -1,30 +1,24 @@
 # Roadmap
 
-Status as of 2026-12-07: **Phase 0 nearly done.** NeuralBench debug runs pass on sleep staging (EEGNet on MPS, CBraMod probe on CPU). ADR 0005 and 0006 still proposed.
-Full detail: [project-plan.md](project-plan.md).
+Status as of 2026-12-10: **rescoped to iEEG seizure localization** ([plan v3](project-plan.md)). No results yet.
 
-## Phases
-- [ ] 0. Bootstrap + research
-  - [x] git, private repo, uv workspace skeleton, docs, pre-commit config
-  - [x] `uv sync`, `uv run pytest`, pre-commit clean
-  - [x] Research FMs and harnesses; [ADR 0005](decisions/0005-harness-models-tasks.md) drafted
-  - [x] [ADR 0006](decisions/0006-versioning-tool.md) drafted
-  - [ ] Approve ADR 0005 and 0006
-- [ ] 1. Vertical slice: baselines on task 1 (includes Hydra + W&B smoke run)
-- [ ] 2. Vertical slice: first FM on task 1
-- [ ] 3. Full v1 grid (2 FMs x 2 tasks)
-- [ ] 4. Versioning hardening
-- [ ] 5. Storage study
-- [ ] 6. Write-up
+## Steps
+- [x] 0. Bootstrap (repo, uv workspace, docs, pre-commit)
+- [x] 1. Docs rescope
+- [ ] 2. Spike detectors, scored on Falach
+- [ ] 3. Feasibility: UBM on 5 HUP patients
+- [ ] 4. Data layer
+- [ ] 5. Baselines: spatial nulls, spikes, band power
+- [ ] 6. UBM, controls, core comparison
+- [ ] 7. Resected-contact labels, pediatric transfer
 
 ## Next steps
-1. Approve or amend ADR 0005 and 0006.
-2. Export the Sleep-EDF split manifest to `splits/`.
-3. Full EEGNet and feature + LR baselines (3 seeds), then time a CBraMod probe to decide laptop CPU vs Kaggle.
+1. Merge PRs 1 to 4 in order.
+2. Build the spike detectors (ADR 0009).
+3. Run the feasibility check.
 
 ## Open questions
+- Which studies did the public UBM checkpoint use? Are the UCLA patients in them?
+- Do HUP coordinates use fsaverage or ICBM152, and metres or millimetres?
+- Which atlas gives the null model its region labels, and under what license?
 - Free remote for DVC.
-- Can the harness's `cospectra_log_lr` serve as the band-power baseline?
-- Does CHB-MIT seed spread allow a ±2 point tolerance?
-- CHB-MIT cache size: estimated ~50 GB per preprocessing config as float32 (NeuralBench memmap cache). Try `store_dtype=float16` or run on cloud; measure first.
-- iEEG-readiness (v2): adapters should accept channel types and positions as well as names; flatten pooling assumes a fixed channel count, so iEEG needs mean or attention pooling.

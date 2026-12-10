@@ -1,0 +1,22 @@
+# 0009: Interictal spike detector
+Status: accepted (2026-12-10); winner to be recorded after the Falach scoring
+
+**Context:** Spike rate is one of the comparators. A weak detector would flatter the model.
+**Options:** in the table below.
+**Decision:**
+A search on 2026-12-10 found **no agreed state of the art** for intracranial spike detection and no head-to-head benchmark, so we pick by a test fixed in advance.
+
+| Detector | License | Usable now? | Notes |
+|---|---|---|---|
+| Janca 2015 envelope, in [brainmaze-eeg](https://github.com/bnelair/brainmaze-eeg) 3.2.0 | BSD-3 (repo label; upstream eeg_forge not checked) | yes, `pip` | most widely used baseline; no training |
+| [AiED](https://github.com/ecoglab/aied) (template match + ResNet-18) | MIT | weights in repo (43 MB) | its README claims F1 0.95, split not stated; paper not read |
+| [Falach LightGBM](https://github.com/NirLab-TAU/iEEG_ied_detection) | no license file | no weights | cross-subject F1 0.875; trained on our validation set |
+| [SpikeNet2](https://github.com/bdsp-core/SpikeNet2) | CC BY-NC 4.0 | weights need credentials | not confirmed to work on iEEG |
+| [Conrad's detector](https://github.com/erinconrad/FC_toolbox/tree/main/spike_detector) | none found | MATLAB | used in the spatial-null paper |
+
+- **Import both Janca and AiED**; copy no unlicensed code.
+- **AiED safety:** `model_aied.pt` is a pickled model object, which can run code when loaded. Inspect it without executing, extract the weights into a plain state dict, and define the network ourselves. Its notebook is vendored with the MIT notice.
+- **Selection rule:** run both with their published defaults on Falach (25 patients, CC BY-NC). The higher cross-patient median F1, scored only on annotated channels with a 100 ms match window, is primary; the other is reported as sensitivity analysis. No threshold tuning on HUP.
+- Falach is sleep data and annotated partly by channel, so precision is only estimable on the reviewed channels.
+
+**Consequences:** HUP clips are short, so spike rates are noisier than in studies using whole admissions.
