@@ -8,4 +8,4 @@
 - [benchmarks/](benchmarks/): paper numbers vs reproduced, with config hash
 - [experiments/](experiments/): dated experiment logs
 - [conversations/](conversations/): curated Claude session summaries
-- [project-plan.md](project-plan.md): original approved plan (gaps analysis, scope)
+- [project-plan.md](project-plan.md): current plan (v3): question, datasets, experiment design

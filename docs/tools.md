@@ -8,8 +8,9 @@ Format: **choice**: why (rejected: alternatives). Update when a decision changes
 | Packaging layout | PEP 420 namespace `brainfm.*` | update modules independently | single package (revisit if painful, ADR 0002) |
 | Configs | Hydra + structured configs (dataclasses) | composition, multirun sweeps | plain YAML + argparse, hydra-zen |
 | Tracking | Weights & Biases (free) | best UI, hosted | MLflow (local), decide-later |
-| Data versioning | one of DVC or DataLad (ADR 0006 pending) | DVC fits pipelines/Hydra; DataLad is OpenNeuro-native | git-lfs (too small); comparing both (v2) |
+| Data versioning | DVC (ADR 0006) | fits derived caches driven by Hydra | DataLad, git-lfs (too small) |
+| Foundation model | Universal Brain Model (ADR 0007) | takes iEEG with 3D positions; open weights | EEG-only models |
+| Spike detection | Janca (`brainmaze-eeg`) and AiED (ADR 0009) | licensed and importable | Falach code, SpikeNet2, `FC_toolbox` |
 | EEG IO | MNE-Python, mne-bids, pybids | BIDS-standard | EEGLAB |
-| DL baselines | Braindecode, MOABB | maintained benchmarks and models | custom |
-| Storage formats | EDF/BDF, FIF, NWB (pynwb), Zarr v3, LMDB or `.npy` | the comparison under study (ADR 0003 pending) | parquet |
+| Storage formats | BIDS/EDF raw, per-window cache | storage comparison parked (ADR 0003) | |
 | Lint/test | ruff, pytest, pre-commit, gitleaks, import-linter | hygiene + dependency direction | |

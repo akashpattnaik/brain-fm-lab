@@ -1,8 +1,8 @@
 # brain-fm-lab
 
-Exploring open-source EEG foundation models: reproduce benchmark numbers on open data and build a
-clean, versioned data layer, with Hydra configs and W&B tracking. A storage-format study follows the
-first model results; iEEG is v2. Private repo; laptop (Apple Silicon/MPS) plus free cloud GPUs.
+iEEG seizure localization on open data: Meta's Universal Brain Model against a spatial null model and
+interictal spike rate, with a versioned data layer, Hydra configs and W&B tracking. Non-commercial
+research only. Private repo; laptop (Apple Silicon/MPS) plus free cloud GPUs.
 
 **Start here:** [`docs/README.md`](docs/README.md) (index) and [`docs/roadmap.md`](docs/roadmap.md) (what's next).
 Claude Code sessions should read [`CLAUDE.md`](CLAUDE.md) first.
