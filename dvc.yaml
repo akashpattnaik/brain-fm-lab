@@ -12,8 +12,7 @@ stages:
           - derived
           - label
           - inner_folds
-      - conf/config.yaml:
-          - seed
+          - split_seed
     outs:
       - data/derived/hup/tables
       - splits/hup_soz.json:
