@@ -1,5 +1,5 @@
 # 0009: Interictal spike detector
-Status: accepted (2026-12-10); **Janca at threshold 4.5 is primary**, AiED the sensitivity analysis (scored and amended 2026-12-10)
+Status: accepted (2026-12-10); **Janca at threshold 4.5 only** in this phase (see amendments)
 
 **Context:** Spike rate is one of the comparators. A weak detector would flatter the model.
 **Options:** in the table below.
@@ -59,3 +59,8 @@ Janca's F1 was higher in 18 patients and AiED's in 7 (Wilcoxon p = 0.05, so the 
 The F1 table above is the original default-setting result. The CSV now holds every threshold.
 
 **Consequences:** The spike comparator is noisy, which makes "beats spikes" an easier bar; say so with any such result. HUP clips are short, so spike rates are noisier than in studies using whole admissions.
+
+## Amendment, 2026-12-10: one detector in this phase (written before any HUP spike rate was compared with labels)
+**Decision (user):** run **Janca at 4.5 only**. This drops "AiED must be reported alongside it".
+**Why:** simpler first phase. Janca is primary under the rule above and was far faster on 9 HUP clips (9 s against 314 s, CPU).
+**Cost:** the two could not be told apart on ranking, so results with spikes rest on one detector's choice. State this with them. AiED's code stays and can be added as a sensitivity analysis later.

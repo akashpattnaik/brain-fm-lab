@@ -24,3 +24,5 @@
 - No anatomical region labels were given to the model; pretraining had them where available.
 
 **Still open:** fsaverage or ICBM152 coordinates.
+
+**Later the same day:** the script now uses the shared loader (`brainfm.data.hup`) and the contact table.
