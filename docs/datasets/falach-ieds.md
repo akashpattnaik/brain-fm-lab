@@ -6,4 +6,5 @@
 - **Signals:** 1000 Hz, referenced to a scalp electrode, some bipolar derivations; sleep
 - **Task labels:** about 852 expert-marked discharges. Annotation is partial: full montage for 10 subjects, three mesial channels for 15.
 - **Use:** choosing between spike detectors only
+- **Location:** `data/falach/`, fetched and checksummed by `scripts/score_spike_detectors.py`
 - **Pretraining overlap:** yes
