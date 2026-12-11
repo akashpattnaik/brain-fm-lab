@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from brainfm.eval import settings
 from omegaconf import OmegaConf
@@ -36,3 +38,20 @@ def test_misspelled_detector_key_is_refused(pytestconfig):
     OmegaConf.update(cfg, "detector.treshold", 5, force_add=True)
     with pytest.raises(ConfigKeyError):
         settings.feature_settings(cfg)
+
+
+def test_changed_model_is_refused(tmp_path, pytestconfig):
+    cfg = config(pytestconfig)
+    cfg.model = OmegaConf.load(pytestconfig.rootpath / "conf" / "model" / "ubm_base.yaml")
+    cfg.seeds = [0]
+    (tmp_path / "embeddings").mkdir()
+    built = {
+        "revision": cfg.model.revision,
+        "variants": ["pretrained", "blank_position", "shuffled_position", "untrained_0"],
+        "window_s": 8.0,
+    }
+    (tmp_path / "embeddings" / "settings.json").write_text(json.dumps(built))
+    settings.check_embeddings(cfg, tmp_path)
+    cfg.model.revision = "other"
+    with pytest.raises(ValueError):
+        settings.check_embeddings(cfg, tmp_path)

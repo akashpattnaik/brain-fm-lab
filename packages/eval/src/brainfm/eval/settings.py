@@ -7,6 +7,7 @@ from pathlib import Path
 from omegaconf import DictConfig, OmegaConf
 
 from brainfm.data.config import dataset_config, preprocess_config
+from brainfm.models.ubm import model_config, variant_names
 
 FILE = "features.json"
 
@@ -45,3 +46,15 @@ def check_settings(cfg: DictConfig, derived: Path) -> None:
     built = json.loads((derived / FILE).read_text())
     if built != feature_settings(cfg):
         raise ValueError(f"cached features were built with {built}; run `dvc repro`")
+
+
+def check_embeddings(cfg: DictConfig, derived: Path) -> None:
+    model = model_config(cfg.model)
+    wanted = {
+        "revision": model.revision,
+        "variants": variant_names(model.controls, list(cfg.seeds)),
+        "window_s": preprocess_config(cfg.preprocess).window_s,
+    }
+    built = json.loads((derived / "embeddings" / "settings.json").read_text())
+    if built != wanted:
+        raise ValueError(f"cached embeddings were built with {built}; run `dvc repro`")
