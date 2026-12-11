@@ -29,4 +29,6 @@
 - **Design flaw, found after running:** the resection ratio depends on the probability scale, which the penalty strength sets and AUROC ignores. The spike classifier's probabilities are nearly flat (largest over smallest 1.01 within a subject), so its ratio equals the share of contacts removed. Only the rank-based check is usable for spikes.
 
 ## Limits
+**Very little data and no clinical context (applies to every HUP result here):** each subject contributes short interictal clips (median about 10 minutes, range 5 to 40) from one centre, 56 subjects in all. The methods see only that signal and electrode position: no seizure recordings, MRI findings, semiology or other work-up that clinicians used to mark the onset zone. These results say nothing about performance in clinical decision-making.
+
 Exploratory; many comparisons, none corrected. Resection labels look incomplete ([label check](../decisions/0015-resection-tests.md)). The model may have seen these recordings in pretraining. The classifiers were trained on onset labels.
