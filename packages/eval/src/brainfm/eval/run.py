@@ -1,0 +1,217 @@
+"""Run an experiment: `python -m brainfm.eval.run experiment=smoke|baselines`."""
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+import hydra
+import numpy as np
+import pandas as pd
+from omegaconf import DictConfig, OmegaConf
+from scipy.stats import spearmanr
+
+from brainfm.data.config import dataset_config
+from brainfm.eval import metrics, tracking
+from brainfm.eval.features import (
+    BAND_COLUMNS,
+    WINDOW_S,
+    contact_features,
+    events_in_windows,
+)
+from brainfm.eval.probe import leave_one_patient_out
+from brainfm.eval.settings import check_settings
+from brainfm.eval.spikes.rate import spike_rate
+
+POSITION = ("rbf", ["x", "y", "z"])
+SPIKES = ("linear", ["spike_z"])
+POWER = ("linear", BAND_COLUMNS)
+CONRAD = [("region", ["region"]), ("linear", ["density"])]
+MODELS = {
+    "null_conrad": CONRAD,
+    "null_conrad_l2": CONRAD,
+    "null_position": [POSITION],
+    "spikes": [SPIKES],
+    "bandpower": [POWER],
+    "null_position+spikes": [POSITION, SPIKES],
+    "null_position+bandpower": [POSITION, POWER],
+}
+COMPARISONS = (
+    ("null_position+spikes", "null_position"),
+    ("null_position+bandpower", "null_position"),
+    ("null_position", "null_conrad"),
+    ("null_conrad_l2", "null_conrad"),
+)
+
+
+@dataclass
+class ExperimentConfig:
+    name: str
+    models: list[str]
+    poolings: list[str]
+    cs: list[float]
+    gammas: list[float]
+    seeds: list[int]  # for models with a random feature map
+    max_patients: int  # 0 means every eligible patient
+    bootstrap: int
+    wandb: str
+    out: str  # folder for the result tables; empty keeps them in the run folder
+
+
+def evaluate(frame: pd.DataFrame, name: str, inner: dict, label: str, exp) -> pd.DataFrame:
+    """Per-patient metrics, one set per seed for models with a random (RBF) map."""
+    # The Conrad null is unpenalised, as published.
+    cs = [np.inf] if name == "null_conrad" else exp.cs
+    random = any(kind == "rbf" for kind, _ in MODELS[name])
+    tables = []
+    for seed in exp.seeds if random else exp.seeds[:1]:
+        scores = leave_one_patient_out(frame, MODELS[name], label, inner, cs, exp.gammas, seed)
+        tables.append(metrics.per_patient(frame, scores, label).assign(seed=seed))
+    return pd.concat(tables, ignore_index=True)
+
+
+def over_seeds(results: pd.DataFrame) -> pd.DataFrame:
+    """A patient's metric is the mean over seeds."""
+    keys = ["pooling", "model", "subject"]
+    return results.groupby(keys, sort=False, as_index=False)[
+        ["auroc", "average_precision", "prevalence"]
+    ].mean()
+
+
+def summarise(results: pd.DataFrame, patients: pd.DataFrame, n: int) -> pd.DataFrame:
+    """Mean and interval per model, pooling and implant, then the paired comparisons."""
+    results = over_seeds(results).merge(patients[["subject", "implant"]], on="subject")
+    rows = []
+    for implant in ("all", "SEEG", "ECOG"):
+        part = results if implant == "all" else results[results["implant"] == implant]
+        for (pooling, model), group in part.groupby(["pooling", "model"], sort=False):
+            for metric in ("auroc", "average_precision"):
+                mean, low, high = metrics.bootstrap_mean(group[metric], n)
+                rows.append((pooling, implant, model, metric, len(group), mean, low, high, np.nan))
+        for pooling, group in part.groupby("pooling", sort=False):
+            wide = group.pivot(index="subject", columns="model", values="auroc")
+            for a, b in COMPARISONS:
+                if {a, b} <= set(wide):
+                    diff = (wide[a] - wide[b]).to_numpy()
+                    mean, low, high = metrics.bootstrap_mean(diff, n)
+                    gain = metrics.smallest_detectable_gain(diff)
+                    rows.append(
+                        (pooling, implant, f"{a} - {b}", "auroc", len(diff), mean, low, high, gain)
+                    )
+    columns = ["pooling", "implant", "model", "metric", "patients", "mean", "low", "high"]
+    return pd.DataFrame(rows, columns=[*columns, "detectable_gain"])
+
+
+def seed_ranges(results: pd.DataFrame) -> pd.DataFrame:
+    """Lowest and highest cohort-mean AUROC across seeds."""
+    means = results.groupby(["pooling", "model", "seed"], sort=False)["auroc"].mean()
+    return means.groupby(["pooling", "model"], sort=False).agg(["min", "max", "size"]).reset_index()
+
+
+def rate_stability(derived: Path, subjects: list[str]) -> pd.DataFrame:
+    """Spearman correlation of contact spike rates between a patient's first two recordings."""
+    contacts = pd.read_parquet(derived / "tables" / "contacts.parquet")
+    recordings = pd.read_parquet(derived / "tables" / "recordings.parquet")
+    rows = []
+    for subject in subjects:
+        runs = recordings[recordings["subject"] == subject].sort_values("recording").iloc[:2]
+        if len(runs) < 2:
+            continue
+        names = list(contacts[(contacts["subject"] == subject) & contacts["included"]]["contact"])
+        rates = []
+        for r in runs.itertuples():
+            windows = int(r.duration_s // WINDOW_S)
+            found = events_in_windows(derived, r.recording, windows)
+            rates.append(spike_rate(found, names, windows * WINDOW_S))
+        if min(r.nunique() for r in rates) > 1:
+            rows.append({"subject": subject, "spearman": spearmanr(*rates).statistic})
+    return pd.DataFrame(rows, columns=["subject", "spearman"])
+
+
+ALLOWED_OVERRIDES = {"experiment", "compute", "experiment.wandb"}
+
+
+def output_dir(root: Path, exp: ExperimentConfig, record: dict) -> Path:
+    """The committed results folder, only for a committed configuration on current data.
+
+    Any other command-line override, uncommitted code or stale data sends results to the run
+    folder instead.
+    """
+    hydra_cfg = hydra.core.hydra_config.HydraConfig.get()
+    if exp.out:
+        typed = [o for o in hydra_cfg.overrides.task if o.split("=")[0] not in ALLOWED_OVERRIDES]
+        reasons = [f"overrides {typed}"] if typed else []
+        if record.get("git_dirty"):
+            reasons.append("uncommitted changes")
+        if record.get("stale_stages"):
+            reasons.append(f"stale data {record['stale_stages']}")
+        if not reasons:
+            return root / exp.out
+        print(f"not writing to {exp.out}: {'; '.join(reasons)}")
+    return Path(hydra_cfg.run.dir)
+
+
+def run(cfg: DictConfig, root: Path) -> pd.DataFrame:
+    # before any result file changes the work tree
+    record = tracking.provenance(root, results="docs/benchmarks")
+    data = dataset_config(cfg.dataset)
+    exp = OmegaConf.to_object(
+        OmegaConf.merge(OmegaConf.structured(ExperimentConfig), cfg.experiment)
+    )
+    derived = root / data.derived
+    check_settings(cfg, derived)
+    out = output_dir(root, exp, record)  # fail early, not after fitting
+    manifest = json.loads((root / data.split).read_text())
+    subjects = sorted(manifest["patients"])
+    if exp.max_patients:
+        subjects = subjects[: exp.max_patients]
+    inner = {s: manifest["patients"][s]["inner_fold"] for s in subjects}
+    patients = pd.read_parquet(derived / "tables" / "patients.parquet")
+
+    results = []
+    for pooling in exp.poolings:
+        frame = contact_features(derived, pooling, subjects)
+        # raw ranking by spike rate, with no classifier
+        raw = metrics.per_patient(frame, frame["spike_rate"].to_numpy(), data.label)
+        results.append(raw.assign(model="spike_rate_raw", pooling=pooling, seed=exp.seeds[0]))
+        for name in exp.models:
+            table = evaluate(frame, name, inner, data.label, exp)
+            results.append(table.assign(model=name, pooling=pooling))
+            print(f"{pooling} {name}: AUROC {table.auroc.mean():.3f}", flush=True)
+    results = pd.concat(results, ignore_index=True)
+    summary = summarise(results, patients, exp.bootstrap)
+    seeds = seed_ranges(results)
+    stability = rate_stability(derived, subjects)
+
+    out.mkdir(parents=True, exist_ok=True)
+    results.to_csv(out / f"{exp.name}-per-patient.csv", index=False, float_format="%.4f")
+    summary.to_csv(out / f"{exp.name}-summary.csv", index=False, float_format="%.4f")
+    seeds.to_csv(out / f"{exp.name}-seeds.csv", index=False, float_format="%.4f")
+
+    overall = summary[(summary["implant"] == "all") & (summary["metric"] == "auroc")]
+    flat = {f"{r.pooling}/{r.model}/auroc": r.mean for r in overall.itertuples(index=False)}
+    if len(stability):
+        flat["spike_rate_stability_median"] = float(stability["spearman"].median())
+    config = {
+        **OmegaConf.to_container(cfg, resolve=True),
+        **record,
+        "n_patients": len(subjects),
+    }
+    url = tracking.log_run(
+        config,
+        flat,
+        {"summary": summary, "per_patient": results, "seeds": seeds, "stability": stability},
+        exp.wandb,
+    )
+    print(overall.drop(columns=["implant", "metric"]).round(3).to_string(index=False))
+    print("spike rate stability (median Spearman):", flat.get("spike_rate_stability_median"))
+    print("run:", url)
+    return summary
+
+
+@hydra.main(version_base=None, config_path="../../../../../conf", config_name="config")
+def main(cfg: DictConfig) -> None:
+    run(cfg, Path(hydra.utils.get_original_cwd()))
+
+
+if __name__ == "__main__":
+    main()

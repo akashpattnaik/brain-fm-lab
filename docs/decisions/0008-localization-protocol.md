@@ -55,3 +55,19 @@ Status: accepted (2026-12-10), written before any model was run
 Report both for the primary and key secondary comparisons.
 **Cost:** check 2 doubles the classifier's inputs with 56 patients.
 
+## Amendment, 2026-12-10: the model must also beat the stronger null
+**Written after the baseline scores were seen and before any model score** on onset-zone labels.
+**Why:** the position-matched null (0.698) scored below the Conrad null (0.757; difference 0.059, 95% CI 0.013-0.104), so passing the primary test alone would not show an advance on the published null.
+**Rule:** claim that the model localizes better than a spatial null only if **both** hold, each as a paired patient bootstrap of per-patient AUROC with the 95% interval above zero:
+1. `null_position+model` beats `null_position` (the original primary test, unchanged);
+2. `null_conrad+model` beats `null_conrad`.
+
+**Details**
+- The comparator in 2 is `null_conrad` as reported in [0011](0011-baseline-analysis.md) (unpenalized).
+- `null_conrad+model` is L2-penalized like the other combinations, region and density included.
+- Needing both is stricter, so no multiple-comparison correction. If only 1 holds, say the model beats position alone and not the published null.
+- The time-pooling checks are reported for both. The key secondary test is unchanged.
+
+## Amendment, 2026-12-10: the Conrad comparison, both penalized and not
+**Written after code review, before any model score** and before the penalized baseline had been run.
+`null_conrad+model` is L2-penalized and `null_conrad` is not, so a gain could come from the penalty. Test 2 above now requires `null_conrad+model` to beat **both** `null_conrad` (as published) and `null_conrad_l2` (the same features with a tuned L2 penalty).

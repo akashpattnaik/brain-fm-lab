@@ -8,7 +8,7 @@ dependencies = [
     "mne",
     "mne-bids",
     "pandas>=3.1.2",
-    "pyarrow>=26.0.1",
+    "nibabel", "scipy", "pyarrow>=26.0.1",
 ]
 
 [build-system]
