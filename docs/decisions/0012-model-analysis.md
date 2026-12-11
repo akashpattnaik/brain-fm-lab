@@ -27,3 +27,9 @@ As in 0011, with one change: the penalty grid gains 1e-5 and 1e-4, because 768 o
 All else is exploratory, including every control.
 
 **Consequences:** About 4 GB of embeddings. Changing this after model scores are seen needs a new ADR that says so.
+
+## Amendment, 2026-12-10: three limits, written before any model score
+A first run was started and stopped after four baseline models had finished; no model score was computed or seen.
+- **Bipolar reference:** [0008](0008-localization-protocol.md) said this sensitivity check would be built before the core comparison. It was not. It will follow as a secondary check and cannot replace the result under the common average reference.
+- **Artifacts:** no artifact removal was applied. Every method uses the same data.
+- **Readout:** the model is tested through time-averaged embeddings and logistic regression. A negative result says this readout adds nothing, not that the model cannot. Any other readout tried afterwards is exploratory.
