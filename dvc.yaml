@@ -11,7 +11,8 @@ stages:
           - root
           - derived
           - label
-          - inner_folds
+          - folds
+          - repeats
           - split_seed
     outs:
       - data/derived/hup/tables

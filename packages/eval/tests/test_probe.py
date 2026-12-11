@@ -16,12 +16,12 @@ def cohort(n_patients=8, n=40, seed=0):
             )
         )
     frame = pd.concat(frames, ignore_index=True)
-    return frame, {f"s{p}": p % 4 for p in range(n_patients)}
+    return frame, {f"s{p}": p % 4 for p in range(n_patients)}  # two patients per fold
 
 
 def score(blocks):
     frame, inner = cohort()
-    scores = probe.leave_one_patient_out(frame, blocks, "soz", inner, [0.1, 10.0], [0.5])
+    scores = probe.cross_validate(frame, blocks, "soz", inner, [0.1, 10.0], [0.5])
     return probe.mean_auroc(frame.soz.to_numpy(), scores, frame.subject.to_numpy())
 
 
@@ -30,11 +30,12 @@ def test_rbf_position_model_recovers_a_planted_spatial_effect():
     assert score([("linear", ["noise"])]) < 0.65
 
 
-def test_held_out_labels_do_not_change_their_scores():
+def test_held_out_labels_do_not_change_their_fold_scores():
     frame, inner = cohort()
     blocks = [("rbf", ["x", "y", "z"]), ("region", ["region"])]
-    first = probe.leave_one_patient_out(frame, blocks, "soz", inner, [0.1, 10.0], [0.5])
-    flipped = frame.assign(soz=np.where(frame.subject == "s0", ~frame.soz, frame.soz))
-    second = probe.leave_one_patient_out(flipped, blocks, "soz", inner, [0.1, 10.0], [0.5])
-    mine = (frame.subject == "s0").to_numpy()
+    first = probe.cross_validate(frame, blocks, "soz", inner, [0.1, 10.0], [0.5])
+    held_out = frame.subject.isin([s for s, f in inner.items() if f == 0])
+    flipped = frame.assign(soz=np.where(held_out, ~frame.soz, frame.soz))
+    second = probe.cross_validate(flipped, blocks, "soz", inner, [0.1, 10.0], [0.5])
+    mine = held_out.to_numpy()
     assert np.allclose(first[mine], second[mine])

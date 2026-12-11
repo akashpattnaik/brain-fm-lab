@@ -15,7 +15,8 @@ def test_writes_tables_and_manifest(load_script, bids_root, tmp_path):
                 "split": str(tmp_path / "split.json"),
                 "label": "soz",
                 "line_freq": 60.0,
-                "inner_folds": 5,
+                "folds": 5,
+                "repeats": 3,
                 "split_seed": 0,
             },
         }

@@ -1,5 +1,6 @@
 import json
 
+import numpy as np
 import pandas as pd
 from brainfm.data.splits import make_manifest, write_manifest
 
@@ -14,15 +15,20 @@ PATIENTS = pd.DataFrame(
 
 
 def test_manifest_is_patient_wise_and_deterministic():
-    first = make_manifest(PATIENTS, "soz", 5, seed=0)
-    assert first == make_manifest(PATIENTS, "soz", 5, seed=0)
-    assert first != make_manifest(PATIENTS, "soz", 5, seed=1)
+    first = make_manifest(PATIENTS, "soz", 5, 3, seed=0)
+    assert first == make_manifest(PATIENTS, "soz", 5, 3, seed=0)
+    assert first != make_manifest(PATIENTS, "soz", 5, 3, seed=1)
     assert set(first["excluded"]) == {"s0"}
     assert len(first["patients"]) == 11
-    assert {p["inner_fold"] for p in first["patients"].values()} == set(range(5))
+    folds = np.array([p["folds"] for p in first["patients"].values()])
+    assert folds.shape == (11, 3)
+    for repeat in folds.T:
+        assert set(repeat) == set(range(5))
+        assert np.bincount(repeat).max() - np.bincount(repeat).min() <= 1
+    assert not (folds[:, 0] == folds[:, 1]).all()
 
 
 def test_manifest_round_trips(tmp_path):
-    manifest = make_manifest(PATIENTS, "soz", 5, seed=0)
+    manifest = make_manifest(PATIENTS, "soz", 5, 3, seed=0)
     write_manifest(manifest, tmp_path / "splits" / "m.json")
     assert json.loads((tmp_path / "splits" / "m.json").read_text()) == manifest

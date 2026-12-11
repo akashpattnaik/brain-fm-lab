@@ -18,7 +18,7 @@ from brainfm.eval.features import (
     contact_features,
     events_in_windows,
 )
-from brainfm.eval.probe import leave_one_patient_out
+from brainfm.eval.probe import cross_validate
 from brainfm.eval.settings import check_settings
 from brainfm.eval.spikes.rate import spike_rate
 
@@ -50,27 +50,30 @@ class ExperimentConfig:
     poolings: list[str]
     cs: list[float]
     gammas: list[float]
-    seeds: list[int]  # for models with a random feature map
+    seeds: list[int]  # one per split repeat, for models with a random feature map
     max_patients: int  # 0 means every eligible patient
     bootstrap: int
     wandb: str
     out: str  # folder for the result tables; empty keeps them in the run folder
 
 
-def evaluate(frame: pd.DataFrame, name: str, inner: dict, label: str, exp) -> pd.DataFrame:
-    """Per-patient metrics, one set per seed for models with a random (RBF) map."""
+def evaluate(frame: pd.DataFrame, name: str, folds: dict, label: str, exp) -> pd.DataFrame:
+    """Per-patient metrics, one set per split repeat. `folds` maps patient to a fold per repeat."""
     # The Conrad null is unpenalised, as published.
     cs = [np.inf] if name == "null_conrad" else exp.cs
-    random = any(kind == "rbf" for kind, _ in MODELS[name])
+    repeats = len(next(iter(folds.values())))
+    if len(exp.seeds) < repeats:
+        raise ValueError("need one seed per split repeat")
     tables = []
-    for seed in exp.seeds if random else exp.seeds[:1]:
-        scores = leave_one_patient_out(frame, MODELS[name], label, inner, cs, exp.gammas, seed)
-        tables.append(metrics.per_patient(frame, scores, label).assign(seed=seed))
+    for r in range(repeats):
+        fold = {s: f[r] for s, f in folds.items()}
+        scores = cross_validate(frame, MODELS[name], label, fold, cs, exp.gammas, exp.seeds[r])
+        tables.append(metrics.per_patient(frame, scores, label).assign(repeat=r))
     return pd.concat(tables, ignore_index=True)
 
 
-def over_seeds(results: pd.DataFrame) -> pd.DataFrame:
-    """A patient's metric is the mean over seeds."""
+def over_repeats(results: pd.DataFrame) -> pd.DataFrame:
+    """A patient's metric is the mean over split repeats."""
     keys = ["pooling", "model", "subject"]
     return results.groupby(keys, sort=False, as_index=False)[
         ["auroc", "average_precision", "prevalence"]
@@ -79,7 +82,7 @@ def over_seeds(results: pd.DataFrame) -> pd.DataFrame:
 
 def summarise(results: pd.DataFrame, patients: pd.DataFrame, n: int) -> pd.DataFrame:
     """Mean and interval per model, pooling and implant, then the paired comparisons."""
-    results = over_seeds(results).merge(patients[["subject", "implant"]], on="subject")
+    results = over_repeats(results).merge(patients[["subject", "implant"]], on="subject")
     rows = []
     for implant in ("all", "SEEG", "ECOG"):
         part = results if implant == "all" else results[results["implant"] == implant]
@@ -101,9 +104,9 @@ def summarise(results: pd.DataFrame, patients: pd.DataFrame, n: int) -> pd.DataF
     return pd.DataFrame(rows, columns=[*columns, "detectable_gain"])
 
 
-def seed_ranges(results: pd.DataFrame) -> pd.DataFrame:
-    """Lowest and highest cohort-mean AUROC across seeds."""
-    means = results.groupby(["pooling", "model", "seed"], sort=False)["auroc"].mean()
+def repeat_ranges(results: pd.DataFrame) -> pd.DataFrame:
+    """Lowest and highest cohort-mean AUROC across split repeats."""
+    means = results.groupby(["pooling", "model", "repeat"], sort=False)["auroc"].mean()
     return means.groupby(["pooling", "model"], sort=False).agg(["min", "max", "size"]).reset_index()
 
 
@@ -164,7 +167,7 @@ def run(cfg: DictConfig, root: Path) -> pd.DataFrame:
     subjects = sorted(manifest["patients"])
     if exp.max_patients:
         subjects = subjects[: exp.max_patients]
-    inner = {s: manifest["patients"][s]["inner_fold"] for s in subjects}
+    folds = {s: manifest["patients"][s]["folds"] for s in subjects}
     patients = pd.read_parquet(derived / "tables" / "patients.parquet")
 
     results = []
@@ -172,20 +175,20 @@ def run(cfg: DictConfig, root: Path) -> pd.DataFrame:
         frame = contact_features(derived, pooling, subjects)
         # raw ranking by spike rate, with no classifier
         raw = metrics.per_patient(frame, frame["spike_rate"].to_numpy(), data.label)
-        results.append(raw.assign(model="spike_rate_raw", pooling=pooling, seed=exp.seeds[0]))
+        results.append(raw.assign(model="spike_rate_raw", pooling=pooling, repeat=0))
         for name in exp.models:
-            table = evaluate(frame, name, inner, data.label, exp)
+            table = evaluate(frame, name, folds, data.label, exp)
             results.append(table.assign(model=name, pooling=pooling))
             print(f"{pooling} {name}: AUROC {table.auroc.mean():.3f}", flush=True)
     results = pd.concat(results, ignore_index=True)
     summary = summarise(results, patients, exp.bootstrap)
-    seeds = seed_ranges(results)
+    ranges = repeat_ranges(results)
     stability = rate_stability(derived, subjects)
 
     out.mkdir(parents=True, exist_ok=True)
     results.to_csv(out / f"{exp.name}-per-patient.csv", index=False, float_format="%.4f")
     summary.to_csv(out / f"{exp.name}-summary.csv", index=False, float_format="%.4f")
-    seeds.to_csv(out / f"{exp.name}-seeds.csv", index=False, float_format="%.4f")
+    ranges.to_csv(out / f"{exp.name}-repeats.csv", index=False, float_format="%.4f")
 
     overall = summary[(summary["implant"] == "all") & (summary["metric"] == "auroc")]
     flat = {f"{r.pooling}/{r.model}/auroc": r.mean for r in overall.itertuples(index=False)}
@@ -199,7 +202,7 @@ def run(cfg: DictConfig, root: Path) -> pd.DataFrame:
     url = tracking.log_run(
         config,
         flat,
-        {"summary": summary, "per_patient": results, "seeds": seeds, "stability": stability},
+        {"summary": summary, "per_patient": results, "repeats": ranges, "stability": stability},
         exp.wandb,
     )
     print(overall.drop(columns=["implant", "metric"]).round(3).to_string(index=False))
