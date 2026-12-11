@@ -1,6 +1,6 @@
 # Roadmap
 
-Status as of 2026-12-10: core comparison run on HUP. The model beats each conventional marker alone, **not** all of them combined (exploratory).
+Status as of 2026-12-11: external test run on pediatric ds005398. The model beats the spatial null (+0.115 AUROC) but **spike rate alone beats the model** (-0.117).
 
 ## Steps
 - [x] 0. Bootstrap (repo, uv workspace, docs, pre-commit)
@@ -10,12 +10,12 @@ Status as of 2026-12-10: core comparison run on HUP. The model beats each conven
 - [x] 4. Data layer: HUP tables, split manifest, DVC, dataset and preprocess configs (ADR 0010)
 - [x] 5. Baselines: spatial nulls, spikes, band power ([results](experiments/2026-12-10-baselines.md))
 - [x] 6. UBM, controls, core comparison ([results](experiments/2026-12-10-model-comparison.md))
-- [ ] 7. Resected-contact labels, pediatric transfer
+- [x] 7. Resected-contact labels ([results](experiments/2026-12-10-surgery-tests.md)), pediatric transfer ([results](experiments/2026-12-11-pediatric-external.md))
 
 ## Next steps
-1. External test on pediatric ds005398 (ADR 0016): plan and frozen classifiers in PR 18; after merge, write the streaming code, then score once.
+1. Pediatric figures.
 2. Then DRE-LZSH as a smaller test on data not found in pretraining (needs its own ADR).
-3. LinkedIn post from the HUP results.
+3. LinkedIn post from the HUP and pediatric results.
 4. Also open: stacking, bipolar reference check, LoRA.
 
 ## Open questions

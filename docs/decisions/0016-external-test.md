@@ -1,5 +1,5 @@
 # 0016: External test on pediatric ds005398
-**Status:** proposed, 2026-12-10; accepted when merged. No pediatric recording has been downloaded or scored. Only label, position and participant tables were read.
+**Status:** accepted (PR 18, 2026-12-10), when no pediatric recording had been downloaded or scored. Scored once on 2026-12-11 ([results](../experiments/2026-12-11-pediatric-external.md)).
 
 **Question:** do classifiers trained and frozen on HUP localize onset contacts in a second hospital's children, and does the Universal Brain Model beat electrode position there?
 
@@ -52,3 +52,22 @@
 **Limits:** children against adult training data; asleep, about 5.6 minutes median; two centres, no depth electrodes; Detroit is already average-referenced; atlas regions come from an adult template; no clinical context beyond electrode position.
 
 **Changes:** only as dated amendments that say whether any pediatric score had been seen.
+
+## Amendment, 2026-12-11: long recordings (no pediatric score had been seen)
+- "About 5.6 minutes median" does not hold for UCLA: its files have a median of 2.1 GB and one trial recording lasted 91 minutes. Loading one whole ran out of memory.
+- Recordings are processed in consecutive pieces of about 304 s (38 windows), each handled as HUP handles a separate run. All data is still used. Recordings under about 456 s are unchanged.
+- Run on HUP, the streaming code reproduced the cached spikes, regions, band power and embeddings exactly (14 recordings from 7 subjects).
+
+## Amendment, 2026-12-11: first ten minutes only (no pediatric score had been seen)
+- Each recording is capped at its first 608 s (two pieces of 38 windows), replacing "all of each recording is used". Shorter recordings are used whole.
+- Why: HUP gave a median of 10 minutes per subject (range 5 to 40). Without a cap some UCLA children would have several times HUP's maximum, and far more than Detroit's.
+- Cost: spike rates are noisier than with all the data.
+
+## Amendment, 2026-12-11: blank windows are dropped (no pediatric score had been seen)
+- Found after processing: sub-Detroit092, sub-Detroit106 and sub-Detroit128 are blank (every channel constant) in 62 to 88% of their 8 s windows. For sub-Detroit092 this was confirmed in the published file; the other two were not rechecked there. No other pediatric recording and no HUP recording has more than 1% blank contact-windows.
+- Rule: a window containing a second in which every channel is constant is dropped. (The first version dropped only wholly blank windows. It kept a window that was 7 s blank in sub-Detroit106 and sub-Detroit128, which made the spike detector fire thousands of times. Tightened after seeing those spike counts, not any score.)
+- The other 156 recordings had no wholly blank window and were not rechecked for shorter blank stretches.
+- The stretches left are treated as separate runs, so nothing is spliced. Those three subjects are recomputed; no one is excluded.
+- Why: blank signal carries no information and inflates spike detections.
+- Approved by the user before any scoring. HUP features and the frozen classifiers are unchanged.
+
