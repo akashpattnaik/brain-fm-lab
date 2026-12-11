@@ -6,5 +6,6 @@
 - **Signals:** 135 subjects at 1000 Hz, 49 at 2000 Hz, 1 at 200 Hz; sleep; median about 5.6 min; Detroit channels average-referenced
 - **Task labels:** `soz` and `resection` columns in `channels.tsv`; 146 subjects have positive onset-zone contacts; resection marked in 170
 - **Coordinates:** MNI152Lin, mm
-- **Pretraining overlap:** Detroit yes; UCLA not in the model's overlap map (unconfirmed)
+- **Pretraining overlap (checked 2026-12-10): assume both sites were seen.** The model's `ieeg.yaml` lists `Zhang2025Self` among the extended pretraining studies, and its holdout code matches that study to patients with the `openieeg` prefix (`Kuroda2025Localization` is matched to `openieegDetroit` only). `Zhang2025Self` appears to be this dataset's paper (README reference 1). The study's definition is not public, and the released checkpoint used an unstated subset of studies. An earlier note that UCLA was absent from the overlap map was misread: that map lists duplicates across studies, not study membership
+- **UCLA labels (checked 2026-12-10):** 50 patients, 25 with onset-zone contacts (18 SEEG, 7 grid; 5 with Engel 1); raw signals 99 GB
 - **Split manifest:** not yet exported

@@ -1,0 +1,7 @@
+pooling,model,min,max,size
+all,spike_rate_raw,0.7397,0.7397,1
+all,conventional,0.8232,0.8284,3
+all,model,0.8065,0.8119,3
+all,conventional_mlp,0.8205,0.8255,3
+all,model_mlp,0.7585,0.7713,3
+all,model_attention,0.7458,0.7565,3
