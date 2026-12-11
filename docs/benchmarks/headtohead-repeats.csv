@@ -1,0 +1,15 @@
+pooling,model,min,max,size
+all,spike_rate_raw,0.7397,0.7397,1
+all,null_conrad,0.7502,0.7612,3
+all,null_position,0.6745,0.6907,3
+all,spikes,0.7397,0.7397,3
+all,bandpower,0.7197,0.7289,3
+all,conventional,0.8232,0.8284,3
+all,model,0.8065,0.8119,3
+first5,spike_rate_raw,0.7238,0.7238,1
+first5,null_conrad,0.7502,0.7612,3
+first5,null_position,0.6745,0.6907,3
+first5,spikes,0.7238,0.7238,3
+first5,bandpower,0.7248,0.7313,3
+first5,conventional,0.8171,0.8227,3
+first5,model,0.8016,0.8109,3
