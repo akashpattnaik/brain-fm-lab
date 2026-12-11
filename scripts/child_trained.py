@@ -108,9 +108,11 @@ def main(cfg: DictConfig) -> None:
         contacts = contacts[contacts["subject"].isin(inside)]
         contacts = contacts[contacts["soz"] | contacts["resected_known"]]
         per.append(surgery.channel_per_subject(contacts, free, list(scores)).assign(repeat=r))
-    per = pd.concat(per).groupby(["method", "subject"], as_index=False)[
-        ["auroc", "average_precision"]
-    ].mean()
+    per = (
+        pd.concat(per)
+        .groupby(["method", "subject"], as_index=False)[["auroc", "average_precision"]]
+        .mean()
+    )
 
     adult = pd.read_csv(root / "docs/benchmarks/pediatric-channel-per-subject.csv")
     n = exp.bootstrap
