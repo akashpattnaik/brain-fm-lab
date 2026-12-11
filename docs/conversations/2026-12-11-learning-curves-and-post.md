@@ -14,4 +14,4 @@
 
 **Open**
 - In adults the model is not clearly above the spatial null (+0.042, -0.017 to 0.101).
-- License choice.
+- (License chosen later: MIT.)

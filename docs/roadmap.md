@@ -14,7 +14,7 @@ Status as of 2026-12-11: the model beats spike rate only when trained on the sam
 
 ## Next steps
 1. Publish the LinkedIn post (drafted).
-2. Before the repository goes public: add a license, run a secret scanner.
+2. Before the repository goes public: run a secret scanner.
 3. DRE-LZSH as a smaller test on data not found in pretraining (needs its own ADR).
 4. Also open: stacking, bipolar reference check, LoRA.
 
