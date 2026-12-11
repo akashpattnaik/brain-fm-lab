@@ -13,5 +13,5 @@
 **Next:** baselines, on the user's go-ahead.
 
 **Baselines (same day):** choices fixed in ADR 0011 first. Region plus density 0.76, position 0.70, spikes 0.74, band power 0.72 (AUROC, 56 patients).
-**Open:** whether the model must also beat region plus density.
+**Decided:** the model must also beat region plus density (ADR 0008 amendment, after baseline scores, before model scores).
 **Next:** model run, on the user's go-ahead.
