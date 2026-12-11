@@ -108,16 +108,18 @@ def segments(n_times: int, sfreq: float) -> list[tuple[int, int]]:
 def signal_stretches(
     data: np.ndarray, sfreq: float, window_s: float = 8.0
 ) -> list[tuple[int, int]]:
-    """Sample ranges left after dropping blank windows, those where every channel is constant.
+    """Sample ranges left after dropping blank windows: those with a second in which every
+    channel is constant.
 
     `data` is (channels, samples). Neighbouring windows stay together, so nothing is spliced.
     A stretch shorter than one window is dropped.
     """
-    size = int(round(window_s * sfreq))
+    size, second = int(round(window_s * sfreq)), int(round(sfreq))
     out: list[tuple[int, int]] = []
     for start in range(0, data.shape[1], size):
         chunk = data[:, start : start + size]
-        if np.ptp(chunk, axis=1).max() < 1e-9:  # volts
+        pieces = (chunk[:, i : i + second] for i in range(0, chunk.shape[1] - second + 1, second))
+        if any(np.ptp(x, axis=1).max() < 1e-9 for x in pieces):  # volts
             continue
         stop = start + chunk.shape[1]
         if out and out[-1][1] == start:
