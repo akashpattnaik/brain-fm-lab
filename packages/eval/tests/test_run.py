@@ -157,3 +157,31 @@ def test_conventional_baseline_combines_the_classical_features():
     columns = [c for _, names in run.MODELS["conventional"] for c in names]
     assert columns[:3] == ["region", "density", "spike_z"]
     assert len(columns) == 3 + 6  # region becomes 3 inputs: 11 in all
+
+
+def test_readout_experiment_end_to_end(tmp_path, monkeypatch, pytestconfig):
+    make_derived(tmp_path)
+    conf = pytestconfig.rootpath / "conf"
+    cfg = OmegaConf.create(
+        {
+            "seeds": [0, 1, 2],
+            "dataset": OmegaConf.load(conf / "dataset" / "hup.yaml"),
+            "preprocess": OmegaConf.load(conf / "preprocess" / "car.yaml"),
+            "detector": OmegaConf.load(conf / "detector" / "janca.yaml"),
+            "model": OmegaConf.load(conf / "model" / "ubm_base.yaml"),
+            "experiment": OmegaConf.load(conf / "experiment" / "readout.yaml"),
+        }
+    )
+    cfg.dataset.derived, cfg.dataset.split = "derived", "split.json"
+    exp = cfg.experiment
+    exp.out, exp.wandb, exp.bootstrap, exp.n_jobs = "out", "disabled", 100, 1
+    exp.cs = [0.1]
+    exp.readout = {"hidden": [4], "decays": [0.1], "epochs": 20, "lr": 0.02, "device": "cpu"}
+    monkeypatch.setattr(run.tracking, "provenance", lambda root, results: {})
+    set_hydra(monkeypatch, [])
+    settings.write_settings(cfg, tmp_path / "derived")
+    summary = run.run(cfg, tmp_path)
+    rows = summary.query("implant == 'all' and metric == 'auroc'").set_index("model")
+    for name in run.READOUTS:
+        assert name in rows.index
+    assert rows.loc["model_attention", "mean"] > 0.8

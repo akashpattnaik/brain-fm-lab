@@ -13,10 +13,10 @@ Status as of 2026-12-10: core comparison run on HUP. The model beats each conven
 - [ ] 7. Resected-contact labels, pediatric transfer
 
 ## Next steps
-1. Review and merge PR 14.
-2. If wanted: stacking, to test whether the model adds to the conventional features.
-3. Bipolar reference check (secondary, ADR 0012).
-4. Then, on the user's go-ahead: resected-contact labels and pediatric transfer (step 7).
+1. Review PR 15, including ADR 0014 (proposed). **No readout score exists yet.**
+2. After merge and go-ahead: `uv run python -m brainfm.eval.run experiment=readout` (about 20 minutes).
+3. If it looks promising: LoRA, with the pediatric data kept for one final test.
+4. Also open: stacking, bipolar reference check, step 7.
 
 ## Open questions
 - Which studies did the public UBM checkpoint use (HUP? UCLA?)? Could be asked on the model's repository.

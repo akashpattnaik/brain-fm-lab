@@ -61,6 +61,24 @@ def band_power(x: np.ndarray, sfreq: float, window_s: float = 8.0) -> np.ndarray
     return np.log10(np.stack(bands, axis=-1) + 1e-30)
 
 
+def window_embeddings(
+    derived: Path, variant: str, recordings: pd.DataFrame, names: list[str], pooling: str
+) -> np.ndarray:
+    """One patient's (windows, contacts, 768) embeddings from the per-window cache."""
+    runs = recordings.sort_values("recording")
+    if pooling == "first5":
+        runs = runs.iloc[:1]
+    windows = []
+    for run in runs.itertuples():
+        path = derived / "embeddings" / variant / f"{run.recording}.safetensors"
+        with safe_open(path, framework="numpy") as f:
+            if json.loads(f.metadata()["contacts"]) != list(names):
+                raise ValueError(f"{path.name}: cached contacts do not match the table")
+            values = f.get_tensor("embedding")
+        windows.append(values[:FIRST5_WINDOWS] if pooling == "first5" else values)
+    return np.concatenate(windows)
+
+
 def pooled_embedding(
     derived: Path, variant: str, recordings: pd.DataFrame, names: list[str], pooling: str
 ) -> np.ndarray:
@@ -69,20 +87,9 @@ def pooled_embedding(
     "all" is the mean over every window, "first5" the mean over the first 37 windows of the
     first run, "meanstd" the mean and standard deviation over every window, side by side.
     """
-    runs = recordings.sort_values("recording")
-    if pooling == "first5":
-        runs = runs.iloc[:1]
-    elif pooling not in ("all", "meanstd"):
+    if pooling not in ("all", "first5", "meanstd"):
         raise ValueError(f"unknown pooling {pooling!r}")
-    windows = []
-    for run in runs.itertuples():
-        path = derived / "embeddings" / variant / f"{run.recording}.safetensors"
-        with safe_open(path, framework="numpy") as f:
-            if json.loads(f.metadata()["contacts"]) != list(names):
-                raise ValueError(f"{path.name}: cached contacts do not match the table")
-            values = f.get_tensor("embedding").astype(np.float32)
-        windows.append(values[:FIRST5_WINDOWS] if pooling == "first5" else values)
-    stacked = np.concatenate(windows)
+    stacked = window_embeddings(derived, variant, recordings, names, pooling).astype(np.float32)
     if pooling == "meanstd":
         return np.hstack([stacked.mean(axis=0), stacked.std(axis=0)])
     return stacked.mean(axis=0)
