@@ -5,7 +5,6 @@ models: [null_conrad, null_conrad_l2, null_position, spikes, bandpower, null_pos
 poolings: [all, first5]
 cs: [0.1, 1.0]
 gammas: [0.5]
-seeds: [0, 1, 2]
 max_patients: 6
 bootstrap: 200
 wandb: offline
