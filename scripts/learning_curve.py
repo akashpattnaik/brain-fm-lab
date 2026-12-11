@@ -26,7 +26,7 @@ CURVES = {
     ("adults", "children"): (10, 20, ALL),
     ("adults", "adults"): (10, 20, ALL),
 }
-METHODS = ("model", "conventional")
+METHODS = ("model", "conventional", "null_conrad")
 NULL = "null_position"
 GAMMAS = [0.1, 0.5, 2.0]
 
@@ -40,6 +40,11 @@ def draw(pool: list[str], size: int, seed: int) -> list[str]:
 
 def blocks_of(method: str, frame: pd.DataFrame) -> list:
     return [("rbf", ["x", "y", "z"])] if method == NULL else frozen.blocks_of(method, frame)
+
+
+def penalties(method: str, cs: list[float]) -> list[float]:
+    """The spatial null is unpenalised, as everywhere else."""
+    return [np.inf] if method == "null_conrad" else cs
 
 
 def fit_and_score(train, test, blocks, cs: list[float], seed: int) -> np.ndarray:
@@ -79,7 +84,9 @@ def score_task(frames, curve, held, train, method, cs, seed):
     source, target = curve
     fit_on = frames[source][frames[source]["subject"].isin(train)]
     test = frames[target][frames[target]["subject"].isin(held)]
-    scores = fit_and_score(fit_on, test, blocks_of(method, frames[source]), cs, seed)
+    scores = fit_and_score(
+        fit_on, test, blocks_of(method, frames[source]), penalties(method, cs), seed
+    )
     return pd.Series(scores, index=test.index)
 
 

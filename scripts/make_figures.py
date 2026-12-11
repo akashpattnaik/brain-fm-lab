@@ -72,6 +72,7 @@ def main() -> None:
     parser.add_argument("--models", nargs="+", default=MODELS)
     parser.add_argument("--patients", nargs="+", help="draw these instead of the rule's picks")
     parser.add_argument("--curves", default="docs/benchmarks/learning-curve-summary.csv")
+    parser.add_argument("--transfer", default="docs/benchmarks/pediatric-summary.csv")
     args = parser.parse_args()
     derived = Path(args.derived)
     path = derived / "scores.parquet"
@@ -88,8 +89,14 @@ def main() -> None:
         written.append(channel_slide(pd.read_csv(channel), Path(args.out)))
     curves = Path(args.curves)
     if curves.exists():
-        figure = macro.learning_curves(pd.read_csv(curves))
-        written.append(style.save(figure, Path(args.out) / "learning-curves.png", dpi=150))
+        table = pd.read_csv(curves)
+        for cohort in ("children", "adults"):
+            figure = macro.learning_curve(table, cohort)
+            written.append(style.save(figure, Path(args.out) / f"curve-{cohort}.png", dpi=150))
+    transfer = Path(args.transfer)
+    if transfer.exists():
+        figure = macro.transfer_dots(pd.read_csv(transfer))
+        written.append(style.save(figure, Path(args.out) / "transfer.png", dpi=150))
     print(*written, sep="\n")
 
 

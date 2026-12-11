@@ -268,78 +268,77 @@ def subgroup_forest(table: pd.DataFrame):
     return figure
 
 
-# (panel, trained on, method, legend entry, colour, line, filled, side)
-_CURVES = (
-    ("children", "children", "model", "Universal Brain Model", style.ACCENT, "-", True, 1),
-    ("children", "adults", "model", "Universal Brain Model, trained on adults", style.ACCENT,
-     "--", False, -1),
-    ("children", "children", "conventional", "Combined baseline", style.OTHER, "-", True, 0),
-    ("adults", "adults", "model", None, style.ACCENT, "-", True, 1),
-    ("adults", "adults", "conventional", None, style.OTHER, "-", True, 0),
-)  # fmt: skip
-_PANELS = {
-    "children": ("Children", "AUROC: onset-zone contacts\nvs contacts left in place"),
-    "adults": ("Adults", "AUROC: onset-zone contacts\nvs all other contacts"),
+BIG = {
+    "font.size": 17,
+    "axes.labelsize": 17,
+    "xtick.labelsize": 16,
+    "ytick.labelsize": 16,
+    "legend.fontsize": 15,
+}  # fmt: skip  (read on a phone)
+# method: (legend entry, colour, line, marker)
+_SERIES = {
+    "model": ("Universal Brain Model", style.ACCENT, "-", "o"),
+    "conventional": ("Combined baseline", style.OTHER, "-", "s"),
+    "null_conrad": ("Spatial null (no EEG)", style.MUTED, "--", "^"),
 }
-# what "all" (size 0) means for each (trained on, scored on)
-_ALL_SIZES = {("children", "children"): 127, ("adults", "children"): 56, ("adults", "adults"): 45}
+# what "all" (size 0) means for a classifier trained and scored on the same cohort
+_ALL_SIZES = {"children": 127, "adults": 45}
+_YLABELS = {
+    "children": "AUROC: onset-zone contacts\nvs contacts left in place",
+    "adults": "AUROC: onset-zone contacts\nvs all other contacts",
+}
 
 
-def learning_curves(summary: pd.DataFrame):
-    """AUROC by number of training subjects, and the model's lead over spike rate beneath.
-
-    `summary` is `learning-curve-summary.csv`. Bars are 95% intervals over scored subjects.
-    """
-    table = summary.copy()
-    table["x"] = [
-        _ALL_SIZES[(r.trained, r.scored)] if r.size_ == 0 else r.size_
-        for r in table.rename(columns={"size": "size_"}).itertuples()
-    ]
-    with style.context():
-        figure, grid = plt.subplots(
-            2, 2, figsize=(11, 7), sharex="col", sharey="row",
-            gridspec_kw={"height_ratios": [2.6, 1], "width_ratios": [1.4, 1]},
-        )  # fmt: skip
-        for column, (panel, (title, ylabel)) in enumerate(_PANELS.items()):
-            top, bottom = grid[0, column], grid[1, column]
-            here = table[table["scored"] == panel]
-            for where, trained, method, name, colour, line, filled, side in _CURVES:
-                if where != panel:
-                    continue
-                look = {
-                    "color": colour, "linestyle": line, "linewidth": 2, "marker": "o",
-                    "markersize": 7, "markerfacecolor": colour if filled else style.SURFACE,
-                    "capsize": 3, "elinewidth": 1.2,
-                }  # fmt: skip
-                axes = [(top, method)] + ([(bottom, "model - spikes")] if method == "model" else [])
-                for ax, key in axes:
-                    part = here[(here["trained"] == trained) & (here["method"] == key)]
-                    part = part.sort_values("x")
-                    errors = [part["mean"] - part["low"], part["high"] - part["mean"]]
-                    # a small sideways step so that intervals at one size stay readable
-                    ax.errorbar(part["x"] * 1.035**side, part["mean"], errors, label=name, **look)
-            (spikes,) = here[here["method"] == "spikes"].itertuples()
-            top.axhline(spikes.mean, color=style.INK, linestyle=":", linewidth=1.8)
-            edge = 175 if panel == "children" else 62
-            top.errorbar(
-                edge, spikes.mean, [[spikes.mean - spikes.low], [spikes.high - spikes.mean]],
-                color=style.INK, marker="s", markersize=6, capsize=3, linestyle=":",
-                label="Spike rate (no training)",
+def learning_curve(summary: pd.DataFrame, cohort: str):
+    """AUROC by number of training subjects, trained and scored within one cohort."""
+    here = summary[(summary["trained"] == cohort) & (summary["scored"] == cohort)]
+    ticks = [10, 20, 56, 127] if cohort == "children" else [10, 20, 45]
+    with style.context(), plt.rc_context(BIG):
+        figure, ax = plt.subplots(figsize=(8, 7))
+        for side, (method, (name, colour, line, marker)) in zip((1, 0, -1), _SERIES.items(),
+                                                                strict=True):  # fmt: skip
+            part = here[here["method"] == method].copy()
+            part["x"] = part["size"].replace(0, _ALL_SIZES[cohort])
+            part = part.sort_values("x")
+            errors = [part["mean"] - part["low"], part["high"] - part["mean"]]
+            ax.errorbar(
+                part["x"] * 1.035**side, part["mean"], errors, label=name, color=colour,
+                linestyle=line, marker=marker, linewidth=2.5, markersize=10, capsize=4,
             )  # fmt: skip
-            bottom.axhline(0, color=style.INK, linestyle=":", linewidth=1.8)
-            ticks = [10, 20, 56, 127] if panel == "children" else [10, 20, 45]
-            bottom.set_xscale("log")
-            bottom.set_xticks(ticks, [str(t) for t in ticks])
-            bottom.minorticks_off()
-            bottom.set_xlabel("Subjects trained on")
-            top.set_title(title)
-            top.set_ylabel(ylabel)
-            top.yaxis.label.set_visible(True)
-            top.tick_params(labelleft=True)
-            for ax in (top, bottom):
-                ax.grid(axis="y", color=style.GRID, linewidth=0.8)
-        grid[1, 0].set_ylabel("Model minus\nspike rate (AUROC)")
-        figure.legend(*grid[0, 0].get_legend_handles_labels(), loc="lower center", ncol=4,
-                      frameon=False, bbox_to_anchor=(0.5, -0.04))  # fmt: skip
+        (spikes,) = here[here["method"] == "spikes"].itertuples()
+        ax.axhspan(spikes.low, spikes.high, color=style.INK, alpha=0.07, linewidth=0)
+        ax.axhline(spikes.mean, color=style.INK, linestyle=":", linewidth=2.5,
+                   label="Spike rate (no training)")  # fmt: skip
+        ax.set_xscale("log")
+        ax.set_xticks(ticks, [str(t) for t in ticks])
+        ax.minorticks_off()
+        ax.set_xlabel("Subjects trained on")
+        ax.set_ylabel(_YLABELS[cohort])
+        ax.set_ylim(0.5, 0.95)
+        ax.grid(axis="y", color=style.GRID, linewidth=0.8)
+        figure.legend(loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.55, 0.02))
+        figure.tight_layout()
+    return figure
+
+
+def transfer_dots(summary: pd.DataFrame):
+    """Classifiers trained on adults, scored on children: one dot and 95% interval per method."""
+    rows = summary[(summary["test"] == "channel") & (summary["site"] == "all")
+                   & (summary["metric"] == "auroc")].set_index("method")  # fmt: skip
+    order = ["spikes", "conventional", "model", "null_conrad"]
+    names = ["Spike rate", "Combined\nbaseline", "Universal Brain\nModel", "Spatial null\n(no EEG)"]
+    with style.context(), plt.rc_context(BIG):
+        figure, ax = plt.subplots(figsize=(8, 5.5))
+        for y, method in enumerate(reversed(order)):
+            r = rows.loc[method]
+            colour = style.ACCENT if method == "model" else style.OTHER
+            ax.errorbar(r["mean"], y, xerr=[[r["mean"] - r["low"]], [r["high"] - r["mean"]]],
+                        marker="o", markersize=13, color=colour, capsize=5, linewidth=2.5)  # fmt: skip
+            ax.text(r["mean"], y + 0.22, f"{r['mean']:.2f}", ha="center", color=style.INK)
+        ax.set_yticks(range(len(order)), list(reversed(names)))
+        ax.set_ylim(-0.4, len(order) - 0.4)
+        ax.set_xlim(0.5, 0.95)
+        ax.set_xlabel("AUROC in children, trained on adults\n(0.5 is chance)")
+        ax.grid(axis="x", color=style.GRID, linewidth=0.8)
         figure.tight_layout()
     return figure

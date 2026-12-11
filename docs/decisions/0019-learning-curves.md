@@ -20,3 +20,6 @@
 3. Model minus position-matched null, both fitted on all other children: an interval above zero means the model adds more than location.
 
 **Limits:** adults and children differ in age, hospital and sleep state at once, so experiment 2 cannot say which of these matters. The model probably saw these recordings in pretraining.
+
+## Amendment, 2026-12-11: spatial null added to the curves (after the results were seen)
+`null_conrad` (region and density) is fitted at every size beside the others, so that figures can show it. The three reading rules are unchanged.

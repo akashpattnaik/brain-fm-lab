@@ -67,17 +67,21 @@ def test_group_figures_carry_no_titles():
     plt.close("all")
 
 
-def test_learning_curves_draws_each_cohort_with_its_difference_strip():
-    rows = []
-    for trained, scored in [("children", "children"), ("adults", "children"), ("adults", "adults")]:
-        for size in (10, 0):
-            for method in ("model", "conventional", "model - spikes"):
-                rows.append((trained, scored, size, method, 0.8, 0.7, 0.9))
-    for cohort in ("children", "adults"):
-        rows.append((cohort, cohort, 0, "spikes", 0.75, 0.7, 0.8))
+def test_learning_curve_shows_the_three_methods_and_spike_rate():
+    rows = [("adults", "adults", size, m, 0.8, 0.7, 0.9)
+            for size in (10, 0) for m in ("model", "conventional", "null_conrad")]  # fmt: skip
+    rows.append(("adults", "adults", 0, "spikes", 0.75, 0.7, 0.8))
     columns = ["trained", "scored", "size", "method", "mean", "low", "high"]
-    figure = macro.learning_curves(pd.DataFrame(rows, columns=columns))
-    assert len(figure.axes) == 4
+    figure = macro.learning_curve(pd.DataFrame(rows, columns=columns), "adults")
     names = [t.get_text() for t in figure.legends[0].get_texts()]
-    assert "Universal Brain Model, trained on adults" in names and len(names) == 4
+    assert len(names) == 4 and "Spatial null (no EEG)" in names
+    plt.close(figure)
+
+
+def test_transfer_dots_has_one_row_per_method():
+    methods = ["spikes", "conventional", "model", "null_conrad"]
+    rows = [("channel", "all", m, "auroc", 0.7, 0.6, 0.8) for m in methods]
+    columns = ["test", "site", "method", "metric", "mean", "low", "high"]
+    figure = macro.transfer_dots(pd.DataFrame(rows, columns=columns))
+    assert len(figure.axes[0].get_yticklabels()) == 4
     plt.close(figure)

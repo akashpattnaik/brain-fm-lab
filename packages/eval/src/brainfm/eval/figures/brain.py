@@ -146,8 +146,8 @@ def patient_figure(
                 axes[i, j].axis("off")
             box = axes[0, j].get_position()
             middle = (box.x0 + box.x1) / 2
-            figure.text(middle, 0.89, name, ha="center", fontsize=16, fontweight="bold")
-            figure.text(middle, 0.86, note, ha="center", fontsize=13, color=style.MUTED)
+            figure.text(middle, 0.89, name, ha="center", fontsize=22, fontweight="bold")
+            figure.text(middle, 0.852, note, ha="center", fontsize=19, color=style.MUTED)
         handles = [
             Line2D(
                 [],
@@ -157,7 +157,7 @@ def patient_figure(
                 markerfacecolor=face,
                 markeredgecolor=edge,
                 markeredgewidth=width,
-                markersize=13,
+                markersize=17,
                 label=text,
             )  # fmt: skip
             for face, edge, width, text in keys
@@ -167,17 +167,16 @@ def patient_figure(
             loc="lower center",
             ncols=len(handles),
             frameon=False,
-            fontsize=13,
-            bbox_to_anchor=(0.5, 0.025),
+            fontsize=18,
+            bbox_to_anchor=(0.5, 0.045),
         )
-        figure.text(0.015, 0.955, title or subject, fontsize=18, fontweight="bold")
+        figure.text(0.015, 0.955, title or subject, fontsize=25, fontweight="bold")
         figure.text(
             0.015,
-            0.005,
-            f"Top row: {views[0]} sagittal view. "
-            "Bottom row: axial view from above (left hemisphere on the left). "
+            0.004,
+            f"Top: {views[0]} sagittal view. Bottom: axial view from above (left on the left).\n"
             "Each method picks as many contacts as the clinicians marked.",
-            fontsize=10,
+            fontsize=15,
             color=style.MUTED,
         )
     return figure
