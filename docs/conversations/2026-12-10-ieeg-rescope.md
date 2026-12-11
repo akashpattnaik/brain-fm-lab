@@ -11,3 +11,8 @@
 **Data layer (same day):** layout in ADR 0010 (BIDS, Parquet, safetensors); one detector (Janca) for this phase; HUP tables and split manifest built, 56 eligible patients; DVC local cache only.
 **Pooling:** two secondary checks added to ADR 0008 (first 5 minutes; mean plus standard deviation).
 **Next:** baselines, on the user's go-ahead.
+
+**Baselines (same day):** choices fixed in ADR 0011 first. Region plus density 0.76, position 0.70, spikes 0.74, band power 0.72 (AUROC, 56 patients).
+**Decided:** the model must also beat region plus density (ADR 0008 amendment, after baseline scores, before model scores).
+**Next:** model run, on the user's go-ahead.
+**After code review:** nine findings fixed (data checks, equal time windows, three seeds, penalized Conrad baseline the model must also beat). Conclusions unchanged; position alone 0.69.

@@ -14,3 +14,8 @@ def test_repo_configs_match_the_schemas(pytestconfig):
 def test_unknown_key_is_rejected():
     with pytest.raises(ConfigKeyError):
         preprocess_config(OmegaConf.create({"name": "x", "referance": "car"}))
+
+
+def test_unsupported_preprocessing_is_rejected():
+    with pytest.raises(ValueError):
+        preprocess_config(OmegaConf.create({"name": "x", "reference": "bipolar", "window_s": 8.0}))

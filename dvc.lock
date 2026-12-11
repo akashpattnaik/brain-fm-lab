@@ -10,9 +10,9 @@ stages:
       nfiles: 459
     - path: packages/data/src/brainfm/data
       hash: md5
-      md5: 1fd34b64c1e4ec6ba7601161c7149269.dir
-      size: 8646
-      nfiles: 4
+      md5: 3a705a1a10c9a8abc9cb5110eb445a4c.dir
+      size: 10545
+      nfiles: 5
     - path: scripts/build_hup_tables.py
       hash: md5
       md5: edb82debc90d302c917b0851a085a985
@@ -34,3 +34,72 @@ stages:
       hash: md5
       md5: 1d3de1b1d015337bb0705c7a87ec36a2
       size: 4377
+  hup_features:
+    cmd: uv run python scripts/build_hup_features.py
+    deps:
+    - path: data/derived/hup/tables
+      hash: md5
+      md5: cd938f442084d9a2cb071289f20f2d72.dir
+      size: 232863
+      nfiles: 3
+    - path: data/hup/ds004100
+      hash: md5
+      md5: 588aea1fe72b9c62d7ad7da563193743.dir
+      size: 5505214451
+      nfiles: 459
+    - path: packages/data/src/brainfm/data
+      hash: md5
+      md5: 3a705a1a10c9a8abc9cb5110eb445a4c.dir
+      size: 10545
+      nfiles: 5
+    - path: packages/eval/src/brainfm/eval/features.py
+      hash: md5
+      md5: 18c0d223aa2f24b8b4c5f1965ba50d6d
+      size: 4777
+    - path: packages/eval/src/brainfm/eval/settings.py
+      hash: md5
+      md5: 3e2d81c8b17f1ecdb02786f7d01f6603
+      size: 1540
+    - path: packages/eval/src/brainfm/eval/spikes/janca.py
+      hash: md5
+      md5: 023473889c76d0c761729e95e4121e8f
+      size: 918
+    - path: scripts/build_hup_features.py
+      hash: md5
+      md5: 7d8da6793547e977fb1e7b01d8feb956
+      size: 2805
+    - path: uv.lock
+      hash: md5
+      md5: ae5c0d9b921c4710db4bae8673ebc7b8
+      size: 1194072
+    params:
+      conf/dataset/hup.yaml:
+        derived: data/derived/hup
+        line_freq: 60.0
+        root: data/hup/ds004100
+      conf/detector/janca.yaml:
+        name: spike_janca
+        threshold: 4.5
+      conf/preprocess/car.yaml:
+        name: car
+        reference: car
+        window_s: 8.0
+    outs:
+    - path: data/derived/hup/bandpower
+      hash: md5
+      md5: 64395e99dc1d5069dfb2fd44bfaa9b40.dir
+      size: 11563280
+      nfiles: 113
+    - path: data/derived/hup/features.json
+      hash: md5
+      md5: 2644a913a2cff2968b57fcae4a60e9ac
+      size: 114
+    - path: data/derived/hup/regions.parquet
+      hash: md5
+      md5: 534047e5999f271fe8ccc1d87402b844
+      size: 79037
+    - path: data/derived/hup/spikes/janca
+      hash: md5
+      md5: 3f21ab5ddf756564de93e22c59ae72b3.dir
+      size: 671759
+      nfiles: 113

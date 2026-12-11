@@ -1,5 +1,4 @@
-# @package model
+# @package detector
 # Published band 10-60 Hz; threshold frozen on Falach (default 3.65), docs/decisions/0009-spike-detector.md.
 name: spike_janca
-line_freq: 60.0
 threshold: 4.5
