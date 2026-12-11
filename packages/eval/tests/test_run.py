@@ -27,7 +27,7 @@ def make_derived(root, n_patients=6, n=12):
         )
         regions.append(pd.DataFrame({"subject": subject, "contact": names, "region": "other"}))
         patients.append({"subject": subject, "implant": "SEEG" if p % 2 else "ECOG"})
-        split[subject] = {"inner_fold": p % 3}
+        split[subject] = {"folds": [p % 3, (p + 1) % 3, (p // 2) % 3]}
         for r in (1, 2):
             name = f"{subject}_run-0{r}"
             recordings.append({"subject": subject, "recording": name, "duration_s": 320.0})
@@ -77,9 +77,9 @@ def test_run_end_to_end(tmp_path, monkeypatch, pytestconfig):
     spikes = summary.query("model == 'spikes' and implant == 'all' and metric == 'auroc'")
     assert (spikes["mean"] > 0.7).all()
     assert (tmp_path / "out" / "smoke-per-patient.csv").exists()
-    seeds = pd.read_csv(tmp_path / "out" / "smoke-seeds.csv").set_index(["pooling", "model"])
-    assert seeds.loc[("all", "null_position"), "size"] == 2
-    assert seeds.loc[("all", "bandpower"), "size"] == 1
+    ranges = pd.read_csv(tmp_path / "out" / "smoke-repeats.csv").set_index(["pooling", "model"])
+    assert ranges.loc[("all", "null_position"), "size"] == 3
+    assert ranges.loc[("all", "bandpower"), "size"] == 3
 
 
 @pytest.mark.parametrize(
