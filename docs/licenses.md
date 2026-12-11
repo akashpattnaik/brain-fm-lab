@@ -12,6 +12,7 @@ Checked 2026-12-07 and 2026-12-10 from public pages without logging in.
 | Falach IEDs, NEMAR nm000360 | data | CC BY-NC 4.0 (Figshare record conflicts) | open | detector validation only |
 | `brainmaze-eeg` (Janca detector) | code | BSD-3-Clause (repo label and PyPI) | open | upstream `eeg_forge` license not checked |
 | AiED | code and weights | MIT | open | weights are a pickled object |
+| FreeSurfer `fsaverage` (via MNE) | atlas | FreeSurfer Software License: non-commercial academic research | open | region labels for the Conrad null; checked 2026-12-10 |
 
 ## Not used
 | Item | Reason |
