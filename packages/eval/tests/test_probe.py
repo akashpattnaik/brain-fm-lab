@@ -39,3 +39,11 @@ def test_held_out_labels_do_not_change_their_fold_scores():
     second = probe.cross_validate(flipped, blocks, "soz", inner, [0.1, 10.0], [0.5])
     mine = held_out.to_numpy()
     assert np.allclose(first[mine], second[mine])
+
+
+def test_parallel_folds_give_the_same_scores():
+    frame, inner = cohort()
+    blocks = [("rbf", ["x", "y", "z"])]
+    one = probe.cross_validate(frame, blocks, "soz", inner, [0.1, 10.0], [0.5])
+    two = probe.cross_validate(frame, blocks, "soz", inner, [0.1, 10.0], [0.5], n_jobs=2)
+    assert np.allclose(one, two)
