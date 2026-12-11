@@ -1,12 +1,13 @@
 """Run an experiment: `python -m brainfm.eval.run experiment=smoke|baselines`."""
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import hydra
 import numpy as np
 import pandas as pd
+import torch
 from omegaconf import DictConfig, OmegaConf
 from scipy.stats import spearmanr
 
@@ -18,8 +19,12 @@ from brainfm.eval.features import (
     contact_features,
     embedding_columns,
     events_in_windows,
+    window_embeddings,
 )
+from brainfm.data.regions import REGIONS
 from brainfm.eval.probe import cross_validate
+from brainfm.eval.readout import ReadoutConfig
+from brainfm.eval.readout import cross_validate as cross_validate_readout
 from brainfm.eval.settings import check_embeddings, check_settings
 from brainfm.eval.spikes.rate import spike_rate
 
@@ -37,6 +42,8 @@ MODELS = {
     "null_position+bandpower": [POSITION, POWER],
     "conventional": [*CONRAD, SPIKES, POWER],  # ADR 0013
 }
+# ADR 0014: the same small network on three kinds of input
+READOUTS = ("model_attention", "model_mlp", "conventional_mlp")
 COMPARISONS = (
     ("null_position+spikes", "null_position"),
     ("null_position+bandpower", "null_position"),
@@ -61,6 +68,13 @@ COMPARISONS = (
     ("model", "bandpower"),
     ("model", "null_position"),
     ("conventional", "null_conrad"),
+    # ADR 0014, exploratory
+    ("model_attention", "model"),
+    ("model_attention", "conventional"),
+    ("model_attention", "conventional_mlp"),
+    ("model_attention", "model_mlp"),
+    ("model_mlp", "model"),
+    ("conventional_mlp", "conventional"),
 )
 
 
@@ -77,6 +91,7 @@ class ExperimentConfig:
     bootstrap: int
     wandb: str
     out: str  # folder for the result tables; empty keeps them in the run folder
+    readout: ReadoutConfig = field(default_factory=ReadoutConfig)
 
 
 def variant_of(part: str, seed: int) -> str:
@@ -102,6 +117,55 @@ def blocks_for(name: str, frame: pd.DataFrame, seed: int) -> list:
 def variants_needed(names: list[str], seeds: list[int]) -> tuple[str, ...]:
     parts = [p for name in names for p in name.split("+") if p.startswith("model")]
     return tuple(dict.fromkeys(variant_of(p, s) for p in parts for s in seeds))
+
+
+def readout_inputs(frame: pd.DataFrame, name: str, derived: Path | None, pooling: str) -> dict:
+    """Per patient (inputs, labels) for a readout, inputs as (windows, contacts, features).
+
+    Only "model_attention" has more than one window. Its windows are standardised with the
+    mean and spread of the time-averaged embedding, so their mean is the linear probe's input.
+    """
+    recordings = None
+    if name == "model_attention":
+        recordings = pd.read_parquet(derived / "tables" / "recordings.parquet")
+    bags = {}
+    for subject, rows in frame.groupby("subject", sort=False):
+        if name == "model_attention":
+            runs = recordings[recordings["subject"] == subject]
+            names = list(rows["contact"])
+            x = window_embeddings(derived, "pretrained", runs, names, pooling).astype(np.float32)
+            mean = x.mean(axis=0)
+            spread = mean.std(axis=0)
+            x = (x - mean.mean(axis=0)) / np.where(spread > 0, spread, 1)
+        elif name == "model_mlp":
+            x = rows[embedding_columns(rows, "pretrained")].to_numpy()[None]
+        else:
+            region = np.stack([rows["region"] == r for r in REGIONS], 1)
+            rest = rows[["density", "spike_z", *BAND_COLUMNS]]
+            x = np.hstack([region, rest])[None]
+        labels = rows["soz"].to_numpy(np.float32)
+        bags[subject] = (x.astype(np.float32), labels)
+    return bags
+
+
+def evaluate_readout(
+    frame: pd.DataFrame, name: str, folds: dict, label: str, exp, seeds: list[int], derived, pooling
+) -> pd.DataFrame:
+    """Like `evaluate`, for the readouts of ADR 0014."""
+    cfg = exp.readout
+    bags = readout_inputs(frame.assign(soz=frame[label]), name, derived, pooling)
+    bags = {
+        s: (torch.from_numpy(x).half().to(cfg.device), torch.from_numpy(y).to(cfg.device))
+        for s, (x, y) in bags.items()
+    }
+    tables = []
+    for r in range(len(next(iter(folds.values())))):
+        found = cross_validate_readout(bags, {s: f[r] for s, f in folds.items()}, cfg, seeds[r])
+        scores = np.full(len(frame), np.nan)
+        for subject, values in found.items():
+            scores[(frame["subject"] == subject).to_numpy()] = values
+        tables.append(metrics.per_patient(frame, scores, label).assign(repeat=r))
+    return pd.concat(tables, ignore_index=True)
 
 
 def evaluate(
@@ -226,7 +290,10 @@ def run(cfg: DictConfig, root: Path) -> pd.DataFrame:
     seeds = list(cfg.seeds)
     for pooling in exp.poolings:
         names = exp.models + (exp.extra_models if pooling == "all" else [])
-        variants = variants_needed(names, seeds)
+        probes = [n for n in names if n not in READOUTS]
+        variants = variants_needed(probes, seeds)
+        if set(names) & {"model_attention", "model_mlp"}:
+            variants = tuple(dict.fromkeys([*variants, "pretrained"]))
         if variants:
             check_embeddings(cfg, derived)
         frame = contact_features(derived, pooling, subjects, variants)
@@ -234,7 +301,12 @@ def run(cfg: DictConfig, root: Path) -> pd.DataFrame:
         raw = metrics.per_patient(frame, frame["spike_rate"].to_numpy(), data.label)
         results.append(raw.assign(model="spike_rate_raw", pooling=pooling, repeat=0))
         for name in names:
-            table = evaluate(frame, name, folds, data.label, exp, seeds)
+            if name in READOUTS:
+                table = evaluate_readout(
+                    frame, name, folds, data.label, exp, seeds, derived, pooling
+                )
+            else:
+                table = evaluate(frame, name, folds, data.label, exp, seeds)
             results.append(table.assign(model=name, pooling=pooling))
             print(f"{pooling} {name}: AUROC {table.auroc.mean():.3f}", flush=True)
     results = pd.concat(results, ignore_index=True)
