@@ -68,3 +68,6 @@ Report both for the primary and key secondary comparisons.
 - Needing both is stricter, so no multiple-comparison correction. If only 1 holds, say the model beats position alone and not the published null.
 - The time-pooling checks are reported for both. The key secondary test is unchanged.
 
+## Amendment, 2026-12-10: the Conrad comparison, both penalized and not
+**Written after code review, before any model score** and before the penalized baseline had been run.
+`null_conrad+model` is L2-penalized and `null_conrad` is not, so a gain could come from the penalty. Test 2 above now requires `null_conrad+model` to beat **both** `null_conrad` (as published) and `null_conrad_l2` (the same features with a tuned L2 penalty).

@@ -28,3 +28,8 @@ Status: accepted (2026-12-10), **committed before any score against onset-zone l
 0008 asks for it before the model is run. Use the standard deviation of per-patient AUROC differences between `null_position+spikes` and `null_position`, at 80% power and two-sided 0.05: `2.8 * sd / sqrt(n)`.
 
 **Consequences:** Changing any of this after seeing scores needs a new ADR that says so. The coordinate space (fsaverage or ICBM152) is still unconfirmed; region assignment follows the sidecar (fsaverage).
+
+## Amendment, 2026-12-10: after code review (baseline scores already seen)
+- **Added baseline `null_conrad_l2`** (region and density with a tuned L2 penalty), for the comparison in [0008](0008-localization-protocol.md).
+- **Seeds:** models using the Nystroem map run with seeds 0, 1 and 2. A patient's metric is the mean over seeds; the range of cohort means across seeds is reported.
+- **Same time windows (a bug fix, as 0008 already requires):** spikes are counted only within the full 8 s windows that band power uses, including in the spike-rate stability check.
