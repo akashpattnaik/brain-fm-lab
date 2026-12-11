@@ -1,10 +1,11 @@
 # @package experiment
 # ADR 0011.
 name: baselines
-models: [null_conrad, null_position, spikes, bandpower, null_position+spikes, null_position+bandpower]
+models: [null_conrad, null_conrad_l2, null_position, spikes, bandpower, null_position+spikes, null_position+bandpower]
 poolings: [all, first5]
 cs: [0.001, 0.01, 0.1, 1.0, 10.0]
 gammas: [0.1, 0.5, 2.0]
+seeds: [0, 1, 2]
 max_patients: 0
 bootstrap: 10000
 wandb: online

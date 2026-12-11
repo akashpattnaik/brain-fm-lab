@@ -558,8 +558,10 @@ dependencies = [
     { name = "brainfm-core" },
     { name = "mne" },
     { name = "mne-bids" },
+    { name = "nibabel" },
     { name = "pandas" },
     { name = "pyarrow" },
+    { name = "scipy" },
 ]
 
 [package.metadata]
@@ -567,8 +569,10 @@ requires-dist = [
     { name = "brainfm-core", editable = "packages/core" },
     { name = "mne" },
     { name = "mne-bids" },
+    { name = "nibabel" },
     { name = "pandas", specifier = ">=3.1.2" },
     { name = "pyarrow", specifier = ">=26.0.1" },
+    { name = "scipy" },
 ]
 
 [[package]]
@@ -582,11 +586,11 @@ dependencies = [
     { name = "brainfm-models" },
     { name = "brainmaze-eeg" },
     { name = "matplotlib" },
-    { name = "nibabel" },
     { name = "pillow" },
     { name = "pyyaml" },
     { name = "safetensors" },
     { name = "scikit-learn" },
+    { name = "scipy" },
     { name = "torchvision" },
 ]
 
@@ -598,11 +602,11 @@ requires-dist = [
     { name = "brainfm-models", editable = "packages/models" },
     { name = "brainmaze-eeg", specifier = "==3.2.0" },
     { name = "matplotlib", specifier = ">=3.11.2" },
-    { name = "nibabel", specifier = ">=5.4.2" },
     { name = "pillow", specifier = ">=13.0.0" },
     { name = "pyyaml", specifier = ">=6.0.4" },
     { name = "safetensors", specifier = ">=0.8.0" },
     { name = "scikit-learn" },
+    { name = "scipy" },
     { name = "torchvision", specifier = ">=0.29.2" },
 ]
 

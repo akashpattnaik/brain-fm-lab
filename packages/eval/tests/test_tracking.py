@@ -7,6 +7,7 @@ def test_provenance_pins_code_and_data(pytestconfig):
     assert len(record["git_sha"]) == 40
     assert "data/hup/ds004100" in record["data_md5"]
     assert record["packages"]["numpy"]
+    assert isinstance(record["stale_stages"], list)
 
 
 def test_disabled_run_uploads_nothing(tmp_path, monkeypatch):

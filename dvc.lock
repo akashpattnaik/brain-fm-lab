@@ -10,8 +10,8 @@ stages:
       nfiles: 459
     - path: packages/data/src/brainfm/data
       hash: md5
-      md5: 96d44e43047e49f5bdf6b570896f5dd1.dir
-      size: 10399
+      md5: 3a705a1a10c9a8abc9cb5110eb445a4c.dir
+      size: 10545
       nfiles: 5
     - path: scripts/build_hup_tables.py
       hash: md5

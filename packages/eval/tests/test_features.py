@@ -1,3 +1,5 @@
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -26,15 +28,22 @@ def test_band_power_finds_the_right_band():
 def test_first5_pools_only_the_first_run(tmp_path):
     for sub in ("spikes/janca", "bandpower"):
         (tmp_path / sub).mkdir(parents=True)
-    for run, value, times in [("r1", 1.0, [1.0, 299.0]), ("r2", 3.0, [2.0])]:
+    for run, value, times in [("r1", 1.0, [1.0, 299.0]), ("r2", 3.0, [2.0, 322.0])]:
         pd.DataFrame({"channel": ["a"] * len(times), "time_s": times}).to_parquet(
             tmp_path / "spikes" / "janca" / f"{run}.parquet"
         )
         power = np.full((40, 1, 6), value, dtype="float32")
-        save_file({"power": power}, tmp_path / "bandpower" / f"{run}.safetensors")
-    runs = pd.DataFrame({"recording": ["r2", "r1"], "duration_s": [320.0, 320.0]})
+        save_file(
+            {"power": power},
+            tmp_path / "bandpower" / f"{run}.safetensors",
+            metadata={"contacts": json.dumps(["a"])},
+        )
+    runs = pd.DataFrame({"recording": ["r2", "r1"], "duration_s": [324.0, 320.0]})
     rate, power = features.pooled_signal(tmp_path, runs, ["a"], "first5")
     assert rate[0] == pytest.approx(60 / 296)  # the spike at 299 s is outside
     assert power[0, 0] == 1.0
     rate, power = features.pooled_signal(tmp_path, runs, ["a"], "all")
+    # the spike at 322 s is after the last full window, so neither it nor those 4 s count
     assert (rate[0], power[0, 0]) == (pytest.approx(3 * 60 / 640), 2.0)
+    with pytest.raises(ValueError):
+        features.pooled_signal(tmp_path, runs, ["b"], "all")

@@ -2,11 +2,12 @@
 scripts/build_hup_features.py; here they are pooled over time and normalised within patient.
 """
 
+import json
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from safetensors.numpy import load_file
+from safetensors import safe_open
 from scipy import signal
 from scipy.spatial.distance import pdist, squareform
 
@@ -15,6 +16,21 @@ from brainfm.eval.spikes.rate import spike_rate
 BANDS = ((1, 4), (4, 8), (8, 13), (13, 30), (30, 55), (65, 115))
 BAND_COLUMNS = [f"bp_{lo}_{hi}" for lo, hi in BANDS]
 FIRST5_WINDOWS = 37
+WINDOW_S = 8.0
+
+
+def load_band_power(path: Path, names: list[str]) -> np.ndarray:
+    """Cached (windows, contacts, bands), only if its contacts are `names` in order."""
+    with safe_open(path, framework="numpy") as f:
+        if json.loads(f.metadata()["contacts"]) != list(names):
+            raise ValueError(f"{path.name}: cached contacts do not match the table")
+        return f.get_tensor("power")
+
+
+def events_in_windows(derived: Path, recording: str, windows: int) -> pd.DataFrame:
+    """Detections inside the first `windows` full windows, the span band power covers."""
+    found = pd.read_parquet(derived / "spikes" / "janca" / f"{recording}.parquet")
+    return found[found["time_s"] < windows * WINDOW_S]
 
 
 def density(xyz: np.ndarray) -> np.ndarray:
@@ -57,17 +73,12 @@ def pooled_signal(derived: Path, recordings: pd.DataFrame, names: list[str], poo
         raise ValueError(f"unknown pooling {pooling!r}")
     events, power, seconds = [], [], 0.0
     for run in runs.itertuples():
-        found = pd.read_parquet(derived / "spikes" / "janca" / f"{run.recording}.parquet")
-        cached = load_file(derived / "bandpower" / f"{run.recording}.safetensors")["power"]
-        duration = run.duration_s
+        cached = load_band_power(derived / "bandpower" / f"{run.recording}.safetensors", names)
         if pooling == "first5":
-            cached, duration = cached[:FIRST5_WINDOWS], FIRST5_WINDOWS * 8.0
-            found = found[found["time_s"] < duration]
-        if cached.shape[1] != len(names):
-            raise ValueError(f"{run.recording}: cached contacts do not match the table")
-        events.append(found)
+            cached = cached[:FIRST5_WINDOWS]
+        events.append(events_in_windows(derived, run.recording, len(cached)))
         power.append(cached)
-        seconds += duration
+        seconds += len(cached) * WINDOW_S
     rate = spike_rate(pd.concat(events), names, seconds)
     return rate.to_numpy(), np.concatenate(power).mean(axis=0)
 
@@ -78,7 +89,10 @@ def contact_features(derived: Path, pooling: str, subjects: list[str]) -> pd.Dat
     recordings = pd.read_parquet(derived / "tables" / "recordings.parquet")
     regions = pd.read_parquet(derived / "regions.parquet")
     contacts = contacts[contacts["included"] & contacts["subject"].isin(subjects)]
-    contacts = contacts.merge(regions, on=["subject", "contact"], validate="1:1")
+    merged = contacts.merge(regions, on=["subject", "contact"], validate="1:1")
+    if len(merged) != len(contacts) or set(merged["subject"]) != set(subjects):
+        raise ValueError("contacts or patients are missing from the tables or regions")
+    contacts = merged
     frames = []
     for subject, rows in contacts.groupby("subject", sort=True):
         rows = rows.sort_values("order").copy()

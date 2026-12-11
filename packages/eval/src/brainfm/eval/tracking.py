@@ -3,7 +3,10 @@
 Console output, source code, machine details and git remotes are not uploaded.
 """
 
+import json
+import os
 import subprocess
+import sys
 from importlib.metadata import version
 from pathlib import Path
 
@@ -11,6 +14,19 @@ import pandas as pd
 import yaml
 
 PACKAGES = ("numpy", "scipy", "scikit-learn", "mne", "brainmaze-eeg", "safetensors")
+
+
+def stale_stages(root: Path) -> list[str]:
+    """DVC stages whose files no longer match dvc.lock."""
+    done = subprocess.run(
+        [sys.executable, "-m", "dvc", "status", "--json"],
+        cwd=root,
+        env={**os.environ, "DVC_NO_ANALYTICS": "1"},
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return sorted(json.loads(done.stdout or "{}"))
 
 
 def provenance(root: Path) -> dict:
@@ -33,6 +49,7 @@ def provenance(root: Path) -> dict:
         "git_dirty": bool(git("status", "--porcelain")),
         "packages": {p: version(p) for p in PACKAGES},
         "data_md5": hashes,
+        "stale_stages": stale_stages(root),  # empty: files match the hashes above
     }
 
 
