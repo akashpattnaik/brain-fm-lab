@@ -102,6 +102,7 @@ def rate_stability(derived: Path, subjects: list[str]) -> pd.DataFrame:
 
 
 def run(cfg: DictConfig, root: Path) -> pd.DataFrame:
+    record = tracking.provenance(root)  # before any result file changes the work tree
     data = dataset_config(cfg.dataset)
     exp = OmegaConf.to_object(
         OmegaConf.merge(OmegaConf.structured(ExperimentConfig), cfg.experiment)
@@ -139,7 +140,7 @@ def run(cfg: DictConfig, root: Path) -> pd.DataFrame:
         flat["spike_rate_stability_median"] = float(stability["spearman"].median())
     config = {
         **OmegaConf.to_container(cfg, resolve=True),
-        **tracking.provenance(root),
+        **record,
         "n_patients": len(subjects),
     }
     url = tracking.log_run(
