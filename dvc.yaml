@@ -32,8 +32,8 @@ stages:
           - root
           - derived
           - line_freq
-      - conf/detector/janca.yaml
-      - conf/preprocess/car.yaml
+      - conf/detector/janca.yaml:
+      - conf/preprocess/car.yaml:
     outs:
       - data/derived/hup/features.json
       - data/derived/hup/regions.parquet
