@@ -50,24 +50,25 @@ class ExperimentConfig:
     poolings: list[str]
     cs: list[float]
     gammas: list[float]
-    seeds: list[int]  # one per split repeat, for models with a random feature map
     max_patients: int  # 0 means every eligible patient
     bootstrap: int
     wandb: str
     out: str  # folder for the result tables; empty keeps them in the run folder
 
 
-def evaluate(frame: pd.DataFrame, name: str, folds: dict, label: str, exp) -> pd.DataFrame:
+def evaluate(
+    frame: pd.DataFrame, name: str, folds: dict, label: str, exp, seeds: list[int]
+) -> pd.DataFrame:
     """Per-patient metrics, one set per split repeat. `folds` maps patient to a fold per repeat."""
     # The Conrad null is unpenalised, as published.
     cs = [np.inf] if name == "null_conrad" else exp.cs
     repeats = len(next(iter(folds.values())))
-    if len(exp.seeds) < repeats:
+    if len(seeds) < repeats:
         raise ValueError("need one seed per split repeat")
     tables = []
     for r in range(repeats):
         fold = {s: f[r] for s, f in folds.items()}
-        scores = cross_validate(frame, MODELS[name], label, fold, cs, exp.gammas, exp.seeds[r])
+        scores = cross_validate(frame, MODELS[name], label, fold, cs, exp.gammas, seeds[r])
         tables.append(metrics.per_patient(frame, scores, label).assign(repeat=r))
     return pd.concat(tables, ignore_index=True)
 
@@ -177,7 +178,7 @@ def run(cfg: DictConfig, root: Path) -> pd.DataFrame:
         raw = metrics.per_patient(frame, frame["spike_rate"].to_numpy(), data.label)
         results.append(raw.assign(model="spike_rate_raw", pooling=pooling, repeat=0))
         for name in exp.models:
-            table = evaluate(frame, name, folds, data.label, exp)
+            table = evaluate(frame, name, folds, data.label, exp, list(cfg.seeds))
             results.append(table.assign(model=name, pooling=pooling))
             print(f"{pooling} {name}: AUROC {table.auroc.mean():.3f}", flush=True)
     results = pd.concat(results, ignore_index=True)

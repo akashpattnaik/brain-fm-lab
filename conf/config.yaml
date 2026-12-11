@@ -7,6 +7,9 @@ defaults:
   - compute: laptop-mps
   - experiment: smoke
   - _self_
+# One seed per split repeat, shared by every experiment so that compared models match. An
+# experiment file cannot set its own: unknown keys are rejected.
+seeds: [0, 1, 2]
 hydra:
   run:
     dir: outputs/${now:%Y-%m-%d}/${now:%H-%M-%S}

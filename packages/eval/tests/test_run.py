@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 from brainfm.eval import run, settings
 from omegaconf import OmegaConf
+from omegaconf.errors import ConfigKeyError
 from safetensors.numpy import save_file
 
 
@@ -55,12 +56,19 @@ def set_hydra(monkeypatch, typed):
     monkeypatch.setattr(run.hydra.core.hydra_config.HydraConfig, "get", lambda: fake)
 
 
+def test_an_experiment_cannot_set_its_own_seeds(pytestconfig):
+    experiment = OmegaConf.load(pytestconfig.rootpath / "conf" / "experiment" / "baselines.yaml")
+    experiment.seeds = [7, 8, 9]
+    with pytest.raises(ConfigKeyError):
+        OmegaConf.merge(OmegaConf.structured(run.ExperimentConfig), experiment)
+
+
 def test_run_end_to_end(tmp_path, monkeypatch, pytestconfig):
     make_derived(tmp_path)
     conf = pytestconfig.rootpath / "conf"
     cfg = OmegaConf.create(
         {
-            "seed": 0,
+            "seeds": OmegaConf.load(conf / "config.yaml").seeds,
             "dataset": OmegaConf.load(conf / "dataset" / "hup.yaml"),
             "preprocess": OmegaConf.load(conf / "preprocess" / "car.yaml"),
             "detector": OmegaConf.load(conf / "detector" / "janca.yaml"),
