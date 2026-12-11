@@ -59,8 +59,8 @@ stages:
       size: 7031
     - path: packages/eval/src/brainfm/eval/settings.py
       hash: md5
-      md5: 9673c42f8b0b7d8d915fdc87856427f8
-      size: 2079
+      md5: 56edba0a6e79441a9fb98e3bde3ea574
+      size: 3329
     - path: packages/eval/src/brainfm/eval/spikes/janca.py
       hash: md5
       md5: 023473889c76d0c761729e95e4121e8f
@@ -167,6 +167,10 @@ stages:
   hup_frozen:
     cmd: uv run python scripts/freeze_classifiers.py experiment=headtohead
     deps:
+    - path: conf/experiment/headtohead.yaml
+      hash: md5
+      md5: 597b42c66ef1537ec939d4d7c0c23bd2
+      size: 404
     - path: data/derived/hup/bandpower
       hash: md5
       md5: 64395e99dc1d5069dfb2fd44bfaa9b40.dir
@@ -191,6 +195,10 @@ stages:
       md5: cd938f442084d9a2cb071289f20f2d72.dir
       size: 232863
       nfiles: 3
+    - path: packages/data/src/brainfm/data/regions.py
+      hash: md5
+      md5: d1739656bed6019e845ac250dcf1e999
+      size: 1753
     - path: packages/eval/src/brainfm/eval/features.py
       hash: md5
       md5: 4d7aa25cf43d0f0ab393e763612cc24d
@@ -203,14 +211,22 @@ stages:
       hash: md5
       md5: 8c91d1fa07ce9a6bc270df24f3a0aa35
       size: 4257
+    - path: packages/eval/src/brainfm/eval/run.py
+      hash: md5
+      md5: 0c52e0c2fce2a5814d549633260a8082
+      size: 15785
     - path: scripts/freeze_classifiers.py
       hash: md5
-      md5: 2ee9e0133c3e4f5ecd9206847517b95e
-      size: 2770
+      md5: 6ae14f3053bde0066f2150cc63a31037
+      size: 2796
     - path: splits/hup_soz.json
       hash: md5
       md5: 2fda630c81ccff11471f0510c3dbe24d
       size: 6362
+    - path: uv.lock
+      hash: md5
+      md5: 450cc567be3ef8b211246bc52141a097
+      size: 1215083
     outs:
     - path: data/derived/hup/frozen
       hash: md5

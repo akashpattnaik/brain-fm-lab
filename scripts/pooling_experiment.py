@@ -167,7 +167,10 @@ def summarise(per: pd.DataFrame, implant: pd.Series, n: int) -> pd.DataFrame:
 @hydra.main(version_base=None, config_path="../conf", config_name="config")
 def main(cfg: DictConfig) -> None:
     root = Path(hydra.utils.get_original_cwd())
-    record = tracking.provenance(root, results="docs/benchmarks")
+    record = tracking.provenance(
+        root,
+        outputs=["docs/benchmarks/pooling-per-patient.csv", "docs/benchmarks/pooling-summary.csv"],
+    )
     if record.get("git_dirty") or record.get("stale_stages"):
         raise ValueError(f"commit code and refresh data first: {record.get('stale_stages')}")
     data = dataset_config(cfg.dataset)

@@ -13,11 +13,12 @@ import pandas as pd
 from brainfm.eval import frozen, metrics, tracking
 from brainfm.eval.features import contact_features
 from brainfm.eval.probe import _score_fold
+from brainfm.eval.settings import check_pediatric
 from joblib import Parallel, delayed
 from omegaconf import DictConfig, OmegaConf
 
 sys.path.insert(0, str(Path(__file__).parent))
-from child_trained import folds_by_site
+from child_trained import load_folds
 
 REPEATS, INNER = 5, 4
 ALL = 0  # training size meaning every subject outside the scored fold
@@ -58,12 +59,12 @@ def fit_and_score(train, test, blocks, cs: list[float], seed: int) -> np.ndarray
     return _score_fold(both, blocks, "soz", row_fold, -1, cs, gammas, seed)
 
 
-def tasks(frames: dict, repeat: int):
+def tasks(frames: dict, folds: dict, repeat: int):
     """(curve, size, method, test subjects, training subjects) for one repeat."""
     for (source, target), sizes in CURVES.items():
         scored = sorted(frames[target]["subject"].unique())
         if source == target:
-            fold = folds_by_site(scored, repeat)
+            fold = folds[target][repeat]
             splits = [
                 ([s for s in scored if fold[s] == k], [s for s in scored if fold[s] != k])
                 for k in sorted(set(fold.values()))
@@ -139,10 +140,17 @@ def summarise(per: pd.DataFrame, n: int) -> pd.DataFrame:
 @hydra.main(version_base=None, config_path="../conf", config_name="config")
 def main(cfg: DictConfig) -> None:
     root = Path(hydra.utils.get_original_cwd())
-    record = tracking.provenance(root, results="docs/benchmarks")
+    record = tracking.provenance(
+        root,
+        outputs=[
+            "docs/benchmarks/learning-curve-summary.csv",
+            "docs/benchmarks/learning-curve-per-subject.csv",
+        ],
+    )
     if record.get("git_dirty") or record.get("stale_stages"):
         raise ValueError(f"commit code and refresh data first: {record.get('stale_stages')}")
     exp = cfg.experiment
+    check_pediatric(cfg, root / "data/derived/pediatric")
     table = pd.read_csv(root / "docs/benchmarks/pediatric-eligibility.csv")
     table = table[table["channel_test"] | table["outcome_test"]]
     free = table.set_index("subject")["seizure_free"] == 1
@@ -158,9 +166,13 @@ def main(cfg: DictConfig) -> None:
     adults = mark_adults(adults, pd.read_parquet(hup / "tables/patients.parquet"))
     frames = {"children": children, "adults": adults}
 
+    folds = {
+        name: load_folds(root, f"curves_{name}", sorted(frame["subject"].unique()))
+        for name, frame in frames.items()
+    }
     per = []
     for repeat in range(REPEATS):
-        todo = list(tasks(frames, repeat))
+        todo = list(tasks(frames, folds, repeat))
         found = Parallel(n_jobs=exp.n_jobs, verbose=0)(
             delayed(score_task)(frames, curve, held, train, method, list(exp.cs), repeat)
             for curve, _, method, held, train in todo
@@ -189,7 +201,17 @@ def main(cfg: DictConfig) -> None:
         f"{r.trained}-{r.scored}/{r.size}/{r.method}": r.mean
         for r in summary.itertuples(index=False)
     }
-    config = {**OmegaConf.to_container(cfg, resolve=True), **record, "n_patients": len(inside)}
+    record["data_md5"]["data/derived/pediatric"] = tracking.tree_md5(
+        root / "data/derived/pediatric"
+    )
+    config = {
+        **OmegaConf.to_container(cfg, resolve=True),
+        **record,
+        "n_patients": len(inside),
+        "repeats": list(range(REPEATS)),
+        "gammas": GAMMAS,
+        "inner_folds": INNER,
+    }
     print("run:", tracking.log_run(config, flat, {"summary": summary}, exp.wandb))
 
 

@@ -3,10 +3,12 @@
 Console output, source code, machine details and git remotes are not uploaded.
 """
 
+import hashlib
 import json
 import os
 import subprocess
 import sys
+from collections.abc import Sequence
 from importlib.metadata import version
 from pathlib import Path
 
@@ -38,10 +40,20 @@ def stale_stages(root: Path) -> list[str]:
     return sorted(json.loads(done.stdout or "{}"))
 
 
-def provenance(root: Path, results: str) -> dict:
+def tree_md5(folder: Path) -> str:
+    """One hash over the names and contents of a data folder that DVC does not track."""
+    digest = hashlib.md5()
+    for path in sorted(p for p in folder.rglob("*") if p.is_file()):
+        digest.update(str(path.relative_to(folder)).encode())
+        with path.open("rb") as f:
+            digest.update(hashlib.file_digest(f, "md5").digest())
+    return digest.hexdigest()
+
+
+def provenance(root: Path, outputs: Sequence[str]) -> dict:
     """Git state, package versions and the data hashes pinned in dvc.lock.
 
-    Changes under `results` (the committed result files) do not count as uncommitted code.
+    `outputs` are the committed files this run writes; only their changes are not "uncommitted".
     """
 
     def git(*args: str) -> str:
@@ -58,7 +70,9 @@ def provenance(root: Path, results: str) -> dict:
     }
     return {
         "git_sha": git("rev-parse", "HEAD"),
-        "git_dirty": bool(git("status", "--porcelain", "--", ".", f":(exclude){results}")),
+        "git_dirty": bool(
+            git("status", "--porcelain", "--", ".", *[f":(exclude){f}" for f in outputs])
+        ),
         "packages": {p: version(p) for p in PACKAGES},
         "data_md5": hashes,
         "stale_stages": stale_stages(root),  # empty: files match the hashes above

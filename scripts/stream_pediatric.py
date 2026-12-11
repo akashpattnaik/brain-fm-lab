@@ -20,7 +20,12 @@ import pandas as pd
 from brainfm.data import hup, pediatric
 from brainfm.data.config import dataset_config, preprocess_config
 from brainfm.eval import tracking
-from brainfm.eval.settings import feature_settings
+from brainfm.eval.settings import (
+    PEDIATRIC_VARIANTS,
+    check_pediatric,
+    feature_settings,
+    write_pediatric_settings,
+)
 from brainfm.models import ubm
 from build_hup_features import recording_features, region_table
 from embed_hup import save_embedding, window_starts
@@ -29,7 +34,7 @@ from safetensors import safe_open
 from safetensors.numpy import save_file
 from universal_brain import load_processor
 
-VARIANTS = ("pretrained", "blank_position")  # what the frozen classifiers read
+VARIANTS = PEDIATRIC_VARIANTS
 
 
 class Pipeline:
@@ -175,7 +180,7 @@ def main(cfg: DictConfig) -> None:
         check_hup(Pipeline(cfg), base / data.derived, base / data.root,
                   base / "data/derived/pediatric-check", list(cfg.check_hup))  # fmt: skip
         return
-    record = tracking.provenance(base, results="docs/benchmarks")
+    record = tracking.provenance(base, outputs=[])
     if record.get("git_dirty") or record.get("stale_stages"):
         raise ValueError(f"commit code and refresh data first: {record.get('stale_stages')}")
     root = base / "data/pediatric/ds005398"
@@ -183,6 +188,10 @@ def main(cfg: DictConfig) -> None:
     subjects = sorted(table["subject"][table["channel_test"] | table["outcome_test"]])
     pipeline = Pipeline(cfg)
     derived.mkdir(parents=True, exist_ok=True)
+    if any((derived / "done").glob("*.contacts")):
+        check_pediatric(cfg, derived)  # finished subjects are skipped, so they must match
+    else:
+        write_pediatric_settings(cfg, derived)
     failed = {}
     for i, subject in enumerate(subjects, 1):
         if (derived / "done" / f"{subject}.contacts").exists():
@@ -204,6 +213,7 @@ def main(cfg: DictConfig) -> None:
     done = [s for s in subjects if (derived / "done" / f"{s}.contacts").exists()]
     assemble(derived, done)
     (derived / "failed.json").write_text(json.dumps(failed, indent=2) + "\n")
+    record["data_md5"]["data/derived/pediatric"] = tracking.tree_md5(derived)
     config = {**OmegaConf.to_container(cfg, resolve=True), **record, "n_patients": len(done)}
     flat = {"subjects_done": len(done), "subjects_failed": len(failed)}
     print("run:", tracking.log_run(config, flat, {}, cfg.experiment.wandb))

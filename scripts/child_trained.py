@@ -3,6 +3,7 @@
 Usage: uv run python scripts/child_trained.py experiment=headtohead
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -12,6 +13,7 @@ import pandas as pd
 from brainfm.eval import frozen, metrics, surgery, tracking
 from brainfm.eval.features import contact_features
 from brainfm.eval.probe import cross_validate
+from brainfm.eval.settings import check_pediatric
 from omegaconf import DictConfig, OmegaConf
 from scipy.stats import spearmanr
 
@@ -32,6 +34,17 @@ def folds_by_site(subjects: list[str], seed: int, k: int = FOLDS) -> dict[str, i
             out[str(subject)] = dealt % k
             dealt += 1
     return out
+
+
+SPLITS = "splits/within_cohort.json"
+
+
+def load_folds(root: Path, key: str, subjects: list[str]) -> list[dict[str, int]]:
+    """The committed folds of each repeat, only if they cover exactly these subjects."""
+    folds = json.loads((root / SPLITS).read_text())[key]
+    if any(sorted(fold) != sorted(subjects) for fold in folds):
+        raise ValueError(f"{SPLITS}: {key} does not match the subjects of this run")
+    return folds
 
 
 def factors(derived: Path, ages: pd.Series, subjects: list[str]) -> pd.DataFrame:
@@ -57,8 +70,13 @@ def who_wins(table: pd.DataFrame) -> pd.DataFrame:
     for name in FACTORS:
         part = table.dropna(subset=[name])
         rho = float(spearmanr(part[name], part["model"] - part["spikes"]).statistic)
-        third = pd.qcut(part[name].rank(method="first"), 3, labels=["low", "middle", "high"])
-        for label, rows_in in part.groupby(third, observed=True):
+        # tied values share a third; a factor too uniform to fill all three is left out
+        place = np.floor((part[name].rank(method="average") - 1) * 3 / len(part))
+        if place.nunique() < 3:
+            continue
+        third = place.map({0: "low", 1: "middle", 2: "high"})
+        order = pd.Categorical(third, ["low", "middle", "high"], ordered=True)
+        for label, rows_in in part.groupby(order, observed=True):
             rows.append(
                 (
                     name,
@@ -77,11 +95,19 @@ def who_wins(table: pd.DataFrame) -> pd.DataFrame:
 @hydra.main(version_base=None, config_path="../conf", config_name="config")
 def main(cfg: DictConfig) -> None:
     root = Path(hydra.utils.get_original_cwd())
-    record = tracking.provenance(root, results="docs/benchmarks")
+    record = tracking.provenance(
+        root,
+        outputs=[
+            "docs/benchmarks/child-trained-summary.csv",
+            "docs/benchmarks/child-trained-per-subject.csv",
+            "docs/benchmarks/model-vs-spikes.csv",
+        ],
+    )
     if record.get("git_dirty") or record.get("stale_stages"):
         raise ValueError(f"commit code and refresh data first: {record.get('stale_stages')}")
     exp = cfg.experiment
     ped, hup = root / "data/derived/pediatric", root / "data/derived/hup"
+    check_pediatric(cfg, ped)
     table = pd.read_csv(root / "docs/benchmarks/pediatric-eligibility.csv")
     table = table[table["channel_test"] | table["outcome_test"]]
     subjects = sorted(table["subject"])
@@ -91,8 +117,7 @@ def main(cfg: DictConfig) -> None:
     frame = frame[frame["soz_known"]].reset_index(drop=True)
 
     per = []
-    for r in range(REPEATS):
-        fold = folds_by_site(subjects, r)
+    for r, fold in enumerate(load_folds(root, "child_trained", subjects)):
         scores = {}
         for method in frozen.METHODS:
             blocks = frozen.blocks_of(method, frame)
@@ -151,6 +176,7 @@ def main(cfg: DictConfig) -> None:
     per.to_csv(out / "child-trained-per-subject.csv", index=False, float_format="%.4f")
     wins.to_csv(out / "model-vs-spikes.csv", index=False, float_format="%.4f")
     flat = {f"{r.method}/{r.metric}": r.mean for r in summary.itertuples(index=False)}
+    record["data_md5"]["data/derived/pediatric"] = tracking.tree_md5(ped)
     config = {**OmegaConf.to_container(cfg, resolve=True), **record, "n_patients": len(subjects)}
     print("run:", tracking.log_run(config, flat, {"summary": summary}, exp.wandb))
 

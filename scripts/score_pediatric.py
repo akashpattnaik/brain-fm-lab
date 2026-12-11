@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 from brainfm.eval import frozen, metrics, surgery, tracking
 from brainfm.eval.features import contact_features
+from brainfm.eval.settings import check_pediatric
 from omegaconf import DictConfig, OmegaConf
 from scipy.special import expit
 from sklearn.metrics import roc_auc_score
@@ -76,10 +77,17 @@ def analyse(contacts: pd.DataFrame, subjects: pd.DataFrame, n: int) -> tuple:
 @hydra.main(version_base=None, config_path="../conf", config_name="config")
 def main(cfg: DictConfig) -> None:
     root = Path(hydra.utils.get_original_cwd())
-    record = tracking.provenance(root, results="docs/benchmarks")
+    record = tracking.provenance(
+        root,
+        outputs=[
+            "docs/benchmarks/pediatric-summary.csv",
+            "docs/benchmarks/pediatric-channel-per-subject.csv",
+        ],
+    )
     if record.get("git_dirty") or record.get("stale_stages"):
         raise ValueError(f"commit code and refresh data first: {record.get('stale_stages')}")
     derived = root / "data/derived/pediatric"
+    check_pediatric(cfg, derived)
     subjects = pd.read_csv(root / "docs/benchmarks/pediatric-eligibility.csv")
     subjects = subjects[subjects["channel_test"] | subjects["outcome_test"]]
     done = set(pd.read_parquet(derived / "tables" / "recordings.parquet")["subject"])
@@ -101,6 +109,7 @@ def main(cfg: DictConfig) -> None:
     flat = {
         f"{r.test}/{r.site}/{r.method}/{r.metric}": r.mean for r in summary.itertuples(index=False)
     }
+    record["data_md5"]["data/derived/pediatric"] = tracking.tree_md5(derived)
     config = {**OmegaConf.to_container(cfg, resolve=True), **record, "n_patients": len(done)}
     print("run:", tracking.log_run(config, flat, {"summary": summary}, cfg.experiment.wandb))
 

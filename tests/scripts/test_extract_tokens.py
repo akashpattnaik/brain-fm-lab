@@ -2,6 +2,7 @@ import sys
 
 import pytest
 import torch
+from safetensors.torch import save_file
 
 
 @pytest.fixture
@@ -28,3 +29,12 @@ def test_check_against_accepts_the_average_and_refuses_anything_else(module):
         module.check_against(tokens, torch.zeros(3, 2, 4), "a")
     with pytest.raises(ValueError, match="shapes"):
         module.check_against(tokens, torch.ones(2, 2, 4), "a")
+
+
+def test_still_matches_refuses_stale_tokens(module, tmp_path):
+    meta = {"contacts": '["a", "b"]'}
+    save_file({"tokens": torch.ones(3, 2, 16, 4)}, tmp_path / "t", metadata=meta)
+    save_file({"embedding": torch.ones(3, 2, 4)}, tmp_path / "same", metadata=meta)
+    save_file({"embedding": torch.zeros(3, 2, 4)}, tmp_path / "new", metadata=meta)
+    assert module.still_matches(tmp_path / "t", tmp_path / "same") == 0
+    assert module.still_matches(tmp_path / "t", tmp_path / "new") is None

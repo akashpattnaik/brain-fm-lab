@@ -14,11 +14,12 @@ import hydra
 import pandas as pd
 from brainfm.eval.features import contact_features
 from brainfm.eval.figures import brain, style
+from brainfm.eval.settings import check_pediatric
 from joblib import Parallel, delayed
 from omegaconf import DictConfig
 
 sys.path.insert(0, str(Path(__file__).parent))
-from child_trained import folds_by_site
+from child_trained import load_folds
 from learning_curve import REPEATS, blocks_of, fit_and_score, mark_adults, per_subject
 
 CASES = ("typical", "works poorly")
@@ -57,10 +58,9 @@ def pediatric_scores(root: Path, cs: list[float], n_jobs: int) -> pd.DataFrame:
         )
         return repeat, pd.Series(values, index=frame.index[held])
 
+    folds = load_folds(root, "curves_children", subjects)
     found = Parallel(n_jobs=n_jobs)(
-        delayed(fold_scores)(r, k, folds_by_site(subjects, r))
-        for r in range(REPEATS)
-        for k in range(5)
+        delayed(fold_scores)(r, k, folds[r]) for r in range(REPEATS) for k in range(5)
     )
     ranks, aurocs = [], []
     for r in range(REPEATS):
@@ -82,6 +82,7 @@ def main(cfg: DictConfig) -> None:
     root = Path(hydra.utils.get_original_cwd())
     out = root / "docs/figures"
     exp = cfg.experiment
+    check_pediatric(cfg, root / "data/derived/pediatric")
     children = mapped(pediatric_scores(root, list(exp.cs), exp.n_jobs))
     hup = root / "data/derived/hup"
     scored = pd.read_parquet(hup / "scores.parquet")

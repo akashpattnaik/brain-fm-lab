@@ -6,10 +6,13 @@ from pathlib import Path
 
 from omegaconf import DictConfig, OmegaConf
 
+from brainfm.data import pediatric
 from brainfm.data.config import dataset_config, preprocess_config
 from brainfm.models.ubm import model_config, variant_names
 
 FILE = "features.json"
+STREAMING = "streaming.json"
+PEDIATRIC_VARIANTS = ("pretrained", "blank_position")  # what the frozen classifiers read
 
 
 @dataclass
@@ -48,13 +51,37 @@ def check_settings(cfg: DictConfig, derived: Path) -> None:
         raise ValueError(f"cached features were built with {built}; run `dvc repro`")
 
 
-def check_embeddings(cfg: DictConfig, derived: Path) -> None:
+def embedding_settings(cfg: DictConfig, variants: list[str] | None = None) -> dict:
     model = model_config(cfg.model)
-    wanted = {
+    return {
         "revision": model.revision,
-        "variants": variant_names(model.controls, list(cfg.seeds)),
+        "variants": list(variants or variant_names(model.controls, list(cfg.seeds))),
         "window_s": preprocess_config(cfg.preprocess).window_s,
     }
+
+
+def check_embeddings(cfg: DictConfig, derived: Path, variants: list[str] | None = None) -> None:
     built = json.loads((derived / "embeddings" / "settings.json").read_text())
-    if built != wanted:
+    if built != embedding_settings(cfg, variants):
         raise ValueError(f"cached embeddings were built with {built}; run `dvc repro`")
+
+
+def streaming_settings() -> dict:
+    return {"segment_s": pediatric.SEGMENT_S, "max_s": pediatric.MAX_S}
+
+
+def write_pediatric_settings(cfg: DictConfig, derived: Path) -> None:
+    write_settings(cfg, derived)
+    (derived / "embeddings").mkdir(parents=True, exist_ok=True)
+    embeddings = embedding_settings(cfg, list(PEDIATRIC_VARIANTS))
+    (derived / "embeddings" / "settings.json").write_text(json.dumps(embeddings, indent=2) + "\n")
+    (derived / STREAMING).write_text(json.dumps(streaming_settings(), indent=2) + "\n")
+
+
+def check_pediatric(cfg: DictConfig, derived: Path) -> None:
+    """The pediatric features were built with the settings in force now."""
+    check_settings(cfg, derived)
+    check_embeddings(cfg, derived, list(PEDIATRIC_VARIANTS))
+    built = json.loads((derived / STREAMING).read_text())
+    if built != streaming_settings():
+        raise ValueError(f"pediatric features were built with {built}")

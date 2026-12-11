@@ -47,6 +47,17 @@ def check_against(tokens: torch.Tensor, cached: torch.Tensor, name: str) -> floa
     return worst
 
 
+def still_matches(out: Path, cached: Path) -> float | None:
+    """The difference of an existing token file from today's embeddings, or None if stale."""
+    with safe_open(out, framework="pt") as tokens, safe_open(cached, framework="pt") as f:
+        if tokens.metadata()["contacts"] != f.metadata()["contacts"]:
+            return None
+        try:
+            return check_against(tokens.get_tensor("tokens"), f.get_tensor("embedding"), out.name)
+        except ValueError:
+            return None
+
+
 @hydra.main(version_base=None, config_path="../conf", config_name="config")
 def main(cfg: DictConfig) -> None:
     data = dataset_config(cfg.dataset)
@@ -62,15 +73,17 @@ def main(cfg: DictConfig) -> None:
     for i, edf in enumerate(recordings, 1):
         name = edf.name.removesuffix("_ieeg.edf")
         out = derived / "tokens" / f"{name}.safetensors"
+        cached = derived / "embeddings" / "pretrained" / f"{name}.safetensors"
         if out.exists():
-            continue
+            if (difference := still_matches(out, cached)) is not None:
+                worst = max(worst, difference)
+                continue
+            print(f"{name}: tokens are out of date, extracting again", flush=True)
         raw = hup.load_recording(edf, contacts)
         processor = load_processor(model.size, device="ieeg", revision=model.revision)
         inputs = processor(raw, starts=window_starts(raw, window_s), duration=window_s)
         tokens = embed_tokens(encoder, inputs, model.device, model.batch)
-        with safe_open(
-            derived / "embeddings" / "pretrained" / f"{name}.safetensors", framework="pt"
-        ) as f:
+        with safe_open(cached, framework="pt") as f:
             worst = max(worst, check_against(tokens, f.get_tensor("embedding"), name))
         partial = out.with_suffix(".partial")  # an interrupted write must not look finished
         save_file(

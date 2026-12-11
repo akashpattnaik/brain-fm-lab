@@ -1,4 +1,7 @@
-# @package compute
-name: colab
-device: cuda
-num_workers: 2
+# @package _global_
+# Chosen after `model`, so its device wins.
+compute:
+  name: colab
+  num_workers: 2
+model:
+  device: cuda

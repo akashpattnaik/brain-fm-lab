@@ -82,7 +82,13 @@ def within_contact(scores: np.ndarray, labels: np.ndarray, least: int = MIN_TOKE
 @hydra.main(version_base=None, config_path="../conf", config_name="config")
 def main(cfg: DictConfig) -> None:
     root = Path(hydra.utils.get_original_cwd())
-    record = tracking.provenance(root, results="docs/benchmarks")
+    record = tracking.provenance(
+        root,
+        outputs=[
+            "docs/benchmarks/token-diagnostic.csv",
+            "docs/benchmarks/token-diagnostic-per-subject.csv",
+        ],
+    )
     if record.get("git_dirty") or record.get("stale_stages"):
         raise ValueError(f"commit code and refresh data first: {record.get('stale_stages')}")
     data, exp = dataset_config(cfg.dataset), cfg.experiment

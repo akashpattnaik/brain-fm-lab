@@ -30,7 +30,9 @@ def test_draw_is_without_replacement_and_repeatable(module):
 
 def test_tasks_never_train_on_a_scored_subject(module):
     frames = {"children": cohort(20, 1), "adults": cohort(15, 2)}
-    found = list(module.tasks(frames, repeat=0))
+    folds = {k: [{s: i % 5 for i, s in enumerate(sorted(f["subject"].unique()))}]
+             for k, f in frames.items()}  # fmt: skip
+    found = list(module.tasks(frames, folds, repeat=0))
     assert all(not set(held) & set(train) for *_, held, train in found)
     assert any(method == module.NULL for _, _, method, _, _ in found)
 
