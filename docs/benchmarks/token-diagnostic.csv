@@ -1,0 +1,8 @@
+method,metric,subjects,mean,low,high
+"spike tokens, within contact",auroc,55,0.9903,0.9874,0.9926
+model,auroc,56,0.8096,0.7620,0.8531
+model+spike_rate,auroc,56,0.8224,0.7747,0.8650
+model+spike_rate - model,auroc,56,0.0128,-0.0037,0.0349
+model,average_precision,56,0.4665,0.3975,0.5353
+model+spike_rate,average_precision,56,0.4822,0.4060,0.5577
+model+spike_rate - model,average_precision,56,0.0157,-0.0167,0.0497
