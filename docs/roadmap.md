@@ -13,10 +13,10 @@ Status as of 2026-12-10: **rescoped to iEEG seizure localization** ([plan v3](pr
 - [ ] 7. Resected-contact labels, pediatric transfer
 
 ## Next steps
-1. Review and merge PR 9.
-2. Decided: the model must beat both `null_position` and `null_conrad` (ADR 0008 amendment).
-3. On the user's go-ahead: model embeddings, controls and the core comparison (step 6), including the two time-pooling checks.
-4. Before using half-precision model outputs, compare them with full precision.
+1. Review and merge PR 10.
+2. On the user's go-ahead: model embeddings, controls and the core comparison (step 6), including the two time-pooling checks.
+3. Before using half-precision model outputs, compare them with full precision.
+4. Time one model comparison before starting the full set.
 
 ## Open questions
 - Which studies did the public UBM checkpoint use (HUP? UCLA?)? Could be asked on the model's repository.
