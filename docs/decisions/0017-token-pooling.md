@@ -1,5 +1,5 @@
 # 0017: Pooling the model's 0.5 s tokens
-**Status:** proposed, 2026-12-11. No token-level value has been computed.
+**Status:** accepted, 2026-12-11 (approved by the user), when no token-level value had been computed.
 
 **Question:** does keeping brief moments, instead of averaging over time, localize onset contacts better?
 
