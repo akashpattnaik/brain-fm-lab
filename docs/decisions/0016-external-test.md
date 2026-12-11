@@ -1,5 +1,5 @@
 # 0016: External test on pediatric ds005398
-**Status:** proposed, 2026-12-10; accepted when merged. No pediatric recording has been downloaded or scored. Only label, position and participant tables were read.
+**Status:** accepted (PR 18, 2026-12-10), when no pediatric recording had been downloaded or scored. Scored once on 2026-12-11 ([results](../experiments/2026-12-11-pediatric-external.md)).
 
 **Question:** do classifiers trained and frozen on HUP localize onset contacts in a second hospital's children, and does the Universal Brain Model beat electrode position there?
 
