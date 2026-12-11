@@ -78,27 +78,36 @@ def stream_subject(pipeline: Pipeline, root: Path, derived: Path, subject: str) 
     """Download, process and delete one recording. The `done` table is written last."""
     contacts = pediatric.contact_table(root, subject)
     path = pediatric.edf_path(root, subject)
-    size, md5 = pediatric.annex_key(root, path)
+    size, kind, digest = pediatric.annex_key(root, path)
     edf = derived / "download" / Path(path).name
     try:
-        pediatric.download(f"{pediatric.S3}/{path}", edf, size, md5)
-        raw = pediatric.load_recording(edf, contacts)
-        name = edf.name.removesuffix("_ieeg.edf")
-        windows = pipeline.process(raw, name, derived)
+        pediatric.download(f"{pediatric.S3}/{path}", edf, size, kind, digest)
+        header = mne.io.read_raw_edf(edf, preload=False, verbose="error")
+        sfreq, stem = float(header.info["sfreq"]), edf.name.removesuffix("_ieeg.edf")
+        parts = pediatric.segments(header.n_times, sfreq)
+        info = []
+        # a long recording is treated as HUP treats several runs: one after another
+        for i, (start, stop) in enumerate(parts, 1):
+            raw = pediatric.load_recording(edf, contacts, start, stop)
+            name = f"{stem}_seg-{i:03d}"
+            windows = pipeline.process(raw, name, derived)
+            info.append(
+                {
+                    "subject": subject,
+                    "recording": name,
+                    "sfreq": sfreq,
+                    "duration_s": raw.n_times / sfreq,
+                    "windows": windows,
+                    "n_channels": len(raw.ch_names),
+                    "median_uv": float(np.median(np.abs(raw.get_data())) * 1e6),
+                    "edf_checksum": f"{kind}:{digest}",
+                }
+            )
+            del raw
         kept = contacts[contacts["included"]]
         (derived / "done").mkdir(exist_ok=True)
         region_table(contacts, pipeline.atlas).to_parquet(derived / "done" / f"{subject}.regions")
-        info = {
-            "subject": subject,
-            "recording": name,
-            "sfreq": float(raw.info["sfreq"]),
-            "duration_s": raw.n_times / raw.info["sfreq"],
-            "windows": windows,
-            "n_channels": len(raw.ch_names),
-            "median_uv": float(np.median(np.abs(raw.get_data())) * 1e6),
-            "edf_md5": md5,
-        }
-        pd.DataFrame([info]).to_parquet(derived / "done" / f"{subject}.recording")
+        pd.DataFrame(info).to_parquet(derived / "done" / f"{subject}.recording")
         kept.to_parquet(derived / "done" / f"{subject}.contacts")
     finally:
         shutil.rmtree(derived / "download", ignore_errors=True)

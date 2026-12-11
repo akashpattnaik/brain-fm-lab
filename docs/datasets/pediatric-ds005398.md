@@ -3,7 +3,7 @@
 - **License / access:** CC0, open ([../licenses.md](../licenses.md))
 - **Subjects:** 185 (Detroit 135, UCLA 50); outcome known in 162
 - **Size:** 110 GB raw, plus 67 GB derivatives
-- **Signals:** 135 subjects at 1000 Hz, 49 at 2000 Hz, 1 at 200 Hz; sleep; median about 5.6 min; Detroit channels average-referenced
+- **Signals:** 135 subjects at 1000 Hz, 49 at 2000 Hz, 1 at 200 Hz; sleep; median about 5.6 min over all subjects, but UCLA recordings are far longer (median file 2.1 GB, up to 3.6 GB); Detroit channels average-referenced
 - **Task labels:** `soz` and `resection` columns in `channels.tsv`; `Engel_Class1` in `participants.tsv`. Usable counts per test are in [ADR 0016](../decisions/0016-external-test.md)
 - **Layouts:** UCLA contact names carry a `POL ` prefix absent from `electrodes.tsv`; 18 UCLA subjects (including all depth-electrode ones) are bipolar pairs. Names end in `-AV` at Detroit
 - **Coordinates:** MNI152Lin, mm

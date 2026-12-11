@@ -1,7 +1,7 @@
 """Pediatric ds005398 (ADR 0016): label tables, eligibility, download and loading of one subject.
 
 The cloned repository holds the tables; each EDF is a git-annex pointer whose name carries the
-file's size and MD5, which downloads are checked against.
+file's size and checksum, which downloads are checked against.
 """
 
 import hashlib
@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 
 S3 = "https://s3.amazonaws.com/openneuro.org/ds005398"
+SEGMENT_S = 304.0  # 38 windows of 8 s, about the length of a HUP recording
 
 
 def clean(name: str) -> str:
@@ -69,40 +70,52 @@ def edf_path(root: Path, subject: str) -> str:
     return path
 
 
-def annex_key(root: Path, path: str) -> tuple[int, str]:
-    """(size, MD5) from the pointer git stores in place of an annexed file."""
+def annex_key(root: Path, path: str) -> tuple[int, str, str]:
+    """(size, hash name, digest) from the pointer git stores in place of an annexed file."""
     target = subprocess.run(
         ["git", "-C", str(root), "cat-file", "-p", f"HEAD:{path}"],
         capture_output=True, text=True, check=True,
     ).stdout  # fmt: skip
-    found = re.search(r"MD5E?-s(\d+)--([0-9a-f]{32})", target)
+    found = re.search(r"(MD5|SHA256)E?-s(\d+)--([0-9a-f]+)", target)
     if not found:
         raise ValueError(f"{path}: no annex key")
-    return int(found[1]), found[2]
+    return int(found[2]), found[1].lower(), found[3]
 
 
-def download(url: str, out: Path, size: int, md5: str) -> Path:
+def download(url: str, out: Path, size: int, kind: str, expected: str) -> Path:
     """Fetch `url` to `out`; a file that does not match the key is removed and refused."""
     out.parent.mkdir(parents=True, exist_ok=True)
-    digest, written = hashlib.md5(), 0
+    digest, written = hashlib.new(kind), 0
     with urllib.request.urlopen(url, timeout=120) as response, out.open("wb") as f:
         while chunk := response.read(1 << 20):
             digest.update(chunk)
             written += f.write(chunk)
-    if (written, digest.hexdigest()) != (size, md5):
+    if (written, digest.hexdigest()) != (size, expected):
         out.unlink()
         raise ValueError(f"{url}: download does not match the pinned snapshot")
     return out
 
 
-def load_recording(edf: Path, contacts: pd.DataFrame) -> mne.io.RawArray:
-    """The included contacts, common average referenced, with an MNI montage (as for HUP)."""
+def segments(n_times: int, sfreq: float) -> list[tuple[int, int]]:
+    """Sample ranges of about SEGMENT_S that cover a recording; cuts fall between windows."""
+    step = int(round(SEGMENT_S * sfreq))
+    starts = [i * step for i in range(max(1, round(n_times / step)))]
+    return list(zip(starts, [*starts[1:], n_times], strict=True))
+
+
+def load_recording(
+    edf: Path, contacts: pd.DataFrame, start: int = 0, stop: int | None = None
+) -> mne.io.RawArray:
+    """The included contacts, common average referenced, with an MNI montage (as for HUP).
+
+    Only samples `start` to `stop` are read, so long recordings fit in memory.
+    """
     keep = contacts[contacts["included"]]
     names = list(keep["contact"])
-    raw = mne.io.read_raw_edf(edf, preload=True, verbose="error")
+    raw = mne.io.read_raw_edf(edf, preload=False, verbose="error")
     if missing := set(names) - set(raw.ch_names):
         raise ValueError(f"{edf.name}: channels missing from the recording: {sorted(missing)[:5]}")
-    data = raw.get_data(picks=names)
+    data = raw.get_data(picks=names, start=start, stop=stop)
     data -= data.mean(axis=0)
     info = mne.create_info(names, raw.info["sfreq"], list(keep["type"]))
     out = mne.io.RawArray(data, info, verbose="error")
