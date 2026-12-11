@@ -1,0 +1,186 @@
+subject,site,excluded,contacts,soz,resected,spared,seizure_free,channel_test,outcome_test
+sub-Detroit001,Detroit,,105,13,17,88,1,True,True
+sub-Detroit002,Detroit,,120,13,58,62,1,True,True
+sub-Detroit003,Detroit,,128,5,57,71,0,False,True
+sub-Detroit004,Detroit,,63,0,6,57,1,False,True
+sub-Detroit005,Detroit,,128,5,42,86,1,True,True
+sub-Detroit006,Detroit,,88,2,14,74,1,True,True
+sub-Detroit007,Detroit,,118,2,13,105,1,True,True
+sub-Detroit008,Detroit,,132,11,47,85,1,True,True
+sub-Detroit009,Detroit,,111,0,44,67,0,False,True
+sub-Detroit010,Detroit,,125,19,97,28,0,False,True
+sub-Detroit011,Detroit,,112,6,16,96,1,True,True
+sub-Detroit012,Detroit,,120,26,30,90,0,False,True
+sub-Detroit013,Detroit,,123,2,9,114,1,True,True
+sub-Detroit014,Detroit,,113,1,11,102,1,True,True
+sub-Detroit015,Detroit,,113,23,82,31,0,False,True
+sub-Detroit016,Detroit,,103,4,14,89,1,True,True
+sub-Detroit017,Detroit,,138,34,97,41,1,True,True
+sub-Detroit018,Detroit,,108,5,16,92,1,True,True
+sub-Detroit019,Detroit,,108,0,47,61,0,False,True
+sub-Detroit020,Detroit,,127,18,32,95,1,True,True
+sub-Detroit021,Detroit,,98,10,22,76,1,True,True
+sub-Detroit022,Detroit,,58,2,19,39,1,True,True
+sub-Detroit023,Detroit,,51,3,24,27,1,True,True
+sub-Detroit024,Detroit,,105,13,41,64,1,True,True
+sub-Detroit025,Detroit,,119,16,23,96,1,True,True
+sub-Detroit026,Detroit,,110,11,27,83,0,False,True
+sub-Detroit027,Detroit,,108,5,13,95,1,True,True
+sub-Detroit028,Detroit,,102,4,44,58,1,True,True
+sub-Detroit029,Detroit,,100,13,39,61,1,True,True
+sub-Detroit030,Detroit,,98,4,28,70,1,True,True
+sub-Detroit031,Detroit,,125,21,60,65,0,False,True
+sub-Detroit032,Detroit,,80,2,10,70,1,True,True
+sub-Detroit033,Detroit,,120,2,26,94,1,True,True
+sub-Detroit034,Detroit,,124,8,48,76,1,True,True
+sub-Detroit035,Detroit,,121,2,32,89,1,True,True
+sub-Detroit036,Detroit,,106,1,25,81,1,True,True
+sub-Detroit037,Detroit,,87,0,5,82,1,False,True
+sub-Detroit038,Detroit,,101,10,12,89,1,True,True
+sub-Detroit039,Detroit,,67,2,22,45,1,True,True
+sub-Detroit040,Detroit,,98,2,5,93,1,True,True
+sub-Detroit041,Detroit,,78,0,31,47,1,False,True
+sub-Detroit042,Detroit,,103,5,23,80,1,True,True
+sub-Detroit043,Detroit,,122,18,57,65,1,True,True
+sub-Detroit044,Detroit,,94,1,9,85,1,True,True
+sub-Detroit045,Detroit,,116,2,12,104,1,True,True
+sub-Detroit046,Detroit,,116,3,16,100,0,False,True
+sub-Detroit047,Detroit,,97,1,5,92,1,True,True
+sub-Detroit048,Detroit,,94,14,58,36,1,True,True
+sub-Detroit049,Detroit,,72,2,6,66,1,True,True
+sub-Detroit050,Detroit,,121,0,47,74,1,False,True
+sub-Detroit051,Detroit,,115,67,99,16,1,True,True
+sub-Detroit052,Detroit,,101,12,12,89,0,False,True
+sub-Detroit053,Detroit,,110,7,14,96,0,False,True
+sub-Detroit054,Detroit,,88,4,15,73,1,True,True
+sub-Detroit055,Detroit,,105,10,19,86,1,True,True
+sub-Detroit056,Detroit,,106,6,20,86,0,False,True
+sub-Detroit057,Detroit,,118,0,41,77,1,False,True
+sub-Detroit058,Detroit,,98,51,39,59,1,True,True
+sub-Detroit059,Detroit,,104,17,53,51,1,True,True
+sub-Detroit060,Detroit,,123,8,16,107,0,False,True
+sub-Detroit061,Detroit,,100,0,15,85,1,False,True
+sub-Detroit062,Detroit,,116,3,71,45,0,False,True
+sub-Detroit063,Detroit,,134,14,99,35,0,False,True
+sub-Detroit064,Detroit,,123,3,14,109,0,False,True
+sub-Detroit065,Detroit,,87,13,20,67,1,True,True
+sub-Detroit066,Detroit,,101,28,17,84,1,True,True
+sub-Detroit067,Detroit,,119,1,19,100,1,True,True
+sub-Detroit068,Detroit,,124,3,41,83,1,True,True
+sub-Detroit069,Detroit,,81,8,28,53,1,True,True
+sub-Detroit070,Detroit,,118,10,10,108,1,True,True
+sub-Detroit071,Detroit,,98,11,49,49,1,True,True
+sub-Detroit072,Detroit,,130,14,24,106,0,False,True
+sub-Detroit073,Detroit,,62,0,2,60,1,False,True
+sub-Detroit074,Detroit,,123,25,43,80,1,True,True
+sub-Detroit075,Detroit,,32,0,11,21,1,False,True
+sub-Detroit076,Detroit,,141,3,42,99,0,False,True
+sub-Detroit077,Detroit,,61,6,14,47,1,True,True
+sub-Detroit078,Detroit,,98,23,29,69,1,True,True
+sub-Detroit079,Detroit,,118,21,65,53,0,False,True
+sub-Detroit080,Detroit,,109,8,36,73,1,True,True
+sub-Detroit081,Detroit,,116,7,14,102,1,True,True
+sub-Detroit082,Detroit,,97,3,20,77,1,True,True
+sub-Detroit083,Detroit,,123,14,61,62,1,True,True
+sub-Detroit084,Detroit,,117,8,11,106,1,True,True
+sub-Detroit085,Detroit,,108,8,26,82,1,True,True
+sub-Detroit086,Detroit,,120,7,75,45,0,False,True
+sub-Detroit087,Detroit,,152,24,12,140,0,False,True
+sub-Detroit088,Detroit,,125,23,77,48,1,True,True
+sub-Detroit089,Detroit,,109,13,19,90,0,False,True
+sub-Detroit090,Detroit,,110,11,15,95,0,False,True
+sub-Detroit091,Detroit,,106,1,15,91,1,True,True
+sub-Detroit092,Detroit,,112,4,17,95,0,False,True
+sub-Detroit093,Detroit,,86,1,8,78,1,True,True
+sub-Detroit094,Detroit,,125,22,36,89,0,False,True
+sub-Detroit095,Detroit,,111,1,26,85,1,True,True
+sub-UCLA01,UCLA,,40,3,9,31,1,True,True
+sub-UCLA02,UCLA,,79,2,18,61,1,True,True
+sub-UCLA03,UCLA,,92,6,27,65,1,True,True
+sub-UCLA04,UCLA,,62,10,27,35,1,True,True
+sub-UCLA05,UCLA,,99,10,83,16,1,True,True
+sub-UCLA06,UCLA,,95,2,42,53,0,False,True
+sub-UCLA07,UCLA,,99,13,77,22,1,True,True
+sub-UCLA08,UCLA,,111,16,0,111,,False,False
+sub-UCLA09,UCLA,,72,9,5,67,0,False,True
+sub-UCLA10,UCLA,,122,21,43,79,1,True,True
+sub-UCLA11,UCLA,bipolar montage,0,0,0,0,1,False,False
+sub-UCLA12,UCLA,,64,3,14,50,1,True,True
+sub-UCLA13,UCLA,,77,8,11,66,0,False,True
+sub-UCLA14,UCLA,,83,2,9,74,1,True,True
+sub-UCLA15,UCLA,,65,4,0,65,,False,False
+sub-UCLA16,UCLA,,94,3,54,40,1,True,True
+sub-UCLA17,UCLA,,104,4,41,63,0,False,True
+sub-UCLA18,UCLA,bipolar montage,0,0,0,0,,False,False
+sub-UCLA19,UCLA,,118,4,27,91,0,False,True
+sub-UCLA20,UCLA,,122,6,0,122,,False,False
+sub-UCLA21,UCLA,,107,5,0,107,,False,False
+sub-UCLA22,UCLA,,77,5,12,65,0,False,True
+sub-UCLA23,UCLA,,79,10,0,79,,False,False
+sub-UCLA24,UCLA,,108,11,0,108,,False,False
+sub-UCLA25,UCLA,bipolar montage,0,0,0,0,1,False,False
+sub-UCLA26,UCLA,,114,30,25,89,1,True,True
+sub-UCLA27,UCLA,,101,18,16,85,0,False,True
+sub-UCLA28,UCLA,,102,1,0,102,,False,False
+sub-UCLA29,UCLA,bipolar montage,0,0,0,0,,False,False
+sub-UCLA30,UCLA,,93,1,18,75,1,True,True
+sub-UCLA31,UCLA,,37,3,14,23,1,True,True
+sub-UCLA32,UCLA,bipolar montage,0,0,0,0,,False,False
+sub-UCLA33,UCLA,,149,2,8,141,1,True,True
+sub-UCLA34,UCLA,,127,10,16,111,0,False,True
+sub-UCLA35,UCLA,bipolar montage,0,0,0,0,,False,False
+sub-UCLA36,UCLA,bipolar montage,0,0,0,0,,False,False
+sub-UCLA37,UCLA,bipolar montage,0,0,0,0,,False,False
+sub-UCLA38,UCLA,,102,13,27,75,1,True,True
+sub-UCLA39,UCLA,bipolar montage,0,0,0,0,,False,False
+sub-UCLA40,UCLA,bipolar montage,0,0,0,0,,False,False
+sub-UCLA41,UCLA,,107,3,15,32,0,False,True
+sub-UCLA42,UCLA,bipolar montage,0,0,0,0,,False,False
+sub-UCLA43,UCLA,bipolar montage,0,0,0,0,,False,False
+sub-UCLA44,UCLA,bipolar montage,0,0,0,0,,False,False
+sub-UCLA45,UCLA,bipolar montage,0,0,0,0,,False,False
+sub-UCLA46,UCLA,bipolar montage,0,0,0,0,,False,False
+sub-UCLA47,UCLA,bipolar montage,0,0,0,0,,False,False
+sub-UCLA48,UCLA,,70,0,0,70,,False,False
+sub-UCLA49,UCLA,bipolar montage,0,0,0,0,,False,False
+sub-UCLA50,UCLA,bipolar montage,0,0,0,0,1,False,False
+sub-Detroit096,Detroit,,124,13,24,100,1,True,True
+sub-Detroit097,Detroit,,123,40,72,51,0,False,True
+sub-Detroit098,Detroit,,97,6,19,78,1,True,True
+sub-Detroit099,Detroit,,102,7,32,70,0,False,True
+sub-Detroit100,Detroit,,89,12,46,43,1,True,True
+sub-Detroit101,Detroit,,97,5,10,87,1,True,True
+sub-Detroit102,Detroit,,98,2,8,90,1,True,True
+sub-Detroit103,Detroit,,129,4,16,113,1,True,True
+sub-Detroit104,Detroit,,89,6,35,54,1,True,True
+sub-Detroit105,Detroit,,104,7,70,34,1,True,True
+sub-Detroit106,Detroit,,121,17,34,87,1,True,True
+sub-Detroit107,Detroit,,121,35,56,65,1,True,True
+sub-Detroit108,Detroit,,141,47,72,69,0,False,True
+sub-Detroit109,Detroit,,56,6,2,54,0,False,True
+sub-Detroit110,Detroit,,115,4,35,80,1,True,True
+sub-Detroit111,Detroit,,111,6,12,99,1,True,True
+sub-Detroit112,Detroit,,102,28,52,50,0,False,True
+sub-Detroit113,Detroit,,120,0,6,114,0,False,True
+sub-Detroit114,Detroit,,98,6,6,92,1,True,True
+sub-Detroit115,Detroit,,107,7,38,69,1,True,True
+sub-Detroit116,Detroit,,112,3,10,102,1,True,True
+sub-Detroit117,Detroit,,125,0,29,96,0,False,True
+sub-Detroit118,Detroit,,116,7,28,88,1,True,True
+sub-Detroit119,Detroit,,103,10,21,82,0,False,True
+sub-Detroit120,Detroit,,120,36,68,52,1,True,True
+sub-Detroit121,Detroit,,118,4,37,81,0,False,True
+sub-Detroit122,Detroit,,127,20,85,42,1,True,True
+sub-Detroit123,Detroit,,106,3,27,79,0,False,True
+sub-Detroit124,Detroit,,140,18,86,54,1,True,True
+sub-Detroit125,Detroit,,110,0,25,85,1,False,True
+sub-Detroit126,Detroit,,136,0,39,97,0,False,True
+sub-Detroit127,Detroit,,126,16,85,41,1,True,True
+sub-Detroit128,Detroit,,124,8,85,39,0,False,True
+sub-Detroit129,Detroit,,150,17,107,43,0,False,True
+sub-Detroit130,Detroit,,129,1,49,80,0,False,True
+sub-Detroit131,Detroit,,118,3,9,109,1,True,True
+sub-Detroit132,Detroit,,102,7,20,82,1,True,True
+sub-Detroit133,Detroit,,88,0,19,69,1,False,True
+sub-Detroit134,Detroit,,80,5,9,71,1,True,True
+sub-Detroit135,Detroit,,96,2,31,65,0,False,True
