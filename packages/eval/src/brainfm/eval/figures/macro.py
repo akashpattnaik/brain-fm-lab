@@ -283,7 +283,6 @@ _SERIES = {
 }
 # what "all" (size 0) means for a classifier trained and scored on the same cohort
 _ALL_SIZES = {"children": 127, "adults": 45}
-_YLABEL = "AUROC: onset-zone contacts\nvs contacts left in place"
 
 
 def _curve_panel(ax, summary: pd.DataFrame, cohort: str) -> None:
@@ -320,7 +319,7 @@ def learning_curves(summary: pd.DataFrame):
             _curve_panel(ax, summary, cohort)
             ax.set_xlim(8.5, 150)  # one scale for both, each with its own training sizes
         axes[1].set_xlabel("Subjects trained on")
-        figure.supylabel("AUROC: onset-zone contacts vs contacts left in place", fontsize=17)
+        figure.supylabel("AUROC", fontsize=17)
         figure.legend(*axes[0].get_legend_handles_labels(), loc="outside lower center", ncol=2,
                       frameon=False)  # fmt: skip
     return figure
@@ -372,5 +371,5 @@ def headline_dots(summary: pd.DataFrame):
                            & (summary["size"] == 0)].set_index("method")  # fmt: skip
             _dot_panel(ax, rows, order)
             ax.set_title(cohort.capitalize(), loc="left", fontweight="bold", fontsize=20)
-        axes[1].set_xlabel("AUROC: onset-zone contacts vs\ncontacts left in place (0.5 is chance)")
+        axes[1].set_xlabel("AUROC (0.5 is chance)")
     return figure
