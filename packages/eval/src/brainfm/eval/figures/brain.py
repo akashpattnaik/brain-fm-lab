@@ -1,8 +1,8 @@
 """Per-patient 3D brain maps: the clinicians' onset contacts beside each method's scores.
 
 Takes a contact table with `subject`, `x`, `y`, `z` (MNI, metres), `soz` and one score
-column per method. The surface is fsaverage's pial surface, drawn see-through so that depth
-contacts show; contact positions on it are approximate.
+column per method. The surface is fsaverage's pial surface, drawn see-through; contacts are
+drawn flat on top of it, so none is hidden by depth. Positions on it are approximate.
 """
 
 from collections.abc import Sequence
@@ -14,8 +14,8 @@ import nibabel as nib
 import numpy as np
 import pandas as pd
 import pyvista as pv
-from matplotlib.colors import to_rgb
 from matplotlib.lines import Line2D
+from matplotlib.patheffects import withStroke
 
 from brainfm.eval import metrics
 from brainfm.eval.figures import style
@@ -25,6 +25,7 @@ BRAIN = "#c9ccd1"
 CAMERAS = {"left": ((-1, 0, 0), (0, 0, 1)), "right": ((1, 0, 0), (0, 0, 1)),
            "top": ((0, 0, 1), (0, 1, 0))}  # fmt: skip
 Surface = list[tuple[np.ndarray, np.ndarray]]  # (vertices in mm, triangles) per hemisphere
+HALF_HEIGHT = 93  # mm from the centre of the image to its top edge, in every view
 
 
 def fsaverage_surface() -> Surface:
@@ -45,16 +46,13 @@ def top_picks(scores, k: int) -> np.ndarray:
     return picked
 
 
-def render(
-    surface: Surface,
-    xyz_mm: np.ndarray,
-    colours: list,
-    radii: np.ndarray,
-    view: str,
-    size=900,
-    cubes: np.ndarray | None = None,
-) -> np.ndarray:
-    """One view of the contacts inside a see-through brain, as an RGB image."""
+def middle_of(surface: Surface) -> np.ndarray:
+    points = np.vstack([v for v, _ in surface])
+    return (points.min(axis=0) + points.max(axis=0)) / 2
+
+
+def render(surface: Surface, view: str, size=900) -> np.ndarray:
+    """One view of the see-through brain, as an RGB image."""
     plotter = pv.Plotter(off_screen=True, window_size=(size, int(size * 0.85)))
     plotter.set_background(style.SURFACE)
     plotter.enable_depth_peeling(12)
@@ -67,26 +65,38 @@ def render(
             smooth_shading=True,
             specular=0.1,
         )
-    cubes = np.zeros(len(xyz_mm), dtype=bool) if cubes is None else cubes
-    for centre, colour, radius, cube in zip(xyz_mm, colours, radii, cubes, strict=True):
-        side = 1.7 * float(radius)  # about the same visual size as the sphere
-        mesh = (
-            pv.Cube(center=centre, x_length=side, y_length=side, z_length=side)
-            if cube
-            else pv.Sphere(radius=float(radius), center=centre)
-        )
-        plotter.add_mesh(
-            mesh, color=to_rgb(colour), smooth_shading=not cube, ambient=0.3, specular=0.25
-        )
-    points = np.vstack([v for v, _ in surface])
-    middle = (points.min(axis=0) + points.max(axis=0)) / 2
+    middle = middle_of(surface)
     direction, up = CAMERAS[view]
     plotter.camera_position = [middle + 600 * np.array(direction), middle, up]
     plotter.camera.parallel_projection = True
-    plotter.camera.parallel_scale = 93  # mm from the centre to the top edge, in every view
+    plotter.camera.parallel_scale = HALF_HEIGHT
     image = plotter.screenshot(return_img=True)
     plotter.close()
     return image
+
+
+def project(surface: Surface, xyz_mm: np.ndarray, view: str, shape: tuple) -> np.ndarray:
+    """Pixel (column, row) of each contact in a `render` image of the given shape."""
+    direction, up = (np.array(a, dtype=float) for a in CAMERAS[view])
+    right = np.cross(-direction, up)
+    offset = xyz_mm - middle_of(surface)
+    height, width = shape[:2]
+    scale = height / (2 * HALF_HEIGHT)
+    return np.column_stack(
+        [width / 2 + scale * (offset @ right), height / 2 - scale * (offset @ up)]
+    )
+
+
+def draw_contacts(ax, at: np.ndarray, picked: np.ndarray, ringed: np.ndarray) -> None:
+    """Blue fill for the method's picks, black ring for the clinicians' onset zone."""
+    halo = [withStroke(linewidth=4.4, foreground=style.SURFACE)]
+    ring = {"edgecolors": style.INK, "linewidths": 2.4, "path_effects": halo}
+    other = ~picked & ~ringed
+    ax.scatter(*at[other].T, s=14, c=style.SURFACE, edgecolors=style.OTHER, linewidths=0.6)
+    # later layers sit on top, so that a crowded neighbour never hides a pick
+    ax.scatter(*at[ringed & ~picked].T, s=135, facecolors="none", **ring)
+    ax.scatter(*at[picked & ~ringed].T, s=90, c=style.HIT, edgecolors=style.SURFACE, linewidths=0.8)
+    ax.scatter(*at[picked & ringed].T, s=135, c=style.HIT, **ring)
 
 
 def side_of_onset(xyz_mm: np.ndarray, soz: np.ndarray) -> str:
@@ -110,46 +120,29 @@ def patient_figure(
     xyz = rows[["x", "y", "z"]].to_numpy(float) * 1000
     soz = rows["soz"].to_numpy(bool)
     k = int(soz.sum())
-    columns = [
-        (
-            "Clinicians' onset zone",
-            f"{k} of {len(soz)} contacts",
-            [style.INK if s else style.SURFACE for s in soz],
-            np.where(soz, 3.8, 2.1),
-            None,
-        )
-    ]
+    nothing = np.zeros(len(soz), dtype=bool)
+    columns = [("Clinicians' onset zone", f"{k} of {len(soz)} contacts", nothing)]
     for method in methods:
         picked = top_picks(rows[method], k)
         auroc = metrics.per_patient(rows, rows[method].to_numpy(), "soz")["auroc"].iloc[0]
-        colours = np.select(
-            [picked & soz, picked, soz], [style.HIT, style.FALSE_PICK, style.INK], style.SURFACE
-        )
-        columns.append(
-            (
-                style.label(method).split("\n(")[0].replace("\n", " "),
-                f"{(picked & soz).sum()} of {k} found, AUROC {auroc:.2f}",
-                list(colours),
-                np.where(picked | soz, 3.8, 2.1),
-                picked & ~soz,
-            )
-        )
+        name = style.label(method).split("\n(")[0].replace("\n", " ")
+        columns.append((name, f"{(picked & soz).sum()} of {k} found, AUROC {auroc:.2f}", picked))
     views = [side_of_onset(xyz, soz), "top"]
+    brains = [render(surface, view, size=1100) for view in views]
     keys = [
-        ("o", style.HIT, "Onset contact, picked"),
-        ("s", style.FALSE_PICK, "Picked, not onset"),
-        ("o", style.INK, "Onset contact, missed"),
-        ("o", style.SURFACE, "Other contact"),
+        (style.SURFACE, style.INK, 2.6, "Black ring: clinicians' onset zone"),
+        (style.HIT, style.HIT, 1.0, "Blue fill: picked by the method"),
+        (style.HIT, style.INK, 2.6, "Both: correct"),
     ]
     with style.context():
         figure, axes = plt.subplots(
             2, len(columns), figsize=(4.6 * len(columns), 9.2), squeeze=False
         )
         figure.subplots_adjust(left=0.0, right=1.0, top=0.85, bottom=0.08, wspace=0, hspace=0)
-        for j, (name, note, colours, radii, cubes) in enumerate(columns):
-            for i, view in enumerate(views):
-                image = render(surface, xyz, colours, radii, view, size=1100, cubes=cubes)
+        for j, (name, note, picked) in enumerate(columns):
+            for i, (view, image) in enumerate(zip(views, brains, strict=True)):
                 axes[i, j].imshow(image)
+                draw_contacts(axes[i, j], project(surface, xyz, view, image.shape), picked, soz)
                 axes[i, j].axis("off")
             box = axes[0, j].get_position()
             middle = (box.x0 + box.x1) / 2
@@ -159,21 +152,22 @@ def patient_figure(
             Line2D(
                 [],
                 [],
-                marker=marker,
+                marker="o",
                 color="none",
-                markerfacecolor=colour,
-                markeredgecolor=style.MUTED,
-                markersize=11,
+                markerfacecolor=face,
+                markeredgecolor=edge,
+                markeredgewidth=width,
+                markersize=13,
                 label=text,
             )  # fmt: skip
-            for marker, colour, text in keys
+            for face, edge, width, text in keys
         ]
         figure.legend(
             handles=handles,
             loc="lower center",
             ncols=len(handles),
             frameon=False,
-            fontsize=12,
+            fontsize=13,
             bbox_to_anchor=(0.5, 0.025),
         )
         figure.text(0.015, 0.955, title or subject, fontsize=18, fontweight="bold")
