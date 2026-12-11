@@ -92,6 +92,14 @@ class ExperimentConfig:
     wandb: str
     out: str  # folder for the result tables; empty keeps them in the run folder
     readout: ReadoutConfig = field(default_factory=ReadoutConfig)
+    shuffle_labels: bool = False  # leakage check: every score should fall to chance
+
+
+def shuffle_within_patient(frame: pd.DataFrame, label: str, seed: int) -> pd.DataFrame:
+    """Labels permuted among each patient's contacts, keeping each patient's count."""
+    rng = np.random.default_rng(seed)
+    shuffled = frame.groupby("subject")[label].transform(lambda s: rng.permutation(s.to_numpy()))
+    return frame.assign(**{label: shuffled.astype(frame[label].dtype)})
 
 
 def variant_of(part: str, seed: int) -> str:
@@ -297,6 +305,8 @@ def run(cfg: DictConfig, root: Path) -> pd.DataFrame:
         if variants:
             check_embeddings(cfg, derived)
         frame = contact_features(derived, pooling, subjects, variants)
+        if exp.shuffle_labels:
+            frame = shuffle_within_patient(frame, data.label, seeds[0])
         # raw ranking by spike rate, with no classifier
         raw = metrics.per_patient(frame, frame["spike_rate"].to_numpy(), data.label)
         results.append(raw.assign(model="spike_rate_raw", pooling=pooling, repeat=0))
