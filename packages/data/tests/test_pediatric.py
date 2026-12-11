@@ -85,5 +85,7 @@ def test_signal_stretches_drop_blank_windows_without_splicing():
     assert pediatric.signal_stretches(data, 100.0) == [(0, 800), (2400, 4050)]
     data[0, 800:1600] = np.linspace(0, 1e-5, 800)  # one live channel keeps the window
     assert pediatric.signal_stretches(data, 100.0) == [(0, 1600), (2400, 4050)]
+    data[:, 900:1000] = 0.0  # one blank second drops it
+    assert pediatric.signal_stretches(data, 100.0) == [(0, 800), (2400, 4050)]
     data[:, :] = 0.0
     assert pediatric.signal_stretches(data, 100.0) == []

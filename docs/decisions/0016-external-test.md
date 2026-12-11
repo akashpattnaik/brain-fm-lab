@@ -65,7 +65,9 @@
 
 ## Amendment, 2026-12-11: blank windows are dropped (no pediatric score had been seen)
 - Found after processing: sub-Detroit092, sub-Detroit106 and sub-Detroit128 are blank (every channel constant) in 62 to 88% of their 8 s windows. For sub-Detroit092 this was confirmed in the published file; the other two were not rechecked there. No other pediatric recording and no HUP recording has more than 1% blank contact-windows.
-- Rule: a window in which every channel is constant is dropped. The stretches left are treated as separate runs, so nothing is spliced. Those three subjects are recomputed; no one is excluded.
+- Rule: a window containing a second in which every channel is constant is dropped. (The first version dropped only wholly blank windows. It kept a window that was 7 s blank in sub-Detroit106 and sub-Detroit128, which made the spike detector fire thousands of times. Tightened after seeing those spike counts, not any score.)
+- The other 156 recordings had no wholly blank window and were not rechecked for shorter blank stretches.
+- The stretches left are treated as separate runs, so nothing is spliced. Those three subjects are recomputed; no one is excluded.
 - Why: blank signal carries no information and inflates spike detections.
 - Approved by the user before any scoring. HUP features and the frozen classifiers are unchanged.
 
