@@ -3,7 +3,7 @@ from brainfm.eval import tracking
 
 
 def test_provenance_pins_code_and_data(pytestconfig):
-    record = tracking.provenance(pytestconfig.rootpath)
+    record = tracking.provenance(pytestconfig.rootpath, "docs/benchmarks")
     assert len(record["git_sha"]) == 40
     assert "data/hup/ds004100" in record["data_md5"]
     assert record["packages"]["numpy"]

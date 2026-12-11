@@ -13,7 +13,16 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-PACKAGES = ("numpy", "scipy", "scikit-learn", "mne", "brainmaze-eeg", "safetensors")
+PACKAGES = (
+    "numpy",
+    "scipy",
+    "pandas",
+    "scikit-learn",
+    "mne",
+    "nibabel",
+    "brainmaze-eeg",
+    "safetensors",
+)
 
 
 def stale_stages(root: Path) -> list[str]:
@@ -29,8 +38,11 @@ def stale_stages(root: Path) -> list[str]:
     return sorted(json.loads(done.stdout or "{}"))
 
 
-def provenance(root: Path) -> dict:
-    """Git state, package versions and the data hashes pinned in dvc.lock."""
+def provenance(root: Path, results: str) -> dict:
+    """Git state, package versions and the data hashes pinned in dvc.lock.
+
+    Changes under `results` (the committed result files) do not count as uncommitted code.
+    """
 
     def git(*args: str) -> str:
         return subprocess.run(
@@ -46,7 +58,7 @@ def provenance(root: Path) -> dict:
     }
     return {
         "git_sha": git("rev-parse", "HEAD"),
-        "git_dirty": bool(git("status", "--porcelain")),
+        "git_dirty": bool(git("status", "--porcelain", "--", ".", f":(exclude){results}")),
         "packages": {p: version(p) for p in PACKAGES},
         "data_md5": hashes,
         "stale_stages": stale_stages(root),  # empty: files match the hashes above

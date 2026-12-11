@@ -585,6 +585,8 @@ dependencies = [
     { name = "brainfm-data" },
     { name = "brainfm-models" },
     { name = "brainmaze-eeg" },
+    { name = "dvc" },
+    { name = "hydra-core" },
     { name = "matplotlib" },
     { name = "pillow" },
     { name = "pyyaml" },
@@ -592,6 +594,7 @@ dependencies = [
     { name = "scikit-learn" },
     { name = "scipy" },
     { name = "torchvision" },
+    { name = "wandb" },
 ]
 
 [package.metadata]
@@ -601,6 +604,8 @@ requires-dist = [
     { name = "brainfm-data", editable = "packages/data" },
     { name = "brainfm-models", editable = "packages/models" },
     { name = "brainmaze-eeg", specifier = "==3.2.0" },
+    { name = "dvc" },
+    { name = "hydra-core" },
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "pillow", specifier = ">=13.0.0" },
     { name = "pyyaml", specifier = ">=6.0.4" },
@@ -608,6 +613,7 @@ requires-dist = [
     { name = "scikit-learn" },
     { name = "scipy" },
     { name = "torchvision", specifier = ">=0.29.2" },
+    { name = "wandb" },
 ]
 
 [[package]]
