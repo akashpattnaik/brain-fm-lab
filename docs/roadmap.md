@@ -13,10 +13,8 @@ Status as of 2026-12-10: **rescoped to iEEG seizure localization** ([plan v3](pr
 - [ ] 7. Resected-contact labels, pediatric transfer
 
 ## Next steps
-1. Review and merge PR 10.
-2. On the user's go-ahead: model embeddings, controls and the core comparison (step 6), including the two time-pooling checks.
-3. Before using half-precision model outputs, compare them with full precision.
-4. Time one model comparison before starting the full set.
+1. Review PR 12, including the choices in ADR 0012 (proposed). **No model score exists yet.**
+2. After merge and go-ahead: `uv run python -m brainfm.eval.run experiment=model` (about 30 minutes, estimated from timing on scrambled labels), then write up the results.
 
 ## Open questions
 - Which studies did the public UBM checkpoint use (HUP? UCLA?)? Could be asked on the model's repository.

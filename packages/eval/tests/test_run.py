@@ -15,7 +15,9 @@ def make_derived(root, n_patients=6, n=12):
     """Synthetic tables and caches in the layout of data/derived/hup."""
     rng = np.random.default_rng(0)
     derived = root / "derived"
-    for sub in ("tables", "spikes/janca", "bandpower"):
+    variants = ["pretrained", "blank_position", "shuffled_position"]
+    variants += [f"untrained_{s}" for s in (0, 1, 2)]
+    for sub in ("tables", "spikes/janca", "bandpower", *[f"embeddings/{v}" for v in variants]):
         (derived / sub).mkdir(parents=True)
     contacts, recordings, regions, patients, split = [], [], [], [], {}
     for p in range(n_patients):
@@ -42,10 +44,22 @@ def make_derived(root, n_patients=6, n=12):
                 derived / "bandpower" / f"{name}.safetensors",
                 metadata={"contacts": json.dumps(names)},
             )
+            for variant in variants:
+                values = rng.normal(size=(40, n, 4)).astype("float16")
+                if variant == "pretrained":  # carries the label
+                    values[:, :3] += 3
+                save_file(
+                    {"embedding": values},
+                    derived / "embeddings" / variant / f"{name}.safetensors",
+                    metadata={"contacts": json.dumps(names)},
+                )
     pd.concat(contacts).to_parquet(derived / "tables" / "contacts.parquet")
     pd.DataFrame(recordings).to_parquet(derived / "tables" / "recordings.parquet")
     pd.DataFrame(patients).to_parquet(derived / "tables" / "patients.parquet")
     pd.concat(regions).to_parquet(derived / "regions.parquet")
+    model = OmegaConf.load(Path(__file__).parents[3] / "conf" / "model" / "ubm_base.yaml")
+    built = {"revision": model.revision, "variants": variants, "window_s": 8.0}
+    (derived / "embeddings" / "settings.json").write_text(json.dumps(built))
     (root / "split.json").write_text(json.dumps({"patients": split}))
 
 
@@ -109,3 +123,31 @@ def test_other_runs_stay_out_of_committed_results(tmp_path, monkeypatch, typed, 
 def test_committed_experiment_writes_to_the_results_folder(tmp_path, monkeypatch):
     set_hydra(monkeypatch, ["experiment=baselines", "compute=colab", "experiment.wandb=offline"])
     assert run.output_dir(tmp_path, SimpleNamespace(out="out"), {}) == tmp_path / "out"
+
+
+def test_model_experiment_end_to_end(tmp_path, monkeypatch, pytestconfig):
+    make_derived(tmp_path)
+    conf = pytestconfig.rootpath / "conf"
+    cfg = OmegaConf.create(
+        {
+            "seeds": [0, 1, 2],
+            "dataset": OmegaConf.load(conf / "dataset" / "hup.yaml"),
+            "preprocess": OmegaConf.load(conf / "preprocess" / "car.yaml"),
+            "detector": OmegaConf.load(conf / "detector" / "janca.yaml"),
+            "model": OmegaConf.load(conf / "model" / "ubm_base.yaml"),
+            "experiment": OmegaConf.load(conf / "experiment" / "model.yaml"),
+        }
+    )
+    cfg.dataset.derived, cfg.dataset.split = "derived", "split.json"
+    exp = cfg.experiment
+    exp.out, exp.wandb, exp.bootstrap, exp.n_jobs = "out", "disabled", 100, 1
+    exp.cs, exp.gammas = [0.1], [0.5]
+    monkeypatch.setattr(run.tracking, "provenance", lambda root, results: {})
+    set_hydra(monkeypatch, [])
+    settings.write_settings(cfg, tmp_path / "derived")
+    summary = run.run(cfg, tmp_path)
+    rows = summary.query("implant == 'all' and metric == 'auroc'").set_index(["pooling", "model"])
+    for pooling in ("all", "first5", "meanstd"):
+        assert rows.loc[(pooling, "null_position+model - null_position"), "mean"] > 0.1
+    assert rows.loc[("all", "model - model@untrained"), "mean"] > 0.1
+    assert ("first5", "model@untrained") not in rows.index

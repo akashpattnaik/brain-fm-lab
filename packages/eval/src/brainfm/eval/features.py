@@ -61,6 +61,37 @@ def band_power(x: np.ndarray, sfreq: float, window_s: float = 8.0) -> np.ndarray
     return np.log10(np.stack(bands, axis=-1) + 1e-30)
 
 
+def pooled_embedding(
+    derived: Path, variant: str, recordings: pd.DataFrame, names: list[str], pooling: str
+) -> np.ndarray:
+    """One patient's (contacts, features) embedding from the per-window cache.
+
+    "all" is the mean over every window, "first5" the mean over the first 37 windows of the
+    first run, "meanstd" the mean and standard deviation over every window, side by side.
+    """
+    runs = recordings.sort_values("recording")
+    if pooling == "first5":
+        runs = runs.iloc[:1]
+    elif pooling not in ("all", "meanstd"):
+        raise ValueError(f"unknown pooling {pooling!r}")
+    windows = []
+    for run in runs.itertuples():
+        path = derived / "embeddings" / variant / f"{run.recording}.safetensors"
+        with safe_open(path, framework="numpy") as f:
+            if json.loads(f.metadata()["contacts"]) != list(names):
+                raise ValueError(f"{path.name}: cached contacts do not match the table")
+            values = f.get_tensor("embedding").astype(np.float32)
+        windows.append(values[:FIRST5_WINDOWS] if pooling == "first5" else values)
+    stacked = np.concatenate(windows)
+    if pooling == "meanstd":
+        return np.hstack([stacked.mean(axis=0), stacked.std(axis=0)])
+    return stacked.mean(axis=0)
+
+
+def embedding_columns(frame: pd.DataFrame, variant: str) -> list[str]:
+    return [c for c in frame.columns if c.startswith(f"{variant}|")]
+
+
 def pooled_signal(derived: Path, recordings: pd.DataFrame, names: list[str], pooling: str):
     """One patient's spike rate (per minute) and mean band power per contact.
 
@@ -83,8 +114,14 @@ def pooled_signal(derived: Path, recordings: pd.DataFrame, names: list[str], poo
     return rate.to_numpy(), np.concatenate(power).mean(axis=0)
 
 
-def contact_features(derived: Path, pooling: str, subjects: list[str]) -> pd.DataFrame:
-    """Included contacts of the given patients with every baseline feature and the labels."""
+def contact_features(
+    derived: Path, pooling: str, subjects: list[str], variants: tuple[str, ...] = ()
+) -> pd.DataFrame:
+    """Included contacts of the given patients with every feature and the labels.
+
+    `variants` adds z-scored model embeddings, in columns named "<variant>|<i>". With
+    "meanstd" pooling only the embeddings change; the other features pool as in "all".
+    """
     contacts = pd.read_parquet(derived / "tables" / "contacts.parquet")
     recordings = pd.read_parquet(derived / "tables" / "recordings.parquet")
     regions = pd.read_parquet(derived / "regions.parquet")
@@ -97,12 +134,17 @@ def contact_features(derived: Path, pooling: str, subjects: list[str]) -> pd.Dat
     for subject, rows in contacts.groupby("subject", sort=True):
         rows = rows.sort_values("order").copy()
         names = list(rows["contact"])
+        runs = recordings[recordings["subject"] == subject]
         rate, power = pooled_signal(
-            derived, recordings[recordings["subject"] == subject], names, pooling
+            derived, runs, names, "all" if pooling == "meanstd" else pooling
         )
         rows["density"] = zscore(density(rows[["x", "y", "z"]].to_numpy(float)))
         rows["spike_rate"] = rate
         rows["spike_z"] = zscore(np.log1p(rate))
         rows[BAND_COLUMNS] = zscore(power)
+        for variant in variants:
+            values = zscore(pooled_embedding(derived, variant, runs, names, pooling))
+            columns = [f"{variant}|{i}" for i in range(values.shape[1])]
+            rows = pd.concat([rows, pd.DataFrame(values, rows.index, columns)], axis=1)
         frames.append(rows)
     return pd.concat(frames, ignore_index=True)
