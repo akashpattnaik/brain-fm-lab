@@ -71,9 +71,8 @@ def test_recording_is_cut_to_included_contacts_and_average_referenced(tmp_path, 
     assert np.allclose(raw.get_data().sum(axis=0), 0)
 
 
-def test_segments_cover_the_recording_and_cut_between_windows():
-    assert pediatric.segments(100 * 100, 100.0) == [(0, 10000)]  # short: one piece
-    parts = pediatric.segments(1000 * 100, 100.0)
-    assert [a for a, _ in parts] == [0, 30400, 60800] and parts[-1][1] == 100000
-    assert all(a % 800 == 0 for a, _ in parts)
-    assert all(stop == nxt for (_, stop), (nxt, _) in zip(parts, parts[1:], strict=False))
+def test_segments_cover_the_first_ten_minutes_and_cut_between_windows():
+    assert pediatric.segments(100 * 100, 100.0) == [(0, 10000)]  # short: all of it
+    assert pediatric.segments(500 * 100, 100.0) == [(0, 30400), (30400, 50000)]
+    long = pediatric.segments(5000 * 100, 100.0)
+    assert long == [(0, 30400), (30400, 60800)]  # 76 windows, then stop
