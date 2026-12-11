@@ -1,103 +1,121 @@
 pooling,implant,model,metric,patients,mean,low,high,detectable_gain
-all,all,spike_rate_raw,auroc,56,0.7399,0.6867,0.7923,
-all,all,spike_rate_raw,average_precision,56,0.3961,0.3201,0.4742,
+all,all,spike_rate_raw,auroc,56,0.7397,0.6859,0.7926,
+all,all,spike_rate_raw,average_precision,56,0.3972,0.3206,0.4758,
 all,all,null_conrad,auroc,56,0.7574,0.7063,0.8091,
 all,all,null_conrad,average_precision,56,0.4096,0.3298,0.4941,
-all,all,null_position,auroc,56,0.6983,0.6430,0.7518,
-all,all,null_position,average_precision,56,0.2867,0.2301,0.3456,
-all,all,spikes,auroc,56,0.7399,0.6867,0.7923,
-all,all,spikes,average_precision,56,0.3961,0.3201,0.4742,
+all,all,null_conrad_l2,auroc,56,0.7577,0.7078,0.8083,
+all,all,null_conrad_l2,average_precision,56,0.4067,0.3262,0.4912,
+all,all,null_position,auroc,56,0.6915,0.6357,0.7453,
+all,all,null_position,average_precision,56,0.2879,0.2306,0.3488,
+all,all,spikes,auroc,56,0.7397,0.6859,0.7926,
+all,all,spikes,average_precision,56,0.3972,0.3206,0.4758,
 all,all,bandpower,auroc,56,0.7198,0.6680,0.7694,
 all,all,bandpower,average_precision,56,0.3463,0.2780,0.4180,
-all,all,null_position+spikes,auroc,56,0.7653,0.7120,0.8176,
-all,all,null_position+spikes,average_precision,56,0.4226,0.3450,0.5006,
-all,all,null_position+bandpower,auroc,56,0.7375,0.6858,0.7865,
-all,all,null_position+bandpower,average_precision,56,0.3854,0.3161,0.4560,
+all,all,null_position+spikes,auroc,56,0.7672,0.7135,0.8189,
+all,all,null_position+spikes,average_precision,56,0.4215,0.3447,0.4993,
+all,all,null_position+bandpower,auroc,56,0.7358,0.6841,0.7844,
+all,all,null_position+bandpower,average_precision,56,0.3838,0.3141,0.4546,
 first5,all,spike_rate_raw,auroc,56,0.7238,0.6730,0.7742,
 first5,all,spike_rate_raw,average_precision,56,0.3549,0.2811,0.4313,
 first5,all,null_conrad,auroc,56,0.7574,0.7063,0.8091,
 first5,all,null_conrad,average_precision,56,0.4096,0.3298,0.4941,
-first5,all,null_position,auroc,56,0.6983,0.6430,0.7518,
-first5,all,null_position,average_precision,56,0.2867,0.2301,0.3456,
+first5,all,null_conrad_l2,auroc,56,0.7577,0.7078,0.8083,
+first5,all,null_conrad_l2,average_precision,56,0.4067,0.3262,0.4912,
+first5,all,null_position,auroc,56,0.6915,0.6357,0.7453,
+first5,all,null_position,average_precision,56,0.2879,0.2306,0.3488,
 first5,all,spikes,auroc,56,0.7238,0.6730,0.7742,
 first5,all,spikes,average_precision,56,0.3549,0.2811,0.4313,
 first5,all,bandpower,auroc,56,0.7251,0.6738,0.7737,
 first5,all,bandpower,average_precision,56,0.3435,0.2761,0.4137,
-first5,all,null_position+spikes,auroc,56,0.7605,0.7081,0.8108,
-first5,all,null_position+spikes,average_precision,56,0.3931,0.3199,0.4686,
-first5,all,null_position+bandpower,auroc,56,0.7340,0.6822,0.7834,
-first5,all,null_position+bandpower,average_precision,56,0.3675,0.3014,0.4369,
-all,all,null_position+spikes - null_position,auroc,56,0.0670,0.0164,0.1205,0.0737
-all,all,null_position+bandpower - null_position,auroc,56,0.0391,-0.0112,0.0877,0.0706
-all,all,null_position - null_conrad,auroc,56,-0.0590,-0.1036,-0.0128,0.0664
-first5,all,null_position+spikes - null_position,auroc,56,0.0622,0.0142,0.1120,0.0690
-first5,all,null_position+bandpower - null_position,auroc,56,0.0357,-0.0136,0.0856,0.0706
-first5,all,null_position - null_conrad,auroc,56,-0.0590,-0.1036,-0.0128,0.0664
-all,SEEG,spike_rate_raw,auroc,36,0.7974,0.7378,0.8542,
-all,SEEG,spike_rate_raw,average_precision,36,0.4646,0.3736,0.5571,
+first5,all,null_position+spikes,auroc,56,0.7626,0.7104,0.8125,
+first5,all,null_position+spikes,average_precision,56,0.3931,0.3199,0.4685,
+first5,all,null_position+bandpower,auroc,56,0.7336,0.6829,0.7817,
+first5,all,null_position+bandpower,average_precision,56,0.3690,0.3020,0.4387,
+all,all,null_position+spikes - null_position,auroc,56,0.0757,0.0276,0.1275,0.0706
+all,all,null_position+bandpower - null_position,auroc,56,0.0443,-0.0030,0.0897,0.0664
+all,all,null_position - null_conrad,auroc,56,-0.0659,-0.1075,-0.0230,0.0621
+all,all,null_conrad_l2 - null_conrad,auroc,56,0.0003,-0.0043,0.0045,0.0064
+first5,all,null_position+spikes - null_position,auroc,56,0.0711,0.0252,0.1204,0.0672
+first5,all,null_position+bandpower - null_position,auroc,56,0.0422,-0.0046,0.0891,0.0670
+first5,all,null_position - null_conrad,auroc,56,-0.0659,-0.1075,-0.0230,0.0621
+first5,all,null_conrad_l2 - null_conrad,auroc,56,0.0003,-0.0043,0.0045,0.0064
+all,SEEG,spike_rate_raw,auroc,36,0.7964,0.7354,0.8540,
+all,SEEG,spike_rate_raw,average_precision,36,0.4652,0.3734,0.5582,
 all,SEEG,null_conrad,auroc,36,0.7626,0.6923,0.8298,
 all,SEEG,null_conrad,average_precision,36,0.4326,0.3250,0.5435,
-all,SEEG,null_position,auroc,36,0.7100,0.6317,0.7835,
-all,SEEG,null_position,average_precision,36,0.3140,0.2343,0.4001,
-all,SEEG,spikes,auroc,36,0.7974,0.7378,0.8542,
-all,SEEG,spikes,average_precision,36,0.4646,0.3736,0.5571,
+all,SEEG,null_conrad_l2,auroc,36,0.7636,0.6948,0.8293,
+all,SEEG,null_conrad_l2,average_precision,36,0.4305,0.3230,0.5419,
+all,SEEG,null_position,auroc,36,0.7058,0.6284,0.7791,
+all,SEEG,null_position,average_precision,36,0.3181,0.2365,0.4061,
+all,SEEG,spikes,auroc,36,0.7964,0.7354,0.8540,
+all,SEEG,spikes,average_precision,36,0.4652,0.3734,0.5582,
 all,SEEG,bandpower,auroc,36,0.7544,0.6982,0.8082,
 all,SEEG,bandpower,average_precision,36,0.3819,0.2955,0.4703,
-all,SEEG,null_position+spikes,auroc,36,0.8172,0.7544,0.8747,
-all,SEEG,null_position+spikes,average_precision,36,0.4959,0.3947,0.5986,
-all,SEEG,null_position+bandpower,auroc,36,0.7656,0.7093,0.8199,
-all,SEEG,null_position+bandpower,average_precision,36,0.4062,0.3217,0.4935,
+all,SEEG,null_position+spikes,auroc,36,0.8148,0.7505,0.8734,
+all,SEEG,null_position+spikes,average_precision,36,0.4936,0.3928,0.5959,
+all,SEEG,null_position+bandpower,auroc,36,0.7652,0.7089,0.8194,
+all,SEEG,null_position+bandpower,average_precision,36,0.4060,0.3217,0.4934,
 first5,SEEG,spike_rate_raw,auroc,36,0.7649,0.7060,0.8237,
 first5,SEEG,spike_rate_raw,average_precision,36,0.4107,0.3162,0.5070,
 first5,SEEG,null_conrad,auroc,36,0.7626,0.6923,0.8298,
 first5,SEEG,null_conrad,average_precision,36,0.4326,0.3250,0.5435,
-first5,SEEG,null_position,auroc,36,0.7100,0.6317,0.7835,
-first5,SEEG,null_position,average_precision,36,0.3140,0.2343,0.4001,
+first5,SEEG,null_conrad_l2,auroc,36,0.7636,0.6948,0.8293,
+first5,SEEG,null_conrad_l2,average_precision,36,0.4305,0.3230,0.5419,
+first5,SEEG,null_position,auroc,36,0.7058,0.6284,0.7791,
+first5,SEEG,null_position,average_precision,36,0.3181,0.2365,0.4061,
 first5,SEEG,spikes,auroc,36,0.7649,0.7060,0.8237,
 first5,SEEG,spikes,average_precision,36,0.4107,0.3162,0.5070,
 first5,SEEG,bandpower,auroc,36,0.7570,0.7003,0.8107,
 first5,SEEG,bandpower,average_precision,36,0.3809,0.2965,0.4670,
-first5,SEEG,null_position+spikes,auroc,36,0.7980,0.7356,0.8560,
-first5,SEEG,null_position+spikes,average_precision,36,0.4476,0.3487,0.5469,
-first5,SEEG,null_position+bandpower,auroc,36,0.7627,0.7072,0.8176,
-first5,SEEG,null_position+bandpower,average_precision,36,0.3969,0.3123,0.4858,
-all,SEEG,null_position+spikes - null_position,auroc,36,0.1072,0.0439,0.1763,0.0956
-all,SEEG,null_position+bandpower - null_position,auroc,36,0.0556,-0.0054,0.1138,0.0863
-all,SEEG,null_position - null_conrad,auroc,36,-0.0526,-0.1110,0.0086,0.0879
-first5,SEEG,null_position+spikes - null_position,auroc,36,0.0881,0.0295,0.1506,0.0868
-first5,SEEG,null_position+bandpower - null_position,auroc,36,0.0527,-0.0041,0.1093,0.0825
-first5,SEEG,null_position - null_conrad,auroc,36,-0.0526,-0.1110,0.0086,0.0879
-all,ECOG,spike_rate_raw,auroc,20,0.6365,0.5514,0.7248,
-all,ECOG,spike_rate_raw,average_precision,20,0.2726,0.1707,0.3954,
+first5,SEEG,null_position+spikes,auroc,36,0.7982,0.7350,0.8565,
+first5,SEEG,null_position+spikes,average_precision,36,0.4472,0.3478,0.5466,
+first5,SEEG,null_position+bandpower,auroc,36,0.7633,0.7078,0.8184,
+first5,SEEG,null_position+bandpower,average_precision,36,0.3983,0.3125,0.4876,
+all,SEEG,null_position+spikes - null_position,auroc,36,0.1090,0.0472,0.1786,0.0942
+all,SEEG,null_position+bandpower - null_position,auroc,36,0.0594,-0.0006,0.1164,0.0846
+all,SEEG,null_position - null_conrad,auroc,36,-0.0568,-0.1105,-0.0005,0.0801
+all,SEEG,null_conrad_l2 - null_conrad,auroc,36,0.0010,-0.0045,0.0059,0.0077
+first5,SEEG,null_position+spikes - null_position,auroc,36,0.0924,0.0354,0.1564,0.0871
+first5,SEEG,null_position+bandpower - null_position,auroc,36,0.0575,-0.0005,0.1163,0.0850
+first5,SEEG,null_position - null_conrad,auroc,36,-0.0568,-0.1105,-0.0005,0.0801
+first5,SEEG,null_conrad_l2 - null_conrad,auroc,36,0.0010,-0.0045,0.0059,0.0077
+all,ECOG,spike_rate_raw,auroc,20,0.6378,0.5532,0.7262,
+all,ECOG,spike_rate_raw,average_precision,20,0.2747,0.1715,0.3987,
 all,ECOG,null_conrad,auroc,20,0.7480,0.6740,0.8191,
 all,ECOG,null_conrad,average_precision,20,0.3683,0.2551,0.4931,
-all,ECOG,null_position,auroc,20,0.6774,0.6010,0.7511,
-all,ECOG,null_position,average_precision,20,0.2377,0.1755,0.3065,
-all,ECOG,spikes,auroc,20,0.6365,0.5514,0.7248,
-all,ECOG,spikes,average_precision,20,0.2726,0.1707,0.3954,
+all,ECOG,null_conrad_l2,auroc,20,0.7470,0.6758,0.8153,
+all,ECOG,null_conrad_l2,average_precision,20,0.3638,0.2499,0.4899,
+all,ECOG,null_position,auroc,20,0.6657,0.5890,0.7407,
+all,ECOG,null_position,average_precision,20,0.2334,0.1721,0.2994,
+all,ECOG,spikes,auroc,20,0.6378,0.5532,0.7262,
+all,ECOG,spikes,average_precision,20,0.2747,0.1715,0.3987,
 all,ECOG,bandpower,auroc,20,0.6576,0.5642,0.7488,
 all,ECOG,bandpower,average_precision,20,0.2823,0.1802,0.3997,
-all,ECOG,null_position+spikes,auroc,20,0.6720,0.5837,0.7616,
-all,ECOG,null_position+spikes,average_precision,20,0.2906,0.2014,0.3984,
-all,ECOG,null_position+bandpower,auroc,20,0.6870,0.5902,0.7816,
-all,ECOG,null_position+bandpower,average_precision,20,0.3479,0.2345,0.4710,
+all,ECOG,null_position+spikes,auroc,20,0.6814,0.5963,0.7682,
+all,ECOG,null_position+spikes,average_precision,20,0.2916,0.2032,0.3985,
+all,ECOG,null_position+bandpower,auroc,20,0.6828,0.5880,0.7769,
+all,ECOG,null_position+bandpower,average_precision,20,0.3437,0.2295,0.4681,
 first5,ECOG,spike_rate_raw,auroc,20,0.6497,0.5669,0.7336,
 first5,ECOG,spike_rate_raw,average_precision,20,0.2545,0.1648,0.3638,
 first5,ECOG,null_conrad,auroc,20,0.7480,0.6740,0.8191,
 first5,ECOG,null_conrad,average_precision,20,0.3683,0.2551,0.4931,
-first5,ECOG,null_position,auroc,20,0.6774,0.6010,0.7511,
-first5,ECOG,null_position,average_precision,20,0.2377,0.1755,0.3065,
+first5,ECOG,null_conrad_l2,auroc,20,0.7470,0.6758,0.8153,
+first5,ECOG,null_conrad_l2,average_precision,20,0.3638,0.2499,0.4899,
+first5,ECOG,null_position,auroc,20,0.6657,0.5890,0.7407,
+first5,ECOG,null_position,average_precision,20,0.2334,0.1721,0.2994,
 first5,ECOG,spikes,auroc,20,0.6497,0.5669,0.7336,
 first5,ECOG,spikes,average_precision,20,0.2545,0.1648,0.3638,
 first5,ECOG,bandpower,auroc,20,0.6676,0.5767,0.7556,
 first5,ECOG,bandpower,average_precision,20,0.2764,0.1781,0.3916,
-first5,ECOG,null_position+spikes,auroc,20,0.6930,0.6036,0.7814,
-first5,ECOG,null_position+spikes,average_precision,20,0.2948,0.2066,0.4006,
-first5,ECOG,null_position+bandpower,auroc,20,0.6826,0.5846,0.7764,
-first5,ECOG,null_position+bandpower,average_precision,20,0.3146,0.2162,0.4232,
-all,ECOG,null_position+spikes - null_position,auroc,20,-0.0055,-0.0778,0.0633,0.1019
-all,ECOG,null_position+bandpower - null_position,auroc,20,0.0095,-0.0775,0.0906,0.1231
-all,ECOG,null_position - null_conrad,auroc,20,-0.0706,-0.1352,0.0009,0.1003
-first5,ECOG,null_position+spikes - null_position,auroc,20,0.0156,-0.0621,0.0913,0.1106
-first5,ECOG,null_position+bandpower - null_position,auroc,20,0.0051,-0.0862,0.0935,0.1314
-first5,ECOG,null_position - null_conrad,auroc,20,-0.0706,-0.1352,0.0009,0.1003
+first5,ECOG,null_position+spikes,auroc,20,0.6985,0.6114,0.7846,
+first5,ECOG,null_position+spikes,average_precision,20,0.2957,0.2076,0.4013,
+first5,ECOG,null_position+bandpower,auroc,20,0.6802,0.5887,0.7708,
+first5,ECOG,null_position+bandpower,average_precision,20,0.3161,0.2157,0.4267,
+all,ECOG,null_position+spikes - null_position,auroc,20,0.0157,-0.0492,0.0798,0.0931
+all,ECOG,null_position+bandpower - null_position,auroc,20,0.0170,-0.0611,0.0858,0.1074
+all,ECOG,null_position - null_conrad,auroc,20,-0.0823,-0.1449,-0.0113,0.0993
+all,ECOG,null_conrad_l2 - null_conrad,auroc,20,-0.0010,-0.0097,0.0060,0.0116
+first5,ECOG,null_position+spikes - null_position,auroc,20,0.0327,-0.0383,0.1037,0.1026
+first5,ECOG,null_position+bandpower - null_position,auroc,20,0.0145,-0.0631,0.0868,0.1092
+first5,ECOG,null_position - null_conrad,auroc,20,-0.0823,-0.1449,-0.0113,0.0993
+first5,ECOG,null_conrad_l2 - null_conrad,auroc,20,-0.0010,-0.0097,0.0060,0.0116
