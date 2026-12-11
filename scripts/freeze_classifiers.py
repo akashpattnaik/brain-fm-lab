@@ -38,7 +38,7 @@ def freeze(frame, folds: dict, label: str, cs: list[float], out: Path) -> dict:
 @hydra.main(version_base=None, config_path="../conf", config_name="config")
 def main(cfg: DictConfig) -> None:
     root = Path(hydra.utils.get_original_cwd())
-    record = tracking.provenance(root, results="docs/benchmarks")
+    record = tracking.provenance(root, outputs=["docs/benchmarks/frozen-classifiers.json"])
     stale = set(record.get("stale_stages") or []) - {STAGE}
     if record.get("git_dirty") or stale:
         raise ValueError(f"commit code and refresh data before freezing (stale: {stale})")

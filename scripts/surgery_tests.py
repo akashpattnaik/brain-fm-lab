@@ -61,10 +61,23 @@ def analyse(contacts: pd.DataFrame, patients: pd.DataFrame, n: int) -> pd.DataFr
     return pd.concat(tables, ignore_index=True)[columns]
 
 
+def check_reproduces(found: pd.Series, committed: pd.Series, name: str, tolerance=0.005) -> None:
+    """Fails on a subject missing from the committed results as well as on a different value."""
+    gap = (found - committed.reindex(found.index)).abs()
+    if gap.isna().any() or gap.max() > tolerance:
+        raise ValueError(f"{name}: does not reproduce the committed results")
+
+
 @hydra.main(version_base=None, config_path="../conf", config_name="config")
 def main(cfg: DictConfig) -> None:
     root = Path(hydra.utils.get_original_cwd())
-    record = tracking.provenance(root, results="docs/benchmarks")
+    record = tracking.provenance(
+        root,
+        outputs=[
+            "docs/benchmarks/surgery-summary.csv",
+            "docs/benchmarks/surgery-channel-per-subject.csv",
+        ],
+    )
     data = dataset_config(cfg.dataset)
     exp = OmegaConf.to_object(
         OmegaConf.merge(OmegaConf.structured(run.ExperimentConfig), cfg.experiment)
@@ -85,8 +98,7 @@ def main(cfg: DictConfig) -> None:
         contacts[name], aurocs = probabilities(frame, name, folds, exp, list(cfg.seeds), data.label)
         if name in set(committed["model"]):
             expected = committed[committed["model"] == name].groupby("subject")["auroc"].mean()
-            if (aurocs - expected).abs().max() > 0.005:
-                raise ValueError(f"{name}: does not reproduce the committed results")
+            check_reproduces(aurocs, expected, name)
         print(f"scored {name}", flush=True)
     summary = analyse(contacts, patients, exp.bootstrap)
     free = surgery.seizure_free(patients)

@@ -65,3 +65,34 @@ def test_group_figures_carry_no_titles():
         assert all(not a.get_title(loc=loc) for a in figure.axes for loc in ("left", "center"))
         assert figure.axes[0].get_ylabel() or figure.axes[0].get_xlabel()
     plt.close("all")
+
+
+def curve_table():
+    rows = [(cohort, cohort, size, m, 0.7, 0.6, 0.8) for cohort in ("children", "adults")
+            for size in (10, 0) for m in ("model", "conventional", "null_conrad")]  # fmt: skip
+    rows += [(c, c, 0, "spikes", 0.75, 0.7, 0.8) for c in ("children", "adults")]
+    return pd.DataFrame(
+        rows, columns=["trained", "scored", "size", "method", "mean", "low", "high"]
+    )
+
+
+def test_learning_curves_has_a_panel_per_cohort_and_one_legend():
+    figure = macro.learning_curves(curve_table())
+    assert [ax.get_title(loc="left") for ax in figure.axes] == ["Children", "Adults"]
+    assert len(figure.legends[0].get_texts()) == 4
+    plt.close(figure)
+
+
+def test_transfer_dots_has_one_row_per_method():
+    methods = ["spikes", "conventional", "model", "null_conrad"]
+    rows = [("channel", "all", m, "auroc", 0.7, 0.6, 0.8) for m in methods]
+    columns = ["test", "site", "method", "metric", "mean", "low", "high"]
+    figure = macro.transfer_dots(pd.DataFrame(rows, columns=columns))
+    assert len(figure.axes[0].get_yticklabels()) == 4
+    plt.close(figure)
+
+
+def test_headline_dots_has_a_panel_per_cohort():
+    figure = macro.headline_dots(curve_table())
+    assert [len(ax.get_yticklabels()) for ax in figure.axes] == [3, 3]
+    plt.close(figure)

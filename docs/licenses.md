@@ -23,3 +23,6 @@ Checked 2026-12-07 and 2026-12-10 from public pages without logging in.
 | SpikeNet2 | CC BY-NC 4.0; weights need credentials |
 | Conrad's `FC_toolbox` detector | no license found |
 | IEEG.org, MNI Open iEEG Atlas, SWEC-ETHZ | terms not readable |
+
+## This repository
+Code: MIT (`LICENSE`). It does not cover the model weights or datasets, which keep the terms above, or the AiED detector, which keeps its own MIT notice (`AIED_LICENSE`).

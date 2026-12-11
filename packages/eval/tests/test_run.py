@@ -91,7 +91,7 @@ def test_run_end_to_end(tmp_path, monkeypatch, pytestconfig):
     )
     cfg.dataset.derived, cfg.dataset.split = "derived", "split.json"
     cfg.experiment.out, cfg.experiment.wandb = "out", "disabled"
-    monkeypatch.setattr(run.tracking, "provenance", lambda root, results: {})
+    monkeypatch.setattr(run.tracking, "provenance", lambda root, outputs: {})
     set_hydra(monkeypatch, [])
     settings.write_settings(cfg, tmp_path / "derived")
     summary = run.run(cfg, tmp_path)
@@ -142,7 +142,7 @@ def test_model_experiment_end_to_end(tmp_path, monkeypatch, pytestconfig):
     exp = cfg.experiment
     exp.out, exp.wandb, exp.bootstrap, exp.n_jobs = "out", "disabled", 100, 1
     exp.cs, exp.gammas = [0.1], [0.5]
-    monkeypatch.setattr(run.tracking, "provenance", lambda root, results: {})
+    monkeypatch.setattr(run.tracking, "provenance", lambda root, outputs: {})
     set_hydra(monkeypatch, [])
     settings.write_settings(cfg, tmp_path / "derived")
     summary = run.run(cfg, tmp_path)
@@ -177,7 +177,7 @@ def test_readout_experiment_end_to_end(tmp_path, monkeypatch, pytestconfig):
     exp.out, exp.wandb, exp.bootstrap, exp.n_jobs = "out", "disabled", 100, 1
     exp.cs = [0.1]
     exp.readout = {"hidden": [4], "decays": [0.1], "epochs": 20, "lr": 0.02, "device": "cpu"}
-    monkeypatch.setattr(run.tracking, "provenance", lambda root, results: {})
+    monkeypatch.setattr(run.tracking, "provenance", lambda root, outputs: {})
     set_hydra(monkeypatch, [])
     settings.write_settings(cfg, tmp_path / "derived")
     summary = run.run(cfg, tmp_path)

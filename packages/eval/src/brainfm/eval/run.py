@@ -278,12 +278,13 @@ def output_dir(root: Path, exp: ExperimentConfig, record: dict) -> Path:
 
 
 def run(cfg: DictConfig, root: Path) -> pd.DataFrame:
-    # before any result file changes the work tree
-    record = tracking.provenance(root, results="docs/benchmarks")
     data = dataset_config(cfg.dataset)
     exp = OmegaConf.to_object(
         OmegaConf.merge(OmegaConf.structured(ExperimentConfig), cfg.experiment)
     )
+    # before any result file changes the work tree
+    written = [f"{exp.out}/{exp.name}-{kind}.csv" for kind in ("per-patient", "summary", "repeats")]
+    record = tracking.provenance(root, outputs=written if exp.out else [])
     derived = root / data.derived
     check_settings(cfg, derived)
     out = output_dir(root, exp, record)  # fail early, not after fitting

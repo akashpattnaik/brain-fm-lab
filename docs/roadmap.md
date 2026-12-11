@@ -1,6 +1,6 @@
 # Roadmap
 
-Status as of 2026-12-11: external test run on pediatric ds005398. The model beats the spatial null (+0.115 AUROC) but **spike rate alone beats the model** (-0.117).
+Status as of 2026-12-11: the model beats spike rate only when trained on the same population with enough subjects (children 0.90 vs 0.86, adults 0.82 vs 0.75). Trained on adults, it loses to spike rate in children. The within-population results are exploratory.
 
 ## Steps
 - [x] 0. Bootstrap (repo, uv workspace, docs, pre-commit)
@@ -13,9 +13,9 @@ Status as of 2026-12-11: external test run on pediatric ds005398. The model beat
 - [x] 7. Resected-contact labels ([results](experiments/2026-12-10-surgery-tests.md)), pediatric transfer ([results](experiments/2026-12-11-pediatric-external.md))
 
 ## Next steps
-1. Pediatric figures.
-2. Then DRE-LZSH as a smaller test on data not found in pretraining (needs its own ADR).
-3. LinkedIn post from the HUP and pediatric results.
+1. Publish the LinkedIn post (drafted).
+2. Before the repository goes public: run a secret scanner.
+3. DRE-LZSH as a smaller test on data not found in pretraining (needs its own ADR).
 4. Also open: stacking, bipolar reference check, LoRA.
 
 ## Open questions

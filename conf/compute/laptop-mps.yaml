@@ -1,4 +1,7 @@
-# @package compute
-name: laptop-mps
-device: mps
-num_workers: 2
+# @package _global_
+# Chosen after `model`, so its device wins.
+compute:
+  name: laptop-mps
+  num_workers: 2
+model:
+  device: mps

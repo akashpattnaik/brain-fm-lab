@@ -1,0 +1,5 @@
+cohort,case,subject,model,spikes
+adults,typical,sub-HUP123,0.885,0.967
+adults,works poorly,sub-HUP087,0.614,0.499
+children,typical,sub-Detroit081,0.956,0.876
+children,works poorly,sub-Detroit104,0.722,0.500

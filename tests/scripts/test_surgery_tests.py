@@ -2,6 +2,7 @@ import importlib.util
 
 import numpy as np
 import pandas as pd
+import pytest
 
 
 def load(root):
@@ -29,3 +30,11 @@ def test_sensitivity_analysis_drops_seizure_free_subjects_with_no_onset_contact_
     sizes = channel[channel.method == "model"].set_index("analysis")["subjects"]
     assert sizes.to_dict() == {"main": 6, "without_unresected": 5}
     assert set(summary.test) == {"channel", "outcome", "outcome_top"}
+
+
+def test_check_reproduces_fails_on_a_missing_subject(load_script):
+    module = load_script("surgery_tests")
+    found = pd.Series({"a": 0.9, "b": 0.8})
+    module.check_reproduces(found, found, "model")
+    with pytest.raises(ValueError, match="reproduce"):
+        module.check_reproduces(found, found[["a"]], "model")

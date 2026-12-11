@@ -266,3 +266,110 @@ def subgroup_forest(table: pd.DataFrame):
         first.invert_yaxis()
         figure.supxlabel("AUROC difference, Universal Brain Model minus method (95% CI)", y=-0.09)
     return figure
+
+
+BIG = {
+    "font.size": 17,
+    "axes.labelsize": 17,
+    "xtick.labelsize": 16,
+    "ytick.labelsize": 16,
+    "legend.fontsize": 15,
+}  # fmt: skip  (read on a phone)
+# method: (legend entry, colour, line, marker)
+_SERIES = {
+    "model": ("Universal Brain Model", style.ACCENT, "-", "o"),
+    "conventional": ("Combined baseline", style.OTHER, "-", "s"),
+    "null_conrad": ("Spatial null model (no EEG)", style.MUTED, "--", "^"),
+}
+# what "all" (size 0) means for a classifier trained and scored on the same cohort
+_ALL_SIZES = {"children": 127, "adults": 45}
+
+
+def _curve_panel(ax, summary: pd.DataFrame, cohort: str) -> None:
+    here = summary[(summary["trained"] == cohort) & (summary["scored"] == cohort)]
+    ticks = [10, 20, 56, 127] if cohort == "children" else [10, 20, 45]
+    for side, (method, (name, colour, line, marker)) in zip((1, 0, -1), _SERIES.items(),
+                                                            strict=True):  # fmt: skip
+        part = here[here["method"] == method].copy()
+        part["x"] = part["size"].replace(0, _ALL_SIZES[cohort])
+        part = part.sort_values("x")
+        errors = [part["mean"] - part["low"], part["high"] - part["mean"]]
+        ax.errorbar(
+            part["x"] * 1.035**side, part["mean"], errors, label=name, color=colour,
+            linestyle=line, marker=marker, linewidth=2.5, markersize=10, capsize=4,
+        )  # fmt: skip
+    (spikes,) = here[here["method"] == "spikes"].itertuples()
+    ax.axhspan(spikes.low, spikes.high, color=style.INK, alpha=0.07, linewidth=0)
+    ax.axhline(spikes.mean, color=style.INK, linestyle=":", linewidth=2.5,
+               label="Spike rate (no training)")  # fmt: skip
+    ax.set_title(cohort.capitalize(), loc="left", fontweight="bold", fontsize=20)
+    ax.set_xscale("log")
+    ax.set_xticks(ticks, [str(t) for t in ticks])
+    ax.minorticks_off()
+    ax.set_ylim(0.5, 0.95)
+    ax.set_yticks([0.5, 0.6, 0.7, 0.8, 0.9])
+    ax.grid(axis="y", color=style.GRID, linewidth=0.8)
+
+
+def learning_curves(summary: pd.DataFrame):
+    """AUROC by number of training subjects, trained and scored within each cohort."""
+    with style.context(), plt.rc_context(BIG):
+        figure, axes = plt.subplots(2, 1, figsize=(8, 11.5), layout="constrained")
+        for ax, cohort in zip(axes, _ALL_SIZES, strict=True):
+            _curve_panel(ax, summary, cohort)
+            ax.set_xlim(8.5, 150)  # one scale for both, each with its own training sizes
+        axes[1].set_xlabel("Subjects trained on")
+        figure.supylabel("AUROC", fontsize=17)
+        figure.legend(*axes[0].get_legend_handles_labels(), loc="outside lower center", ncol=2,
+                      frameon=False)  # fmt: skip
+    return figure
+
+
+_NAMES = {
+    "spikes": "Spike rate",
+    "conventional": "Combined\nbaseline",
+    "model": "Universal Brain\nModel",
+    "null_conrad": "Spatial null\nmodel (no EEG)",
+}
+
+
+def _dot_panel(ax, rows: pd.DataFrame, order: list[str]) -> None:
+    """One dot and 95% interval per method, first method on top; `rows` is indexed by method."""
+    for y, method in enumerate(reversed(order)):
+        r = rows.loc[method]
+        colour = style.ACCENT if method == "model" else style.OTHER
+        ax.errorbar(r["mean"], y, xerr=[[r["mean"] - r["low"]], [r["high"] - r["mean"]]],
+                    marker="o", markersize=13, color=colour, capsize=5, linewidth=2.5)  # fmt: skip
+        ax.text(r["mean"], y + 0.22, f"{r['mean']:.2f}", ha="center", color=style.INK)
+    ax.set_yticks(range(len(order)), [_NAMES[m] for m in reversed(order)])
+    ax.set_ylim(-0.4, len(order) - 0.4)
+    ax.set_xlim(0.5, 0.95)
+    ax.set_xticks([0.5, 0.7, 0.9])
+    ax.grid(axis="x", color=style.GRID, linewidth=0.8)
+
+
+def transfer_dots(summary: pd.DataFrame):
+    """Classifiers trained on adults, scored on children."""
+    rows = summary[(summary["test"] == "channel") & (summary["site"] == "all")
+                   & (summary["metric"] == "auroc")].set_index("method")  # fmt: skip
+    order = ["spikes", "conventional", "model", "null_conrad"]
+    with style.context(), plt.rc_context(BIG):
+        figure, ax = plt.subplots(figsize=(8, 1.5 + len(order)))
+        _dot_panel(ax, rows, order)
+        ax.set_xlabel("AUROC in children, trained on adults\n(0.5 is chance)")
+        figure.tight_layout()
+    return figure
+
+
+def headline_dots(summary: pd.DataFrame):
+    """Trained and scored within each cohort, with every subject available for training."""
+    order = ["model", "spikes", "null_conrad"]
+    with style.context(), plt.rc_context(BIG):
+        figure, axes = plt.subplots(2, 1, figsize=(8, 8), sharex=True, layout="constrained")
+        for ax, cohort in zip(axes, _ALL_SIZES, strict=True):
+            rows = summary[(summary["trained"] == cohort) & (summary["scored"] == cohort)
+                           & (summary["size"] == 0)].set_index("method")  # fmt: skip
+            _dot_panel(ax, rows, order)
+            ax.set_title(cohort.capitalize(), loc="left", fontweight="bold", fontsize=20)
+        axes[1].set_xlabel("AUROC (0.5 is chance)")
+    return figure

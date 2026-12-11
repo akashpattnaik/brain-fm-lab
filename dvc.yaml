@@ -73,6 +73,10 @@ stages:
       - packages/eval/src/brainfm/eval/frozen.py
       - packages/eval/src/brainfm/eval/probe.py
       - packages/eval/src/brainfm/eval/features.py
+      - packages/eval/src/brainfm/eval/run.py
+      - packages/data/src/brainfm/data/regions.py
+      - conf/experiment/headtohead.yaml
+      - uv.lock
       - splits/hup_soz.json
     outs:
       - data/derived/hup/frozen
