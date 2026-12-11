@@ -279,7 +279,7 @@ BIG = {
 _SERIES = {
     "model": ("Universal Brain Model", style.ACCENT, "-", "o"),
     "conventional": ("Combined baseline", style.OTHER, "-", "s"),
-    "null_conrad": ("Spatial null (no EEG)", style.MUTED, "--", "^"),
+    "null_conrad": ("Spatial null model (no EEG)", style.MUTED, "--", "^"),
 }
 # what "all" (size 0) means for a classifier trained and scored on the same cohort
 _ALL_SIZES = {"children": 127, "adults": 45}
@@ -329,7 +329,7 @@ _NAMES = {
     "spikes": "Spike rate",
     "conventional": "Combined\nbaseline",
     "model": "Universal Brain\nModel",
-    "null_conrad": "Spatial null\n(no EEG)",
+    "null_conrad": "Spatial null\nmodel (no EEG)",
 }
 
 
