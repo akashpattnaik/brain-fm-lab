@@ -9,7 +9,6 @@ from collections.abc import Sequence
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.patheffects import withStroke
 
 from brainfm.eval import metrics
 from brainfm.eval.figures import style
@@ -21,7 +20,9 @@ def per_patient_auroc(results: pd.DataFrame, pooling: str = "all") -> pd.DataFra
     return rows.groupby(["subject", "model"])["auroc"].mean().unstack()
 
 
-def _box_and_dots(ax, values: list[np.ndarray], colours: list[str], seed: int = 0) -> None:
+def _box_and_dots(
+    ax, values: list[np.ndarray], colours: list[str], seed: int = 0, size: int = 16
+) -> None:
     rng = np.random.default_rng(seed)
     for i, (data, colour) in enumerate(zip(values, colours, strict=True)):
         ax.boxplot(
@@ -37,13 +38,13 @@ def _box_and_dots(ax, values: list[np.ndarray], colours: list[str], seed: int = 
         ax.scatter(
             i + rng.uniform(-0.18, 0.18, len(data)),
             data,
-            s=16,
+            s=size,
             color=colour,
             alpha=0.65,
             linewidths=0,
         )
         # the reported numbers are means; the box shows the median
-        ax.scatter(i, data.mean(), marker="D", s=44, color=style.INK, zorder=5)
+        ax.scatter(i, data.mean(), marker="D", s=size * 2.75, color=style.INK, zorder=5)
 
 
 def marker_boxes(results: pd.DataFrame, models: Sequence[str], accent: str = "model"):
@@ -157,58 +158,41 @@ def lead_bars(results: pd.DataFrame, others: Sequence[str], reference: str = "mo
     return figure
 
 
-def channel_bars(summary: pd.DataFrame, chance_ap: float, accent: str = "model"):
-    """Slide: the channel test of ADR 0015, AUROC and average precision side by side.
+def channel_boxes(per_subject: pd.DataFrame, accent: str = "model"):
+    """Slide: the channel test of ADR 0015, one dot per subject, AUROC beside average precision.
 
-    `summary` is `surgery-summary.csv`; `chance_ap` is the mean share of positive contacts.
+    `per_subject` is `surgery-channel-per-subject.csv`.
     """
-    rows = summary[(summary["test"] == "channel") & (summary["analysis"] == "main")]
-    rows = rows[~rows["method"].str.contains(" - ")].set_index(["metric", "method"])
-    order = list(rows.loc["auroc"].sort_values("mean", ascending=False).index)
-    subjects = int(rows.loc["auroc", "subjects"].iloc[0])
-    panels = [
-        ("auroc", "AUROC", 0.5),
-        ("average_precision", "Average precision", chance_ap),
-    ]
-    x = np.arange(len(order))
+    wide = {k: per_subject.pivot(index="subject", columns="method", values=k)
+            for k in ("auroc", "average_precision")}  # fmt: skip
+    order = list(wide["auroc"].mean().sort_values(ascending=False).index)
+    subjects = len(wide["auroc"])
+    chance_ap = per_subject.groupby("subject")["positive_share"].first().mean()
+    panels = [("auroc", "AUROC", 0.5), ("average_precision", "Average precision", chance_ap)]
+    colours = [style.ACCENT if m == accent else style.OTHER for m in order]
+    names = [style.label(m).replace("(region + ", "(region +\n") for m in order]
     with style.context():
         figure, axes = plt.subplots(1, 2, figsize=SLIDE)
-        figure.subplots_adjust(left=0.07, right=0.99, top=0.93, bottom=0.2, wspace=0.2)
+        figure.subplots_adjust(left=0.07, right=0.99, top=0.95, bottom=0.2, wspace=0.2)
         for ax, (metric, name, chance) in zip(axes, panels, strict=True):
-            part = rows.loc[metric].loc[order]
-            mean, low, high = (part[c].to_numpy(float) for c in ("mean", "low", "high"))
-            colours = [style.ACCENT if m == accent else style.OTHER for m in order]
-            ax.bar(x, mean, width=0.66, color=colours)
-            whiskers = ax.errorbar(
-                x, mean, [mean - low, high - mean], fmt="none", color=style.INK, capsize=4
-            )
-            # a white edge keeps the lower half visible on the dark bar
-            for artist in (*whiskers[1], *whiskers[2]):
-                artist.set_path_effects([withStroke(linewidth=3.5, foreground=style.SURFACE)])
-            for at, value, top in zip(x, mean, high, strict=True):
-                ax.text(
-                    at, top + 0.015, f"{value:.2f}", ha="center", fontsize=17, fontweight="bold"
-                )
-            ax.axhline(chance, color=style.INK, linewidth=1, linestyle=":")
-            ax.text(
-                len(order) - 0.5,
-                chance + 0.01,
-                f"chance {chance:.2f}",
-                ha="right",
-                fontsize=11,
-                bbox={"facecolor": style.SURFACE, "edgecolor": "none", "pad": 1},
-            )
-            names = [style.label(m).replace("(region + ", "(region +\n") for m in order]
-            ax.set_xticks(x, names, fontsize=11)
+            values = [wide[metric][m].to_numpy() for m in order]
+            _box_and_dots(ax, values, colours, size=30)
+            for at, data in enumerate(values):
+                ax.text(at, 1.05, f"{data.mean():.2f}", ha="center", fontsize=17, fontweight="bold")
+            ax.axhline(chance, color=style.MUTED, linewidth=1, linestyle=":")
+            ax.text(len(order) - 0.45, chance - 0.015, f"chance {chance:.2f}", ha="right",
+                    va="top", fontsize=11, color=style.MUTED)  # fmt: skip
+            ax.set_xticks(range(len(order)), names, fontsize=11)
             ax.tick_params(length=0, axis="x")
             ax.tick_params(axis="y", labelsize=12)
-            ax.set_ylim(0, 1)
-            ax.set_ylabel(f"{name}, mean and 95% CI", fontsize=14)
+            ax.set_ylim(0, 1.1)
+            ax.set_ylabel(f"{name}, one dot per subject", fontsize=14)
         figure.supxlabel(
-            f"Onset contacts against contacts left in place, {subjects} seizure-free subjects",
-            fontsize=15,
+            f"Onset contacts against contacts left in place, {subjects} seizure-free subjects. "
+            "Diamond: mean (shown above). Line: median.",
+            fontsize=13,
             color=style.MUTED,
-            y=0.04,
+            y=0.035,
         )
     return figure
 

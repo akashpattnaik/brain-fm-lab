@@ -46,29 +46,19 @@ def test_make_writes_group_figures_and_one_map_per_case(tmp_path, pytestconfig):
     assert (tmp_path / "subgroups.csv").exists()
 
 
-def test_channel_slide_is_drawn_from_the_summary_table(tmp_path, pytestconfig):
+def test_channel_slide_is_drawn_from_the_per_subject_table(tmp_path, pytestconfig):
     script = load(pytestconfig.rootpath)
-    rows = [
-        {
-            "analysis": "main",
-            "test": "channel",
-            "method": m,
-            "metric": k,
-            "subjects": 2,
-            "mean": 0.7,
-            "low": 0.6,
-            "high": 0.8,
-        }
-        for m in ("model", "signal")
-        for k in ("auroc", "average_precision")
-    ]
-    contacts = pd.DataFrame(
-        {
-            "subject": ["a"] * 4 + ["b"] * 4,
-            "soz": [True, False, False, False] * 2,
-            "resected": [True, False, False, False] * 2,
-        }
+    table = pd.DataFrame(
+        [
+            {
+                "subject": s,
+                "method": m,
+                "auroc": 0.8,
+                "average_precision": 0.5,
+                "positive_share": 0.1,
+            }
+            for s in ("a", "b", "c")
+            for m in ("model", "signal")
+        ]
     )
-    patients = pd.DataFrame({"subject": ["a", "b"], "outcome": ["S", "S"]})
-    path = script.channel_slide(pd.DataFrame(rows), contacts, patients, tmp_path)
-    assert path.stat().st_size > 0
+    assert script.channel_slide(table, tmp_path).stat().st_size > 0

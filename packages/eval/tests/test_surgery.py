@@ -45,3 +45,11 @@ def test_outcome_auc_compares_with_how_much_was_removed():
     assert table["model"] == 1 and table["clinician_soz"] == 1
     assert table["resected_fraction"] == 0.5
     assert table["model - resected_fraction"] == 0.5
+
+
+def test_per_subject_channel_values_cover_seizure_free_subjects_only():
+    contacts, patients = make()
+    table = surgery.channel_per_subject(contacts, surgery.seizure_free(patients), ["model"])
+    assert list(table["subject"]) == sorted(f"s{p}" for p in range(0, 12, 2))
+    assert (table["auroc"] == 1).all()
+    assert table["positive_share"].tolist() == pytest.approx([3 / 9] * 6)

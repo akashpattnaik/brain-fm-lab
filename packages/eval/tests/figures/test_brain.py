@@ -26,6 +26,11 @@ def test_percentile_rank_runs_from_zero_to_one():
     assert list(brain.percentile_rank([5.0, -1.0, 2.0])) == [1.0, 0.0, 0.5]
 
 
+def test_top_picks_are_the_highest_scores():
+    assert list(brain.top_picks([0.2, 0.9, 0.1, 0.5], 2)) == [False, True, False, True]
+    assert not brain.top_picks([0.2, 0.9], 0).any()
+
+
 def test_cases_are_distinct_and_follow_the_stated_rule():
     auroc = pd.DataFrame(
         {"model": np.linspace(0.1, 1.0, 20), "spikes": 0.5}, index=[f"s{i}" for i in range(20)]
@@ -49,7 +54,7 @@ def test_patient_figure_titles_report_each_methods_auroc():
         }
     )
     figure = brain.patient_figure(contacts, "s0", ["model"], surface=cube())
-    assert "AUROC 1.00" in [t.get_text() for t in figure.texts]
+    assert "2 of 2 found, AUROC 1.00" in [t.get_text() for t in figure.texts]
     plt.close(figure)
     with pytest.raises(ValueError, match="no contacts"):
         brain.patient_figure(contacts, "s9", ["model"], surface=cube())

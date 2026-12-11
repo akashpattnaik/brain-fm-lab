@@ -14,8 +14,8 @@ import nibabel as nib
 import numpy as np
 import pandas as pd
 import pyvista as pv
-from matplotlib.cm import ScalarMappable
-from matplotlib.colors import Normalize, to_rgb
+from matplotlib.colors import to_rgb
+from matplotlib.lines import Line2D
 
 from brainfm.eval import metrics
 from brainfm.eval.figures import style
@@ -38,8 +38,21 @@ def percentile_rank(scores) -> np.ndarray:
     return ((ranks - 1) / max(len(ranks) - 1, 1)).to_numpy()
 
 
+def top_picks(scores, k: int) -> np.ndarray:
+    """True for the `k` highest-scoring contacts."""
+    picked = np.zeros(len(scores), dtype=bool)
+    picked[np.argsort(-np.asarray(scores, dtype=float), kind="stable")[:k]] = True
+    return picked
+
+
 def render(
-    surface: Surface, xyz_mm: np.ndarray, colours: list, radii: np.ndarray, view: str, size=900
+    surface: Surface,
+    xyz_mm: np.ndarray,
+    colours: list,
+    radii: np.ndarray,
+    view: str,
+    size=900,
+    cubes: np.ndarray | None = None,
 ) -> np.ndarray:
     """One view of the contacts inside a see-through brain, as an RGB image."""
     plotter = pv.Plotter(off_screen=True, window_size=(size, int(size * 0.85)))
@@ -54,20 +67,23 @@ def render(
             smooth_shading=True,
             specular=0.1,
         )
-    for centre, colour, radius in zip(xyz_mm, colours, radii, strict=True):
+    cubes = np.zeros(len(xyz_mm), dtype=bool) if cubes is None else cubes
+    for centre, colour, radius, cube in zip(xyz_mm, colours, radii, cubes, strict=True):
+        side = 1.7 * float(radius)  # about the same visual size as the sphere
+        mesh = (
+            pv.Cube(center=centre, x_length=side, y_length=side, z_length=side)
+            if cube
+            else pv.Sphere(radius=float(radius), center=centre)
+        )
         plotter.add_mesh(
-            pv.Sphere(radius=float(radius), center=centre),
-            color=to_rgb(colour),
-            smooth_shading=True,
-            ambient=0.25,
-            specular=0.35,
+            mesh, color=to_rgb(colour), smooth_shading=not cube, ambient=0.3, specular=0.25
         )
     points = np.vstack([v for v, _ in surface])
     middle = (points.min(axis=0) + points.max(axis=0)) / 2
     direction, up = CAMERAS[view]
     plotter.camera_position = [middle + 600 * np.array(direction), middle, up]
     plotter.camera.parallel_projection = True
-    plotter.camera.parallel_scale = 100  # mm from the centre to the top edge, in every view
+    plotter.camera.parallel_scale = 93  # mm from the centre to the top edge, in every view
     image = plotter.screenshot(return_img=True)
     plotter.close()
     return image
@@ -93,53 +109,80 @@ def patient_figure(
     surface = surface or fsaverage_surface()
     xyz = rows[["x", "y", "z"]].to_numpy(float) * 1000
     soz = rows["soz"].to_numpy(bool)
+    k = int(soz.sum())
     columns = [
         (
             "Clinicians' onset zone",
-            f"{soz.sum()} of {len(soz)} contacts",
+            f"{k} of {len(soz)} contacts",
             [style.INK if s else style.SURFACE for s in soz],
-            np.where(soz, 3.4, 1.9),
+            np.where(soz, 3.8, 2.1),
+            None,
         )
     ]
     for method in methods:
-        rank = percentile_rank(rows[method])
+        picked = top_picks(rows[method], k)
         auroc = metrics.per_patient(rows, rows[method].to_numpy(), "soz")["auroc"].iloc[0]
+        colours = np.select(
+            [picked & soz, picked, soz], [style.HIT, style.FALSE_PICK, style.INK], style.SURFACE
+        )
         columns.append(
             (
                 style.label(method).split("\n(")[0].replace("\n", " "),
-                f"AUROC {auroc:.2f}",
-                list(style.SCORES(rank)),
-                1.7 + 1.7 * rank,
+                f"{(picked & soz).sum()} of {k} found, AUROC {auroc:.2f}",
+                list(colours),
+                np.where(picked | soz, 3.8, 2.1),
+                picked & ~soz,
             )
         )
     views = [side_of_onset(xyz, soz), "top"]
+    keys = [
+        ("o", style.HIT, "Onset contact, picked"),
+        ("s", style.FALSE_PICK, "Picked, not onset"),
+        ("o", style.INK, "Onset contact, missed"),
+        ("o", style.SURFACE, "Other contact"),
+    ]
     with style.context():
         figure, axes = plt.subplots(
-            2, len(columns), figsize=(3.5 * len(columns), 7.4), squeeze=False
+            2, len(columns), figsize=(4.6 * len(columns), 9.2), squeeze=False
         )
-        figure.subplots_adjust(left=0.01, right=0.99, top=0.82, bottom=0.1, wspace=0, hspace=0)
-        for j, (name, note, colours, radii) in enumerate(columns):
+        figure.subplots_adjust(left=0.0, right=1.0, top=0.85, bottom=0.08, wspace=0, hspace=0)
+        for j, (name, note, colours, radii, cubes) in enumerate(columns):
             for i, view in enumerate(views):
-                axes[i, j].imshow(render(surface, xyz, colours, radii, view))
+                image = render(surface, xyz, colours, radii, view, size=1100, cubes=cubes)
+                axes[i, j].imshow(image)
                 axes[i, j].axis("off")
             box = axes[0, j].get_position()
             middle = (box.x0 + box.x1) / 2
-            figure.text(middle, 0.865, name, ha="center", fontsize=13.5, fontweight="bold")
-            figure.text(middle, 0.825, note, ha="center", fontsize=13, color=style.MUTED)
-        bar = figure.colorbar(
-            ScalarMappable(Normalize(0, 1), style.SCORES),
-            cax=figure.add_axes((0.33, 0.085, 0.34, 0.022)),
-            orientation="horizontal",
-            ticks=[0, 1],
+            figure.text(middle, 0.89, name, ha="center", fontsize=16, fontweight="bold")
+            figure.text(middle, 0.86, note, ha="center", fontsize=13, color=style.MUTED)
+        handles = [
+            Line2D(
+                [],
+                [],
+                marker=marker,
+                color="none",
+                markerfacecolor=colour,
+                markeredgecolor=style.MUTED,
+                markersize=11,
+                label=text,
+            )  # fmt: skip
+            for marker, colour, text in keys
+        ]
+        figure.legend(
+            handles=handles,
+            loc="lower center",
+            ncols=len(handles),
+            frameon=False,
+            fontsize=12,
+            bbox_to_anchor=(0.5, 0.025),
         )
-        bar.ax.set_xticklabels(["least suspicious", "most suspicious"], fontsize=11)
-        bar.outline.set_visible(False)
         figure.text(0.015, 0.955, title or subject, fontsize=18, fontweight="bold")
         figure.text(
             0.015,
             0.005,
-            f"Top row: {views[0]} side view. Bottom row: from above. "
-            "Scores are ranked within the subject.",
+            f"Top row: {views[0]} sagittal view. "
+            "Bottom row: axial view from above (left hemisphere on the left). "
+            "Each method picks as many contacts as the clinicians marked.",
             fontsize=10,
             color=style.MUTED,
         )

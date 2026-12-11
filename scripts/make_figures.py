@@ -10,7 +10,6 @@ import matplotlib
 
 matplotlib.use("Agg")
 import pandas as pd  # noqa: E402
-from brainfm.eval import surgery  # noqa: E402
 from brainfm.eval.figures import brain, macro, style  # noqa: E402
 
 MODELS = ["model", "conventional", "null_conrad", "spikes", "bandpower", "null_position"]
@@ -20,16 +19,12 @@ GROUPS = {
     "outcome": "Surgery outcome",
     "lesion_status": "MRI",
 }
-MAPS = ["model", "null_conrad", "spikes"]
+MAPS = ["model", "spikes"]
 RENAME = {"outcome": {"S": "seizure-free", "F": "not seizure-free"}}
 
 
-def channel_slide(summary: pd.DataFrame, contacts: pd.DataFrame, patients: pd.DataFrame, out: Path):
-    """The channel-test slide; chance for average precision is the mean positive share."""
-    free = surgery.seizure_free(patients[patients["subject"].isin(contacts["subject"])])
-    kept = surgery.channel_contacts(contacts, free)
-    chance = kept.groupby("subject")["soz"].mean().mean()
-    figure = macro.channel_bars(summary, float(chance))
+def channel_slide(per_subject: pd.DataFrame, out: Path):
+    figure = macro.channel_boxes(per_subject)
     return style.save(figure, out / "slide-channel.png", dpi=150, tight=False)
 
 
@@ -71,7 +66,7 @@ def make(
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--results", default="docs/benchmarks/headtohead-per-patient.csv")
-    parser.add_argument("--surgery", default="docs/benchmarks/surgery-summary.csv")
+    parser.add_argument("--channel", default="docs/benchmarks/surgery-channel-per-subject.csv")
     parser.add_argument("--derived", default="data/derived/hup")
     parser.add_argument("--out", default="docs/figures")
     parser.add_argument("--models", nargs="+", default=MODELS)
@@ -87,14 +82,9 @@ def main() -> None:
         args.models,
         args.patients,
     )
-    summary = Path(args.surgery)
-    if summary.exists():
-        contacts = pd.read_parquet(derived / "tables" / "contacts.parquet")
-        subjects = pd.read_csv(args.results)["subject"].unique()
-        contacts = contacts[contacts["included"] & contacts["subject"].isin(subjects)]
-        contacts = contacts.astype({"soz": bool, "resected": bool})
-        patients = pd.read_parquet(derived / "tables" / "patients.parquet")
-        written.append(channel_slide(pd.read_csv(summary), contacts, patients, Path(args.out)))
+    channel = Path(args.channel)
+    if channel.exists():
+        written.append(channel_slide(pd.read_csv(channel), Path(args.out)))
     print(*written, sep="\n")
 
 
