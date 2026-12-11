@@ -64,7 +64,7 @@ Frozen in [ADR 0008](decisions/0008-localization-protocol.md).
 - **UBM position controls:** blanked and shuffled positions.
 
 **Evaluation**
-- Leave-one-patient-out, regularization chosen inside the training patients, manifests in `splits/`.
+- 5-fold by patient, repeated 3 times, regularization chosen inside the training patients, manifests in `splits/` ([ADR 0008](decisions/0008-localization-protocol.md), amendment).
 - Contact is the unit of prediction, patient is the unit of statistics.
 - Per-patient AUROC and PR-AUC; results split by SEEG (38) and ECoG (20).
 - Sample size is modest (56 patients). Estimate the smallest detectable AUROC gain from the null's per-patient spread before running UBM, and report it.

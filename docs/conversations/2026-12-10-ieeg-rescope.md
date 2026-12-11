@@ -16,3 +16,4 @@
 **Decided:** the model must also beat region plus density (ADR 0008 amendment, after baseline scores, before model scores).
 **Next:** model run, on the user's go-ahead.
 **After code review:** nine findings fixed (data checks, equal time windows, three seeds, penalized Conrad baseline the model must also beat). Conclusions unchanged; position alone 0.69.
+**Cross-validation:** switched to 5-fold by patient, 3 repeats (after baseline scores, before model scores). A PCA check was proposed and declined.
