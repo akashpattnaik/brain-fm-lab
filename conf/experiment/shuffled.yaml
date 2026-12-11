@@ -1,0 +1,20 @@
+# @package experiment
+# Leakage check: the readout experiment with labels permuted within patient. Expect 0.5.
+name: shuffled
+models: [conventional, model, conventional_mlp, model_mlp, model_attention]
+extra_models: []
+poolings: [all]
+cs: [0.00001, 0.0001, 0.001, 0.01, 0.1, 1.0, 10.0]
+gammas: [0.1, 0.5, 2.0]
+n_jobs: 5
+max_patients: 0
+bootstrap: 10000
+wandb: online
+out: docs/benchmarks
+shuffle_labels: true
+readout:
+  hidden: [8, 32]
+  decays: [0.01, 0.1, 1.0]
+  epochs: 30
+  lr: 0.001
+  device: cpu
