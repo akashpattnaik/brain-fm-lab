@@ -3,13 +3,14 @@
 Usage: uv run python scripts/learning_curve.py experiment=headtohead
 """
 
+import json
 import sys
 from pathlib import Path
 
 import hydra
 import numpy as np
 import pandas as pd
-from brainfm.eval import frozen, metrics, surgery, tracking
+from brainfm.eval import frozen, metrics, tracking
 from brainfm.eval.features import contact_features
 from brainfm.eval.probe import _score_fold
 from joblib import Parallel, delayed
@@ -133,11 +134,8 @@ def main(cfg: DictConfig) -> None:
     children = children[children["soz_known"]].reset_index(drop=True)
     children["inside"] = children["subject"].isin(inside)
     hup = root / "data/derived/hup"
-    patients = pd.read_parquet(hup / "tables" / "patients.parquet")
-    adults = contact_features(hup, "all", sorted(patients["subject"]), ("pretrained",))
-    adults = adults[adults["subject"].isin(
-        pd.read_csv(root / "docs/benchmarks/headtohead-per-patient.csv")["subject"]
-    )].reset_index(drop=True)  # fmt: skip
+    eligible = json.loads((root / "splits/hup_soz.json").read_text())["patients"]
+    adults = contact_features(hup, "all", sorted(eligible), ("pretrained",))
     frames = {"children": children, "adults": adults}
 
     per = []
