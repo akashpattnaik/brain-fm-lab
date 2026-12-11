@@ -35,6 +35,7 @@ MODELS = {
     "bandpower": [POWER],
     "null_position+spikes": [POSITION, SPIKES],
     "null_position+bandpower": [POSITION, POWER],
+    "conventional": [*CONRAD, SPIKES, POWER],  # ADR 0013
 }
 COMPARISONS = (
     ("null_position+spikes", "null_position"),
@@ -53,6 +54,13 @@ COMPARISONS = (
     ("null_position+model", "null_position+model@blank_position"),
     ("null_position+model", "null_position+model@shuffled_position"),
     ("null_position+model", "null_position+model@untrained"),
+    # ADR 0013, exploratory: head to head
+    ("model", "conventional"),
+    ("model", "null_conrad"),
+    ("model", "spikes"),
+    ("model", "bandpower"),
+    ("model", "null_position"),
+    ("conventional", "null_conrad"),
 )
 
 
