@@ -1,5 +1,5 @@
 # 0014: A better readout of the frozen model
-Status: proposed (2026-12-10), **exploratory** (HUP scores have been seen); written before any readout score
+Status: accepted (2026-12-10, user merged PR 15), **exploratory** (HUP scores have been seen); written before any readout score
 
 **Context:** The linear probe averages a contact's windows and fits logistic regression (AUROC 0.810). A readout that weights time windows and learns features might do better. The model stays frozen.
 **Options:** this; LoRA fine-tuning (needs a GPU, later if this looks promising).
