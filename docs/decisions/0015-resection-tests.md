@@ -35,3 +35,6 @@ Status: proposed (2026-12-10), **exploratory** (HUP onset-zone scores have been 
 - Four seizure-free subjects have no onset contact marked resected (HUP064, HUP087, HUP117, HUP150).
 - **Decision:** use the labels as published. Add a sensitivity check without those four subjects, for both tests.
 - "Higher than the resected-fraction reference" means the paired difference's 95% interval is above zero.
+
+## Amendment, 2026-12-10: how HUP resection labels were made (after scoring)
+- The amendment above said the dataset does not say how overlap was determined. That was wrong: its README says the resection/ablation zone was determined by segmenting the resection cavity. Why many onset contacts fall outside it is still unknown. No result changes.
