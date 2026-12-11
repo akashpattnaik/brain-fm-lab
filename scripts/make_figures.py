@@ -93,6 +93,8 @@ def main() -> None:
         for cohort in ("children", "adults"):
             figure = macro.learning_curve(table, cohort)
             written.append(style.save(figure, Path(args.out) / f"curve-{cohort}.png", dpi=150))
+            figure = macro.headline_dots(table, cohort)
+            written.append(style.save(figure, Path(args.out) / f"headline-{cohort}.png", dpi=150))
     transfer = Path(args.transfer)
     if transfer.exists():
         figure = macro.transfer_dots(pd.read_csv(transfer))

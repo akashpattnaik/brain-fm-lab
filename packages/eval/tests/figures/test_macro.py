@@ -85,3 +85,12 @@ def test_transfer_dots_has_one_row_per_method():
     figure = macro.transfer_dots(pd.DataFrame(rows, columns=columns))
     assert len(figure.axes[0].get_yticklabels()) == 4
     plt.close(figure)
+
+
+def test_headline_dots_uses_the_full_training_set():
+    methods = ["model", "spikes", "null_conrad"]
+    rows = [("adults", "adults", size, m, 0.7, 0.6, 0.8) for size in (10, 0) for m in methods]
+    columns = ["trained", "scored", "size", "method", "mean", "low", "high"]
+    figure = macro.headline_dots(pd.DataFrame(rows, columns=columns), "adults")
+    assert len(figure.axes[0].get_yticklabels()) == 3
+    plt.close(figure)

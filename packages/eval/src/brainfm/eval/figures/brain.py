@@ -136,9 +136,9 @@ def patient_figure(
     ]
     with style.context():
         figure, axes = plt.subplots(
-            2, len(columns), figsize=(4.6 * len(columns), 9.2), squeeze=False
+            2, len(columns), figsize=(4.6 * len(columns), 10), squeeze=False
         )
-        figure.subplots_adjust(left=0.0, right=1.0, top=0.85, bottom=0.08, wspace=0, hspace=0)
+        figure.subplots_adjust(left=0.0, right=1.0, top=0.85, bottom=0.14, wspace=0, hspace=0)
         for j, (name, note, picked) in enumerate(columns):
             for i, (view, image) in enumerate(zip(views, brains, strict=True)):
                 axes[i, j].imshow(image)
@@ -168,7 +168,7 @@ def patient_figure(
             ncols=len(handles),
             frameon=False,
             fontsize=18,
-            bbox_to_anchor=(0.5, 0.045),
+            bbox_to_anchor=(0.5, 0.06),
         )
         figure.text(0.015, 0.955, title or subject, fontsize=25, fontweight="bold")
         figure.text(

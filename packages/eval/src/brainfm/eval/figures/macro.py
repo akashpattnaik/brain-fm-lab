@@ -321,24 +321,45 @@ def learning_curve(summary: pd.DataFrame, cohort: str):
     return figure
 
 
-def transfer_dots(summary: pd.DataFrame):
-    """Classifiers trained on adults, scored on children: one dot and 95% interval per method."""
-    rows = summary[(summary["test"] == "channel") & (summary["site"] == "all")
-                   & (summary["metric"] == "auroc")].set_index("method")  # fmt: skip
-    order = ["spikes", "conventional", "model", "null_conrad"]
-    names = ["Spike rate", "Combined\nbaseline", "Universal Brain\nModel", "Spatial null\n(no EEG)"]
+_NAMES = {
+    "spikes": "Spike rate",
+    "conventional": "Combined\nbaseline",
+    "model": "Universal Brain\nModel",
+    "null_conrad": "Spatial null\n(no EEG)",
+}
+
+
+def _dots(rows: pd.DataFrame, order: list[str], xlabel: str):
+    """One dot and 95% interval per method, first method on top; `rows` is indexed by method."""
     with style.context(), plt.rc_context(BIG):
-        figure, ax = plt.subplots(figsize=(8, 5.5))
+        figure, ax = plt.subplots(figsize=(8, 1.5 + len(order)))
         for y, method in enumerate(reversed(order)):
             r = rows.loc[method]
             colour = style.ACCENT if method == "model" else style.OTHER
             ax.errorbar(r["mean"], y, xerr=[[r["mean"] - r["low"]], [r["high"] - r["mean"]]],
                         marker="o", markersize=13, color=colour, capsize=5, linewidth=2.5)  # fmt: skip
             ax.text(r["mean"], y + 0.22, f"{r['mean']:.2f}", ha="center", color=style.INK)
-        ax.set_yticks(range(len(order)), list(reversed(names)))
+        ax.set_yticks(range(len(order)), [_NAMES[m] for m in reversed(order)])
         ax.set_ylim(-0.4, len(order) - 0.4)
         ax.set_xlim(0.5, 0.95)
-        ax.set_xlabel("AUROC in children, trained on adults\n(0.5 is chance)")
+        ax.set_xticks([0.5, 0.7, 0.9])
+        ax.set_xlabel(xlabel)
         ax.grid(axis="x", color=style.GRID, linewidth=0.8)
         figure.tight_layout()
     return figure
+
+
+def transfer_dots(summary: pd.DataFrame):
+    """Classifiers trained on adults, scored on children."""
+    rows = summary[(summary["test"] == "channel") & (summary["site"] == "all")
+                   & (summary["metric"] == "auroc")].set_index("method")  # fmt: skip
+    order = ["spikes", "conventional", "model", "null_conrad"]
+    return _dots(rows, order, "AUROC in children, trained on adults\n(0.5 is chance)")
+
+
+def headline_dots(summary: pd.DataFrame, cohort: str):
+    """Trained and scored within one cohort, with every subject available for training."""
+    rows = summary[(summary["trained"] == cohort) & (summary["scored"] == cohort)
+                   & (summary["size"] == 0)].set_index("method")  # fmt: skip
+    order = ["model", "spikes", "null_conrad"]
+    return _dots(rows, order, f"AUROC in {cohort}, trained on {cohort}\n(0.5 is chance)")

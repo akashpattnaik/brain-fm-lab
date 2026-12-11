@@ -110,7 +110,9 @@ def main(cfg: DictConfig) -> None:
 
 def per_subject_all(contacts: pd.DataFrame, column: str) -> pd.Series:
     """AUROC per subject over the contacts drawn."""
-    return per_subject(contacts.assign(resected_known=True, resected=False), contacts[column], False)
+    return per_subject(
+        contacts.assign(resected_known=True, resected=False), contacts[column], False
+    )
 
 
 if __name__ == "__main__":
