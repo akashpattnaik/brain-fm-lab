@@ -11,6 +11,12 @@ UPPER = 0.95  # percentile of `upper` and of token scores
 RARE = 0.05  # share of tokens kept by `rare`
 
 
+def time_series(windows: np.ndarray) -> np.ndarray:
+    """Cached (windows, contacts, steps, features) as (times, contacts, features), in order."""
+    w, contacts, steps, features = windows.shape
+    return windows.transpose(0, 2, 1, 3).reshape(w * steps, contacts, features)
+
+
 def upper(tokens: np.ndarray) -> np.ndarray:
     """Each feature's 95th percentile over time."""
     # one contact at a time: the whole array in float32 does not fit comfortably

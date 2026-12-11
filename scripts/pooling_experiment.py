@@ -30,8 +30,8 @@ def subject_tokens(derived: Path, recordings: pd.DataFrame, names: list[str]):
             if json.loads(f.metadata()["contacts"]) != list(names):
                 raise ValueError(f"{rec.recording}: cached contacts do not match the table")
             values = f.get_tensor("tokens")
-        windows, contacts = values.shape[:2]
-        tokens.append(values.reshape(windows * PER_TOKEN_STEPS, contacts, -1))
+        windows = len(values)
+        tokens.append(pooling.time_series(values))
         found = events_in_windows(derived, rec.recording, windows)
         events.append(pooling.event_mask(found["time_s"].to_numpy(), windows * PER_TOKEN_STEPS))
     return np.concatenate(tokens), np.concatenate(events)

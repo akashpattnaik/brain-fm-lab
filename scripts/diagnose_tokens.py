@@ -43,8 +43,8 @@ def load(derived: Path, recordings: pd.DataFrame, names: list[str]):
             if json.loads(f.metadata()["contacts"]) != list(names):
                 raise ValueError(f"{rec.recording}: cached contacts do not match the table")
             values = f.get_tensor("tokens")
-        windows, contacts = values.shape[:2]
-        tokens.append(values.reshape(windows * 16, contacts, -1))
+        windows = len(values)
+        tokens.append(pooling.time_series(values))
         found = events_in_windows(derived, rec.recording, windows)
         labels.append(spiking(found, names, windows * 16))
     return np.concatenate(tokens), np.concatenate(labels)
@@ -141,9 +141,7 @@ def main(cfg: DictConfig) -> None:
         summary.append(
             ("model+spike_rate - model", metric, len(diff), *metrics.bootstrap_mean(diff, n))
         )
-    summary = pd.DataFrame(
-        summary, columns=["method", "metric", "subjects", "mean", "low", "high"]
-    )
+    summary = pd.DataFrame(summary, columns=["method", "metric", "subjects", "mean", "low", "high"])
     out = root / "docs/benchmarks"
     summary.to_csv(out / "token-diagnostic.csv", index=False, float_format="%.4f")
     decode.to_csv(out / "token-diagnostic-per-subject.csv", index=False, float_format="%.4f")

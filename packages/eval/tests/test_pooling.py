@@ -25,3 +25,10 @@ def test_upper_scores_is_a_percentile_of_token_scores():
     found = pooling.upper_scores(x, np.eye(3)[:, :2], chunk=7)
     assert found.shape == (2, 2)
     assert found[1].tolist() == [10.0, 10.0] and found[0].tolist() == [0.0, 0.0]
+
+
+def test_time_series_keeps_each_contact_and_moment_in_its_place():
+    cached = np.zeros((2, 3, 16, 1))  # windows, contacts, steps
+    cached[1, 2, 5] = 7
+    out = pooling.time_series(cached)
+    assert out.shape == (32, 3, 1) and out[16 + 5, 2, 0] == 7 and out.sum() == 7
