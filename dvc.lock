@@ -71,8 +71,8 @@ stages:
       size: 2805
     - path: uv.lock
       hash: md5
-      md5: 7fe48b0f7e045e4f179755fb51787d62
-      size: 1194170
+      md5: 450cc567be3ef8b211246bc52141a097
+      size: 1215083
     params:
       conf/dataset/hup.yaml:
         derived: data/derived/hup
@@ -133,8 +133,8 @@ stages:
       size: 2896
     - path: uv.lock
       hash: md5
-      md5: 7fe48b0f7e045e4f179755fb51787d62
-      size: 1194170
+      md5: 450cc567be3ef8b211246bc52141a097
+      size: 1215083
     params:
       conf/config.yaml:
         seeds:

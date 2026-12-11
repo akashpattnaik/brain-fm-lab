@@ -16,3 +16,4 @@ Format: **choice**: why (rejected: alternatives). Update when a decision changes
 | EEG IO | MNE-Python, mne-bids, pybids | BIDS-standard | EEGLAB |
 | Storage formats | BIDS/EDF raw; Parquet tables; safetensors for model outputs (ADR 0010) | raw is fast enough; derived files are typed and few | converting raw signals, Zarr, HDF5, CSV |
 | Lint/test | ruff, pytest, pre-commit, gitleaks, import-linter | hygiene + dependency direction | |
+| 3D brain figures | PyVista (VTK), fsaverage pial surface | see-through surface that shows depth contacts; renders off screen | nilearn glass brain (flat), matplotlib 3D |
