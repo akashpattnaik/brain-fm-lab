@@ -60,3 +60,19 @@ stages:
           - seeds
     outs:
       - data/derived/hup/embeddings
+  # ADR 0016: classifiers fitted on all of HUP; their checksums are committed, the files are not
+  hup_frozen:
+    cmd: uv run python scripts/freeze_classifiers.py experiment=headtohead
+    deps:
+      - data/derived/hup/tables
+      - data/derived/hup/regions.parquet
+      - data/derived/hup/spikes/janca
+      - data/derived/hup/bandpower
+      - data/derived/hup/embeddings
+      - scripts/freeze_classifiers.py
+      - packages/eval/src/brainfm/eval/frozen.py
+      - packages/eval/src/brainfm/eval/probe.py
+      - packages/eval/src/brainfm/eval/features.py
+      - splits/hup_soz.json
+    outs:
+      - data/derived/hup/frozen
