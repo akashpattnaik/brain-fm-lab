@@ -23,3 +23,5 @@
 **Next:** exploratory balanced re-analysis (undecided), bipolar check, then step 7.
 
 **Head to head (exploratory, ADR 0013):** model 0.81; spikes 0.74; region plus density 0.76; band power 0.72; all conventional combined 0.83. The model beats each alone, not the combination. Stacking deferred.
+
+**Better readout (ADR 0014, proposed):** attention over time windows on the frozen model, with the same small network for the conventional features. Built and timed on scrambled labels; not yet run. Contact order does not change embeddings (checked).
