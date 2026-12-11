@@ -13,8 +13,8 @@ Status as of 2026-12-10: core comparison run on HUP. The model beats each conven
 - [ ] 7. Resected-contact labels, pediatric transfer
 
 ## Next steps
-1. Review and merge PR 16, then the figures and surgery-test PR (17).
-2. Choose the external test (pediatric, DRE-LZSH, ds003876) and register it before scoring.
+1. External test on pediatric ds005398 (ADR 0016): agree the plan, freeze the HUP classifiers and add their checksums, merge, then stream and score.
+2. Then DRE-LZSH as a smaller test on data not found in pretraining (needs its own ADR).
 3. LinkedIn post from the HUP results.
 4. Also open: stacking, bipolar reference check, LoRA.
 
