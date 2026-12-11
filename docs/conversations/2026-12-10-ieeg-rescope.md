@@ -21,3 +21,5 @@
 
 **Core result (same day):** model 0.81 against 0.68 (position) and 0.76 (region plus density); passes both required tests. Combined models are in effect the model alone (shared penalty swamps the small blocks). Gain over the published null is in SEEG only.
 **Next:** exploratory balanced re-analysis (undecided), bipolar check, then step 7.
+
+**Head to head (exploratory, ADR 0013):** model 0.81; spikes 0.74; region plus density 0.76; band power 0.72; all conventional combined 0.83. The model beats each alone, not the combination. Stacking deferred.
