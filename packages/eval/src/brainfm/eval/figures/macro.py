@@ -9,6 +9,7 @@ from collections.abc import Sequence
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.patheffects import withStroke
 
 from brainfm.eval import metrics
 from brainfm.eval.figures import style
@@ -154,6 +155,69 @@ def lead_bars(results: pd.DataFrame, others: Sequence[str], reference: str = "mo
             f"AUROC difference, {style.label(reference).lower()} minus method\n"
             f"paired over {len(wide)} subjects, 95% CI",
             fontsize=15,
+        )
+    return figure
+
+
+def channel_bars(summary: pd.DataFrame, chance_ap: float, accent: str = "model"):
+    """Slide: the channel test of ADR 0015, AUROC and average precision side by side.
+
+    `summary` is `surgery-summary.csv`; `chance_ap` is the mean share of positive contacts.
+    """
+    rows = summary[(summary["test"] == "channel") & (summary["analysis"] == "main")]
+    rows = rows[~rows["method"].str.contains(" - ")].set_index(["metric", "method"])
+    order = list(rows.loc["auroc"].sort_values("mean", ascending=False).index)
+    subjects = int(rows.loc["auroc", "subjects"].iloc[0])
+    panels = [
+        ("auroc", "AUROC", 0.5),
+        ("average_precision", "Average precision", chance_ap),
+    ]
+    x = np.arange(len(order))
+    with style.context():
+        figure, axes = plt.subplots(1, 2, figsize=SLIDE)
+        figure.subplots_adjust(left=0.07, right=0.99, top=0.93, bottom=0.2, wspace=0.2)
+        for ax, (metric, name, chance) in zip(axes, panels, strict=True):
+            part = rows.loc[metric].loc[order]
+            mean, low, high = (part[c].to_numpy(float) for c in ("mean", "low", "high"))
+            colours = [style.ACCENT if m == accent else style.OTHER for m in order]
+            ax.bar(x, mean, width=0.66, color=colours)
+            whiskers = ax.errorbar(
+                x, mean, [mean - low, high - mean], fmt="none", color=style.INK, capsize=4
+            )
+            # a white edge keeps the lower half visible on the dark bar
+            for artist in (*whiskers[1], *whiskers[2]):
+                artist.set_path_effects([withStroke(linewidth=3.5, foreground=style.SURFACE)])
+            for at, value, top in zip(x, mean, high, strict=True):
+                ax.text(
+                    at, top + 0.015, f"{value:.2f}", ha="center", fontsize=17, fontweight="bold"
+                )
+            ax.axhline(chance, color=style.INK, linewidth=1, linestyle=":")
+            ax.text(
+                len(order) - 0.5,
+                chance + 0.01,
+                f"chance {chance:.2f}",
+                ha="right",
+                fontsize=11,
+                bbox={"facecolor": style.SURFACE, "edgecolor": "none", "pad": 1},
+            )
+            # one word per line, so that neighbouring names cannot collide
+            names = [
+                style.label(m).replace("(region + density)", "(region +\ndensity)") for m in order
+            ]
+            names = [
+                n.replace("Combined ", "Combined\n").replace("Foundation ", "Foundation\n")
+                for n in names
+            ]
+            ax.set_xticks(x, names, fontsize=11)
+            ax.tick_params(length=0, axis="x")
+            ax.tick_params(axis="y", labelsize=12)
+            ax.set_ylim(0, 1)
+            ax.set_ylabel(f"{name}, mean and 95% CI", fontsize=14)
+        figure.supxlabel(
+            f"Onset contacts against contacts left in place, {subjects} seizure-free subjects",
+            fontsize=15,
+            color=style.MUTED,
+            y=0.04,
         )
     return figure
 
