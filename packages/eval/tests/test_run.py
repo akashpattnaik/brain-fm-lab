@@ -151,3 +151,9 @@ def test_model_experiment_end_to_end(tmp_path, monkeypatch, pytestconfig):
         assert rows.loc[(pooling, "null_position+model - null_position"), "mean"] > 0.1
     assert rows.loc[("all", "model - model@untrained"), "mean"] > 0.1
     assert ("first5", "model@untrained") not in rows.index
+
+
+def test_conventional_baseline_combines_the_classical_features():
+    columns = [c for _, names in run.MODELS["conventional"] for c in names]
+    assert columns[:3] == ["region", "density", "spike_z"]
+    assert len(columns) == 3 + 6  # region becomes 3 inputs: 11 in all
