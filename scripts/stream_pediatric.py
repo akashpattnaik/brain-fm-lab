@@ -88,22 +88,28 @@ def stream_subject(pipeline: Pipeline, root: Path, derived: Path, subject: str) 
         info = []
         # a long recording is treated as HUP treats several runs: one after another
         for i, (start, stop) in enumerate(parts, 1):
-            raw = pediatric.load_recording(edf, contacts, start, stop)
-            name = f"{stem}_seg-{i:03d}"
-            windows = pipeline.process(raw, name, derived)
-            info.append(
-                {
-                    "subject": subject,
-                    "recording": name,
-                    "sfreq": sfreq,
-                    "duration_s": raw.n_times / sfreq,
-                    "windows": windows,
-                    "n_channels": len(raw.ch_names),
-                    "median_uv": float(np.median(np.abs(raw.get_data())) * 1e6),
-                    "edf_checksum": f"{kind}:{digest}",
-                }
-            )
-            del raw
+            whole = pediatric.load_recording(edf, contacts, start, stop)
+            stretches = pediatric.signal_stretches(whole.get_data(), sfreq, pipeline.window_s)
+            for j, (first, last) in enumerate(stretches, 1):
+                if (first, last) == (0, whole.n_times):
+                    raw = whole
+                else:  # blank windows are dropped and what is left counts as separate runs
+                    raw = pediatric.load_recording(edf, contacts, start + first, start + last)
+                name = f"{stem}_seg-{i:03d}" + (f"-{j}" if len(stretches) > 1 else "")
+                windows = pipeline.process(raw, name, derived)
+                info.append(
+                    {
+                        "subject": subject,
+                        "recording": name,
+                        "sfreq": sfreq,
+                        "duration_s": raw.n_times / sfreq,
+                        "windows": windows,
+                        "n_channels": len(raw.ch_names),
+                        "median_uv": float(np.median(np.abs(raw.get_data())) * 1e6),
+                        "edf_checksum": f"{kind}:{digest}",
+                    }
+                )
+            del whole
         kept = contacts[contacts["included"]]
         (derived / "done").mkdir(exist_ok=True)
         region_table(contacts, pipeline.atlas).to_parquet(derived / "done" / f"{subject}.regions")

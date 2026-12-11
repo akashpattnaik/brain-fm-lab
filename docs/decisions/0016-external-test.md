@@ -63,3 +63,9 @@
 - Why: HUP gave a median of 10 minutes per subject (range 5 to 40). Without a cap some UCLA children would have several times HUP's maximum, and far more than Detroit's.
 - Cost: spike rates are noisier than with all the data.
 
+## Amendment, 2026-12-11: blank windows are dropped (no pediatric score had been seen)
+- Found after processing: sub-Detroit092, sub-Detroit106 and sub-Detroit128 are blank (every channel constant) in 62 to 88% of their 8 s windows. For sub-Detroit092 this was confirmed in the published file; the other two were not rechecked there. No other pediatric recording and no HUP recording has more than 1% blank contact-windows.
+- Rule: a window in which every channel is constant is dropped. The stretches left are treated as separate runs, so nothing is spliced. Those three subjects are recomputed; no one is excluded.
+- Why: blank signal carries no information and inflates spike detections.
+- Approved by the user before any scoring. HUP features and the frozen classifiers are unchanged.
+

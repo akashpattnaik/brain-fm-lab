@@ -105,6 +105,28 @@ def segments(n_times: int, sfreq: float) -> list[tuple[int, int]]:
     return list(zip(starts, [*starts[1:], n_times], strict=True))
 
 
+def signal_stretches(
+    data: np.ndarray, sfreq: float, window_s: float = 8.0
+) -> list[tuple[int, int]]:
+    """Sample ranges left after dropping blank windows, those where every channel is constant.
+
+    `data` is (channels, samples). Neighbouring windows stay together, so nothing is spliced.
+    A stretch shorter than one window is dropped.
+    """
+    size = int(round(window_s * sfreq))
+    out: list[tuple[int, int]] = []
+    for start in range(0, data.shape[1], size):
+        chunk = data[:, start : start + size]
+        if np.ptp(chunk, axis=1).max() < 1e-9:  # volts
+            continue
+        stop = start + chunk.shape[1]
+        if out and out[-1][1] == start:
+            out[-1] = (out[-1][0], stop)
+        else:
+            out.append((start, stop))
+    return [(a, b) for a, b in out if b - a >= size]
+
+
 def load_recording(
     edf: Path, contacts: pd.DataFrame, start: int = 0, stop: int | None = None
 ) -> mne.io.RawArray:
