@@ -10,9 +10,9 @@ stages:
       nfiles: 459
     - path: packages/data/src/brainfm/data
       hash: md5
-      md5: 1fd34b64c1e4ec6ba7601161c7149269.dir
-      size: 8646
-      nfiles: 4
+      md5: 96d44e43047e49f5bdf6b570896f5dd1.dir
+      size: 10399
+      nfiles: 5
     - path: scripts/build_hup_tables.py
       hash: md5
       md5: edb82debc90d302c917b0851a085a985
@@ -34,3 +34,52 @@ stages:
       hash: md5
       md5: 1d3de1b1d015337bb0705c7a87ec36a2
       size: 4377
+  hup_features:
+    cmd: uv run python scripts/build_hup_features.py
+    deps:
+    - path: conf/model/spike_janca.yaml
+      hash: md5
+      md5: 70620fa4c5b468fa78e4706b5056c611
+      size: 175
+    - path: data/derived/hup/tables
+      hash: md5
+      md5: cd938f442084d9a2cb071289f20f2d72.dir
+      size: 232863
+      nfiles: 3
+    - path: data/hup/ds004100
+      hash: md5
+      md5: 588aea1fe72b9c62d7ad7da563193743.dir
+      size: 5505214451
+      nfiles: 459
+    - path: packages/data/src/brainfm/data
+      hash: md5
+      md5: 96d44e43047e49f5bdf6b570896f5dd1.dir
+      size: 10399
+      nfiles: 5
+    - path: packages/eval/src/brainfm/eval/features.py
+      hash: md5
+      md5: 4dd48d5bf1b135d98fb9c5a75eb62eb6
+      size: 4138
+    - path: packages/eval/src/brainfm/eval/spikes/janca.py
+      hash: md5
+      md5: 023473889c76d0c761729e95e4121e8f
+      size: 918
+    - path: scripts/build_hup_features.py
+      hash: md5
+      md5: 082aced9983699ce8c5bf0bed35438e5
+      size: 2669
+    outs:
+    - path: data/derived/hup/bandpower
+      hash: md5
+      md5: c1d302eba9abc782900bdb1c64b5e149.dir
+      size: 11506288
+      nfiles: 113
+    - path: data/derived/hup/regions.parquet
+      hash: md5
+      md5: 534047e5999f271fe8ccc1d87402b844
+      size: 79037
+    - path: data/derived/hup/spikes/janca
+      hash: md5
+      md5: 3f21ab5ddf756564de93e22c59ae72b3.dir
+      size: 671759
+      nfiles: 113
