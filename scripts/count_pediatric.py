@@ -11,19 +11,10 @@ Usage: uv run python scripts/count_pediatric.py
 """
 
 import argparse
-import re
 from pathlib import Path
 
 import pandas as pd
-
-
-def clean(name: str) -> str:
-    """Contact name without the export's `POL `/`EEG ` prefix and reference suffix."""
-    return re.sub(r"^(POL|EEG) |-(AV|Ref|REF)$", "", name).strip()
-
-
-def read(path: Path) -> pd.DataFrame:
-    return pd.read_csv(path, sep="\t", dtype=str, keep_default_na=False, encoding="utf-8-sig")
+from brainfm.data.pediatric import clean, read_tsv as read
 
 
 def eligibility(root: Path) -> pd.DataFrame:
