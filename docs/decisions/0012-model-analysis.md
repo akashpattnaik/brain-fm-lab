@@ -1,5 +1,5 @@
 # 0012: Model analysis choices
-Status: proposed (2026-12-10), **written before any model score against onset-zone labels**
+Status: accepted (2026-12-10, user merged PR 12), **written before any model score against onset-zone labels**
 
 **Context:** [0008](0008-localization-protocol.md) names the model comparisons and controls but not how they are built.
 
