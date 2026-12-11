@@ -15,7 +15,10 @@ def upper(tokens: np.ndarray) -> np.ndarray:
     """Each feature's 95th percentile over time."""
     # one contact at a time: the whole array in float32 does not fit comfortably
     return np.stack(
-        [np.quantile(tokens[:, c].astype(np.float32), UPPER, axis=0) for c in range(tokens.shape[1])]
+        [
+            np.quantile(tokens[:, c].astype(np.float32), UPPER, axis=0)
+            for c in range(tokens.shape[1])
+        ]
     )
 
 

@@ -27,3 +27,17 @@ Percentiles and fixed shares are used instead of the maximum, so recording lengt
 **Limits:** no artifact removal, and upper-tail pooling may pick up artifacts. DRE-LZSH has no electrode positions, so only a position-blanked model can be tested there; the chosen method is rerun on HUP with positions blanked before that. We did not find DRE-LZSH in the model's pretraining config.
 
 **Later, not in this ADR:** earlier model layers, neighbour comparisons, fine-tuning.
+
+## Amendment, 2026-12-11: diagnose before pooling (before any token value was scored)
+The candidates above wait. Two questions come first, on HUP, as diagnosis and not as a performance claim.
+
+1. **Do tokens show detected spikes?** A logistic regression (C = 0.01) on single tokens, trained on other subjects (first split repeat), standardised within subject. Training uses up to 2000 spike and 2000 other tokens per subject. Scored **within each contact**, spike tokens against the rest, so a contact's overall look cannot help; contacts need 10 of each. Averaged over contacts, then subjects. **Yes** means a mean AUROC of at least 0.75.
+2. **Does spike rate add to the model?** The model's score and spike rate in one small classifier, against the model alone. **Yes** means a paired 95% interval above zero.
+
+| 1 | 2 | Next |
+|---|---|---|
+| yes | yes | test pooling, with fewer candidates |
+| yes | no | the average already carries it: look at earlier layers or more training subjects |
+| no | either | pooling cannot recover it: fine-tune, or only combine model and spike rate |
+
+The detector is not ground truth, so "shows spikes" means "shows what the detector finds".

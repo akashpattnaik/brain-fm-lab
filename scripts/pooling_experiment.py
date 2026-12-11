@@ -219,9 +219,7 @@ def main(cfg: DictConfig) -> None:
     out = root / "docs/benchmarks"
     per.to_csv(out / "pooling-per-patient.csv", index=False, float_format="%.4f")
     summary.to_csv(out / "pooling-summary.csv", index=False, float_format="%.4f")
-    flat = {
-        f"{r.implant}/{r.method}/{r.metric}": r.mean for r in summary.itertuples(index=False)
-    }
+    flat = {f"{r.implant}/{r.method}/{r.metric}": r.mean for r in summary.itertuples(index=False)}
     flat["event_token_share_median"] = float(shares.median())
     config = {**OmegaConf.to_container(cfg, resolve=True), **record, "n_patients": len(subjects)}
     print("run:", tracking.log_run(config, flat, {"summary": summary}, exp.wandb))
