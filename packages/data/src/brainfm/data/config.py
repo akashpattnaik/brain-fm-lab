@@ -29,4 +29,7 @@ def dataset_config(cfg: DictConfig) -> DatasetConfig:
 
 
 def preprocess_config(cfg: DictConfig) -> PreprocessConfig:
-    return OmegaConf.to_object(OmegaConf.merge(OmegaConf.structured(PreprocessConfig), cfg))
+    out = OmegaConf.to_object(OmegaConf.merge(OmegaConf.structured(PreprocessConfig), cfg))
+    if (out.reference, out.window_s) != ("car", 8.0):
+        raise ValueError("only reference=car with window_s=8 is implemented")
+    return out

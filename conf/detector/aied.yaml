@@ -1,4 +1,4 @@
-# @package model
+# @package detector
 # Published defaults; the pinned checkpoint is fetched into weights_dir.
 name: spike_aied
 line_freq: 60.0

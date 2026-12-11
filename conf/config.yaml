@@ -3,6 +3,7 @@
 defaults:
   - dataset: hup
   - preprocess: car
+  - detector: janca
   - compute: laptop-mps
   - experiment: smoke
   - _self_
