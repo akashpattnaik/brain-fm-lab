@@ -1,6 +1,7 @@
 import pytest
 from brainfm.eval import settings
 from omegaconf import OmegaConf
+from omegaconf.errors import ConfigKeyError
 
 
 def config(pytestconfig):
@@ -27,4 +28,11 @@ def test_unsupported_window_is_refused(pytestconfig):
     cfg = config(pytestconfig)
     cfg.preprocess.window_s = 4.0
     with pytest.raises(ValueError):
+        settings.feature_settings(cfg)
+
+
+def test_misspelled_detector_key_is_refused(pytestconfig):
+    cfg = config(pytestconfig)
+    OmegaConf.update(cfg, "detector.treshold", 5, force_add=True)
+    with pytest.raises(ConfigKeyError):
         settings.feature_settings(cfg)

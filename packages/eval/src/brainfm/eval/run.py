@@ -127,31 +127,39 @@ def rate_stability(derived: Path, subjects: list[str]) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["subject", "spearman"])
 
 
-def output_dir(root: Path, cfg: DictConfig, exp: ExperimentConfig, record: dict) -> Path:
-    """The committed results folder, only for an unmodified experiment on current data.
+ALLOWED_OVERRIDES = {"experiment", "compute", "experiment.wandb"}
 
-    Anything else (overrides, a subset of patients, stale data) is written to the run folder.
+
+def output_dir(root: Path, exp: ExperimentConfig, record: dict) -> Path:
+    """The committed results folder, only for a committed configuration on current data.
+
+    Any other command-line override, uncommitted code or stale data sends results to the run
+    folder instead.
     """
+    hydra_cfg = hydra.core.hydra_config.HydraConfig.get()
     if exp.out:
-        saved = OmegaConf.load(root / "conf" / "experiment" / f"{exp.name}.yaml")
-        now = OmegaConf.to_container(cfg.experiment)
-        changed = [
-            k for k, v in OmegaConf.to_container(saved).items() if k != "wandb" and now[k] != v
-        ]
-        if not changed and not record.get("stale_stages"):
+        typed = [o for o in hydra_cfg.overrides.task if o.split("=")[0] not in ALLOWED_OVERRIDES]
+        reasons = [f"overrides {typed}"] if typed else []
+        if record.get("git_dirty"):
+            reasons.append("uncommitted changes")
+        if record.get("stale_stages"):
+            reasons.append(f"stale data {record['stale_stages']}")
+        if not reasons:
             return root / exp.out
-        print(f"not writing to {exp.out}: changed {changed}, stale {record.get('stale_stages')}")
-    return Path(hydra.core.hydra_config.HydraConfig.get().run.dir)
+        print(f"not writing to {exp.out}: {'; '.join(reasons)}")
+    return Path(hydra_cfg.run.dir)
 
 
 def run(cfg: DictConfig, root: Path) -> pd.DataFrame:
-    record = tracking.provenance(root)  # before any result file changes the work tree
+    # before any result file changes the work tree
+    record = tracking.provenance(root, results="docs/benchmarks")
     data = dataset_config(cfg.dataset)
     exp = OmegaConf.to_object(
         OmegaConf.merge(OmegaConf.structured(ExperimentConfig), cfg.experiment)
     )
     derived = root / data.derived
     check_settings(cfg, derived)
+    out = output_dir(root, exp, record)  # fail early, not after fitting
     manifest = json.loads((root / data.split).read_text())
     subjects = sorted(manifest["patients"])
     if exp.max_patients:
@@ -174,7 +182,6 @@ def run(cfg: DictConfig, root: Path) -> pd.DataFrame:
     seeds = seed_ranges(results)
     stability = rate_stability(derived, subjects)
 
-    out = output_dir(root, cfg, exp, record)
     out.mkdir(parents=True, exist_ok=True)
     results.to_csv(out / f"{exp.name}-per-patient.csv", index=False, float_format="%.4f")
     summary.to_csv(out / f"{exp.name}-summary.csv", index=False, float_format="%.4f")

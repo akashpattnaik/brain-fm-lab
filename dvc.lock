@@ -58,8 +58,8 @@ stages:
       size: 4777
     - path: packages/eval/src/brainfm/eval/settings.py
       hash: md5
-      md5: 4216ecc98c4d67850ecc0f1cacfe77e0
-      size: 1116
+      md5: 3e2d81c8b17f1ecdb02786f7d01f6603
+      size: 1540
     - path: packages/eval/src/brainfm/eval/spikes/janca.py
       hash: md5
       md5: 023473889c76d0c761729e95e4121e8f
@@ -68,13 +68,16 @@ stages:
       hash: md5
       md5: 7d8da6793547e977fb1e7b01d8feb956
       size: 2805
+    - path: uv.lock
+      hash: md5
+      md5: ae5c0d9b921c4710db4bae8673ebc7b8
+      size: 1194072
     params:
       conf/dataset/hup.yaml:
         derived: data/derived/hup
         line_freq: 60.0
         root: data/hup/ds004100
       conf/detector/janca.yaml:
-        line_freq: 60.0
         name: spike_janca
         threshold: 4.5
       conf/preprocess/car.yaml:

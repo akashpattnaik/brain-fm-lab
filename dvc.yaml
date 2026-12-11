@@ -23,6 +23,7 @@ stages:
       - data/hup/ds004100
       - data/derived/hup/tables
       - scripts/build_hup_features.py
+      - uv.lock
       - packages/data/src/brainfm/data
       - packages/eval/src/brainfm/eval/features.py
       - packages/eval/src/brainfm/eval/spikes/janca.py

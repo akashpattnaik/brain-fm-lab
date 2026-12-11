@@ -48,6 +48,13 @@ def make_derived(root, n_patients=6, n=12):
     (root / "split.json").write_text(json.dumps({"patients": split}))
 
 
+def set_hydra(monkeypatch, typed):
+    fake = SimpleNamespace(
+        run=SimpleNamespace(dir="run-folder"), overrides=SimpleNamespace(task=typed)
+    )
+    monkeypatch.setattr(run.hydra.core.hydra_config.HydraConfig, "get", lambda: fake)
+
+
 def test_run_end_to_end(tmp_path, monkeypatch, pytestconfig):
     make_derived(tmp_path)
     conf = pytestconfig.rootpath / "conf"
@@ -62,11 +69,9 @@ def test_run_end_to_end(tmp_path, monkeypatch, pytestconfig):
     )
     cfg.dataset.derived, cfg.dataset.split = "derived", "split.json"
     cfg.experiment.out, cfg.experiment.wandb = "out", "disabled"
-    monkeypatch.setattr(run.tracking, "provenance", lambda root: {})
+    monkeypatch.setattr(run.tracking, "provenance", lambda root, results: {})
+    set_hydra(monkeypatch, [])
     settings.write_settings(cfg, tmp_path / "derived")
-    saved = tmp_path / "conf" / "experiment" / "smoke.yaml"
-    saved.parent.mkdir(parents=True)
-    OmegaConf.save(cfg.experiment, saved)
     summary = run.run(cfg, tmp_path)
     assert set(run.MODELS) <= set(summary.model)
     spikes = summary.query("model == 'spikes' and implant == 'all' and metric == 'auroc'")
@@ -77,16 +82,22 @@ def test_run_end_to_end(tmp_path, monkeypatch, pytestconfig):
     assert seeds.loc[("all", "bandpower"), "size"] == 1
 
 
-@pytest.mark.parametrize("change", [{"max_patients": 3}, {"cs": [1.0]}, None])
-def test_changed_or_stale_runs_stay_out_of_committed_results(tmp_path, monkeypatch, change):
-    saved = {"name": "baselines", "max_patients": 0, "cs": [0.1], "wandb": "online"}
-    (tmp_path / "conf" / "experiment").mkdir(parents=True)
-    OmegaConf.save(OmegaConf.create(saved), tmp_path / "conf" / "experiment" / "baselines.yaml")
-    fake = SimpleNamespace(run=SimpleNamespace(dir="run-folder"))
-    monkeypatch.setattr(run.hydra.core.hydra_config.HydraConfig, "get", lambda: fake)
-    exp = SimpleNamespace(name="baselines", out="out")
-    cfg = OmegaConf.create({"experiment": {**saved, **(change or {})}})
-    record = {} if change else {"stale_stages": ["hup_features"]}
-    assert run.output_dir(tmp_path, cfg, exp, record) == Path("run-folder")
-    clean = OmegaConf.create({"experiment": saved})
-    assert run.output_dir(tmp_path, clean, exp, {}) == tmp_path / "out"
+@pytest.mark.parametrize(
+    ("typed", "record"),
+    [
+        (["experiment=baselines", "dataset.label=resected"], {}),
+        (["experiment=baselines", "experiment.name=other"], {}),
+        (["experiment=baselines", "+detector.threshold=5"], {}),
+        (["experiment=baselines"], {"git_dirty": True}),
+        (["experiment=baselines"], {"stale_stages": ["hup_features"]}),
+    ],
+)
+def test_other_runs_stay_out_of_committed_results(tmp_path, monkeypatch, typed, record):
+    set_hydra(monkeypatch, typed)
+    exp = SimpleNamespace(out="out")
+    assert run.output_dir(tmp_path, exp, record) == Path("run-folder")
+
+
+def test_committed_experiment_writes_to_the_results_folder(tmp_path, monkeypatch):
+    set_hydra(monkeypatch, ["experiment=baselines", "compute=colab", "experiment.wandb=offline"])
+    assert run.output_dir(tmp_path, SimpleNamespace(out="out"), {}) == tmp_path / "out"
