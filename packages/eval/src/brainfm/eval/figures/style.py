@@ -17,7 +17,7 @@ OTHER = "#949494"  # everything it is compared with
 SCORES = LinearSegmentedColormap.from_list("scores", ["#9ec5f0", "#2a78c9", "#06254a"])
 
 LABELS = {
-    "model": "Universal Brain\nModel biomarker",
+    "model": "Universal Brain\nModel",
     "conventional": "Combined\nbaseline",
     "null_conrad": "Spatial null\n(region + density)",
     "spikes": "Spike rate",
