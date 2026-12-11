@@ -52,3 +52,9 @@
 **Limits:** children against adult training data; asleep, about 5.6 minutes median; two centres, no depth electrodes; Detroit is already average-referenced; atlas regions come from an adult template; no clinical context beyond electrode position.
 
 **Changes:** only as dated amendments that say whether any pediatric score had been seen.
+
+## Amendment, 2026-12-11: long recordings (no pediatric score had been seen)
+- "About 5.6 minutes median" does not hold for UCLA: its files have a median of 2.1 GB and one trial recording lasted 91 minutes. Loading one whole ran out of memory.
+- Recordings are processed in consecutive pieces of about 304 s (38 windows), each handled as HUP handles a separate run. All data is still used. Recordings under about 456 s are unchanged.
+- Run on HUP, the streaming code reproduced the cached spikes, regions, band power and embeddings exactly (14 recordings from 7 subjects).
+
