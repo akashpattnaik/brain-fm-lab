@@ -1,6 +1,6 @@
 # Roadmap
 
-Status as of 2026-12-10: **core comparison run** on HUP: the model passes the pre-specified tests; see the caveats in the results.
+Status as of 2026-12-10: core comparison run on HUP. The model beats each conventional marker alone, **not** all of them combined (exploratory).
 
 ## Steps
 - [x] 0. Bootstrap (repo, uv workspace, docs, pre-commit)
@@ -13,8 +13,8 @@ Status as of 2026-12-10: **core comparison run** on HUP: the model passes the pr
 - [ ] 7. Resected-contact labels, pediatric transfer
 
 ## Next steps
-1. Review and merge PR 13.
-2. Decide on an exploratory re-analysis with the input blocks balanced, so the combined models really combine.
+1. Review and merge PR 14.
+2. If wanted: stacking, to test whether the model adds to the conventional features.
 3. Bipolar reference check (secondary, ADR 0012).
 4. Then, on the user's go-ahead: resected-contact labels and pediatric transfer (step 7).
 
