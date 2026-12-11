@@ -10,8 +10,8 @@ stages:
       nfiles: 459
     - path: packages/data/src/brainfm/data
       hash: md5
-      md5: 3c9b06968605fe9d6a9eaf3fe111604b.dir
-      size: 16917
+      md5: 99067382e9ee03ed1ca7a72c42acc2ea.dir
+      size: 17081
       nfiles: 6
     - path: scripts/build_hup_tables.py
       hash: md5
@@ -50,8 +50,8 @@ stages:
       nfiles: 459
     - path: packages/data/src/brainfm/data
       hash: md5
-      md5: 3c9b06968605fe9d6a9eaf3fe111604b.dir
-      size: 16917
+      md5: 99067382e9ee03ed1ca7a72c42acc2ea.dir
+      size: 17081
       nfiles: 6
     - path: packages/eval/src/brainfm/eval/features.py
       hash: md5
@@ -119,8 +119,8 @@ stages:
       nfiles: 459
     - path: packages/data/src/brainfm/data
       hash: md5
-      md5: 3c9b06968605fe9d6a9eaf3fe111604b.dir
-      size: 16917
+      md5: 99067382e9ee03ed1ca7a72c42acc2ea.dir
+      size: 17081
       nfiles: 6
     - path: packages/models/src/brainfm/models
       hash: md5
