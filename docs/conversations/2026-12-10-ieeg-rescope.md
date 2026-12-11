@@ -25,3 +25,5 @@
 **Head to head (exploratory, ADR 0013):** model 0.81; spikes 0.74; region plus density 0.76; band power 0.72; all conventional combined 0.83. The model beats each alone, not the combination. Stacking deferred.
 
 **Better readout (ADR 0014, proposed):** attention over time windows on the frozen model, with the same small network for the conventional features. Built and timed on scrambled labels; not yet run. Contact order does not change embeddings (checked).
+
+**Figures and surgery tests:** group plots and 3D brain maps added. Channel test: model 0.825, clearly above spikes and spikes plus band power, level with the combined baseline. Outcome test: nothing predicts seizure freedom, clinicians' onset zone included. On brain signal alone (positions blanked) the model matches spikes plus band power (script not committed). Resection labels look incomplete.
