@@ -1,5 +1,5 @@
 # 0016: External test on pediatric ds005398
-**Status:** proposed, 2026-12-10. No pediatric recording has been downloaded or scored. Only label, position and participant tables were read.
+**Status:** proposed, 2026-12-10; accepted when merged. No pediatric recording has been downloaded or scored. Only label, position and participant tables were read.
 
 **Question:** do classifiers trained and frozen on HUP localize onset contacts in a second hospital's children, and does the Universal Brain Model beat electrode position there?
 
@@ -23,7 +23,17 @@
 **Frozen classifiers**
 - One logistic regression per method, fit once on all 56 HUP subjects. Penalty chosen by cross-validation within HUP over the existing folds and grid.
 - Methods: `model`, `null_conrad` (spatial null), `signal` (spikes and band power), `spikes`, `conventional` (combined baseline), and the model with positions blanked.
-- Their SHA-256 checksums are added here, and merged, before any pediatric recording is scored. No refitting, recalibration or threshold change on pediatric data.
+- Penalty: the one with the highest mean per-subject AUROC over the 5 folds of each of the 3 repeats. No refitting, recalibration or threshold change on pediatric data.
+- Fitted on 56 subjects, 5993 contacts, at commit da1334f (`scripts/freeze_classifiers.py`, [record](../benchmarks/frozen-classifiers.json)). The files stay out of git (DVC stage `hup_frozen`); scoring refuses a file whose checksum differs.
+
+| Method | C | HUP cross-validated AUROC | SHA-256 |
+|---|---|---|---|
+| `model` | 0.001 | 0.810 | `8a8c9177c3e785942f8785b7b4b9379e7c592f83f7ae1d08ed7f083ae189e415` |
+| `null_conrad` | none | 0.756 | `0e3a1033f38049ed50de55ba916f2753cf316afc6350f0312d3cd15bc8cec99d` |
+| `signal` | 1.0 | 0.772 | `30b9fe61cf977a683aff09c01d66af0151d546cd52a7ceb246416cc3ec14e045` |
+| `spikes` | 1e-05 | 0.740 | `8b0ea04750ca8fdba2482095b42f14d13331de8b30a8daf94e28d1f93a06cbcb` |
+| `conventional` | 0.01 | 0.826 | `b87b49d186a1c46dc5f0e1129352e390a1c78f17296ac11c0467586b02c21370` |
+| `model@blank_position` | 0.001 | 0.782 | `c571da913ccabba0005a19c90fd3632569eb3d76c0119338ff4f4f26c947b40b` |
 
 **Processing:** as on HUP: common average over used contacts, 8 s windows, 60 Hz line frequency, the same spike detector, band power, atlas regions (ADR 0011) and within-subject scaling (no labels used). All of each recording is used. Subjects are streamed one at a time; raw files are deleted after features are saved. Nothing is scored until every subject is processed.
 
