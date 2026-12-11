@@ -67,14 +67,19 @@ def test_group_figures_carry_no_titles():
     plt.close("all")
 
 
-def test_learning_curve_shows_the_three_methods_and_spike_rate():
-    rows = [("adults", "adults", size, m, 0.8, 0.7, 0.9)
+def curve_table():
+    rows = [(cohort, cohort, size, m, 0.7, 0.6, 0.8) for cohort in ("children", "adults")
             for size in (10, 0) for m in ("model", "conventional", "null_conrad")]  # fmt: skip
-    rows.append(("adults", "adults", 0, "spikes", 0.75, 0.7, 0.8))
-    columns = ["trained", "scored", "size", "method", "mean", "low", "high"]
-    figure = macro.learning_curve(pd.DataFrame(rows, columns=columns), "adults")
-    names = [t.get_text() for t in figure.legends[0].get_texts()]
-    assert len(names) == 4 and "Spatial null (no EEG)" in names
+    rows += [(c, c, 0, "spikes", 0.75, 0.7, 0.8) for c in ("children", "adults")]
+    return pd.DataFrame(
+        rows, columns=["trained", "scored", "size", "method", "mean", "low", "high"]
+    )
+
+
+def test_learning_curves_has_a_panel_per_cohort_and_one_legend():
+    figure = macro.learning_curves(curve_table())
+    assert [ax.get_title(loc="left") for ax in figure.axes] == ["Children", "Adults"]
+    assert len(figure.legends[0].get_texts()) == 4
     plt.close(figure)
 
 
@@ -87,10 +92,7 @@ def test_transfer_dots_has_one_row_per_method():
     plt.close(figure)
 
 
-def test_headline_dots_uses_the_full_training_set():
-    methods = ["model", "spikes", "null_conrad"]
-    rows = [("adults", "adults", size, m, 0.7, 0.6, 0.8) for size in (10, 0) for m in methods]
-    columns = ["trained", "scored", "size", "method", "mean", "low", "high"]
-    figure = macro.headline_dots(pd.DataFrame(rows, columns=columns), "adults")
-    assert len(figure.axes[0].get_yticklabels()) == 3
+def test_headline_dots_has_a_panel_per_cohort():
+    figure = macro.headline_dots(curve_table())
+    assert [len(ax.get_yticklabels()) for ax in figure.axes] == [3, 3]
     plt.close(figure)

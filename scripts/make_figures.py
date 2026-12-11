@@ -90,11 +90,8 @@ def main() -> None:
     curves = Path(args.curves)
     if curves.exists():
         table = pd.read_csv(curves)
-        for cohort in ("children", "adults"):
-            figure = macro.learning_curve(table, cohort)
-            written.append(style.save(figure, Path(args.out) / f"curve-{cohort}.png", dpi=150))
-            figure = macro.headline_dots(table, cohort)
-            written.append(style.save(figure, Path(args.out) / f"headline-{cohort}.png", dpi=150))
+        for name, draw in (("curves", macro.learning_curves), ("headline", macro.headline_dots)):
+            written.append(style.save(draw(table), Path(args.out) / f"{name}.png", dpi=150))
     transfer = Path(args.transfer)
     if transfer.exists():
         figure = macro.transfer_dots(pd.read_csv(transfer))
