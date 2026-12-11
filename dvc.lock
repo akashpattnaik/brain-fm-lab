@@ -10,18 +10,19 @@ stages:
       nfiles: 459
     - path: packages/data/src/brainfm/data
       hash: md5
-      md5: 3a705a1a10c9a8abc9cb5110eb445a4c.dir
-      size: 10545
+      md5: f99f326f3d609aad9776b7f7c672ef1a.dir
+      size: 10681
       nfiles: 5
     - path: scripts/build_hup_tables.py
       hash: md5
-      md5: edb82debc90d302c917b0851a085a985
-      size: 1416
+      md5: b27da748fa5798b54ee24d80c3a5e8ef
+      size: 1424
     params:
       conf/dataset/hup.yaml:
         derived: data/derived/hup
-        inner_folds: 5
+        folds: 5
         label: soz
+        repeats: 3
         root: data/hup/ds004100
         split_seed: 0
     outs:
@@ -32,8 +33,8 @@ stages:
       nfiles: 3
     - path: splits/hup_soz.json
       hash: md5
-      md5: 1d3de1b1d015337bb0705c7a87ec36a2
-      size: 4377
+      md5: 2fda630c81ccff11471f0510c3dbe24d
+      size: 6362
   hup_features:
     cmd: uv run python scripts/build_hup_features.py
     deps:
@@ -49,8 +50,8 @@ stages:
       nfiles: 459
     - path: packages/data/src/brainfm/data
       hash: md5
-      md5: 3a705a1a10c9a8abc9cb5110eb445a4c.dir
-      size: 10545
+      md5: f99f326f3d609aad9776b7f7c672ef1a.dir
+      size: 10681
       nfiles: 5
     - path: packages/eval/src/brainfm/eval/features.py
       hash: md5

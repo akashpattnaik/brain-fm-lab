@@ -13,7 +13,8 @@ class DatasetConfig:
     split: str  # patient split manifest, kept in git
     label: str  # contact column to predict
     line_freq: float
-    inner_folds: int
+    folds: int
+    repeats: int
     split_seed: int
 
 

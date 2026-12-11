@@ -1,4 +1,4 @@
-"""Leave-one-patient-out logistic regression over blocks of contact features (ADR 0011)."""
+"""Patient-wise cross-validated logistic regression over blocks of contact features (ADR 0011)."""
 
 from collections.abc import Sequence
 
@@ -52,25 +52,29 @@ def mean_auroc(labels: np.ndarray, scores: np.ndarray, groups: np.ndarray) -> fl
     return float(np.mean(values)) if values else float("nan")
 
 
-def leave_one_patient_out(
+def cross_validate(
     frame: pd.DataFrame,
     blocks: list[Block],
     label: str,
-    inner_fold: dict[str, int],
+    fold: dict[str, int],
     cs: Sequence[float],
     gammas: Sequence[float],
     seed: int = 0,
 ) -> np.ndarray:
-    """One out-of-patient score per row of `frame`."""
+    """One score per row of `frame`, from a model that never saw that patient.
+
+    `fold` maps each patient to its fold in one repeat.
+    """
     scores = np.full(len(frame), np.nan)
     subject = frame["subject"].to_numpy()
     if not any(kind == "rbf" for kind, _ in blocks):
         gammas = gammas[:1]
-    for held_out in np.unique(subject):
-        train, test = frame[subject != held_out], frame[subject == held_out]
+    row_fold = np.array([fold[s] for s in subject])
+    for held_out in np.unique(row_fold):
+        train, test = frame[row_fold != held_out], frame[row_fold == held_out]
         y = train[label].to_numpy(bool)
         groups = train["subject"].to_numpy()
-        folds = np.array([inner_fold[s] for s in groups])
+        folds = row_fold[row_fold != held_out]  # the other folds are the inner folds
         matrices = {g: design(train, test, blocks, g, seed) for g in gammas}
         best, choice = -np.inf, (cs[0], gammas[0])
         if len(cs) * len(gammas) > 1:
@@ -88,5 +92,5 @@ def leave_one_patient_out(
                         best, choice = value, (c, g)
         c, g = choice
         x_train, x_test = matrices[g]
-        scores[subject == held_out] = _fit_predict(x_train, y, x_test, c)
+        scores[row_fold == held_out] = _fit_predict(x_train, y, x_test, c)
     return scores
