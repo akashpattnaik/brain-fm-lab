@@ -4,6 +4,7 @@ defaults:
   - dataset: hup
   - preprocess: car
   - compute: laptop-mps
+  - experiment: smoke
   - _self_
 seed: 0
 hydra:

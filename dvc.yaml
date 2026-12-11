@@ -17,3 +17,17 @@ stages:
       - data/derived/hup/tables
       - splits/hup_soz.json:
           cache: false
+  hup_features:
+    cmd: uv run python scripts/build_hup_features.py
+    deps:
+      - data/hup/ds004100
+      - data/derived/hup/tables
+      - scripts/build_hup_features.py
+      - packages/data/src/brainfm/data
+      - packages/eval/src/brainfm/eval/features.py
+      - packages/eval/src/brainfm/eval/spikes/janca.py
+      - conf/model/spike_janca.yaml
+    outs:
+      - data/derived/hup/regions.parquet
+      - data/derived/hup/spikes/janca
+      - data/derived/hup/bandpower
