@@ -303,7 +303,7 @@ def _curve_panel(ax, summary: pd.DataFrame, cohort: str) -> None:
     ax.axhspan(spikes.low, spikes.high, color=style.INK, alpha=0.07, linewidth=0)
     ax.axhline(spikes.mean, color=style.INK, linestyle=":", linewidth=2.5,
                label="Spike rate (no training)")  # fmt: skip
-    ax.set_title(cohort.capitalize(), loc="left", fontweight="bold")
+    ax.set_title(cohort.capitalize(), loc="left", fontweight="bold", fontsize=20)
     ax.set_xscale("log")
     ax.set_xticks(ticks, [str(t) for t in ticks])
     ax.minorticks_off()
@@ -315,12 +315,10 @@ def _curve_panel(ax, summary: pd.DataFrame, cohort: str) -> None:
 def learning_curves(summary: pd.DataFrame):
     """AUROC by number of training subjects, trained and scored within each cohort."""
     with style.context(), plt.rc_context(BIG):
-        figure, axes = plt.subplots(2, 1, figsize=(8, 11.5), sharex=True, layout="constrained")
+        figure, axes = plt.subplots(2, 1, figsize=(8, 11.5), layout="constrained")
         for ax, cohort in zip(axes, _ALL_SIZES, strict=True):
             _curve_panel(ax, summary, cohort)
-            ax.tick_params(labelbottom=True)
-        axes[1].set_xticks([10, 20, 45, 56, 127], ["10", "20", "45", "56", "127"])
-        axes[0].set_xticks([10, 20, 56, 127], ["10", "20", "56", "127"])
+            ax.set_xlim(8.5, 150)  # one scale for both, each with its own training sizes
         axes[1].set_xlabel("Subjects trained on")
         figure.supylabel("AUROC: onset-zone contacts vs contacts left in place", fontsize=17)
         figure.legend(*axes[0].get_legend_handles_labels(), loc="outside lower center", ncol=2,
@@ -373,6 +371,6 @@ def headline_dots(summary: pd.DataFrame):
             rows = summary[(summary["trained"] == cohort) & (summary["scored"] == cohort)
                            & (summary["size"] == 0)].set_index("method")  # fmt: skip
             _dot_panel(ax, rows, order)
-            ax.set_title(cohort.capitalize(), loc="left", fontweight="bold")
+            ax.set_title(cohort.capitalize(), loc="left", fontweight="bold", fontsize=20)
         axes[1].set_xlabel("AUROC (0.5 is chance)")
     return figure
