@@ -1,0 +1,6 @@
+case,subject
+works well,sub-HUP089
+typical,sub-HUP162
+works poorly,sub-HUP107
+largest gain over spikes,sub-HUP172
+largest loss to spikes,sub-HUP166
