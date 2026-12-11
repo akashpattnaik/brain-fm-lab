@@ -1,7 +1,7 @@
 # @package experiment
 # Plumbing check on a few patients; its numbers mean nothing.
 name: smoke
-models: [null_conrad, null_conrad_l2, null_position, spikes, bandpower, null_position+spikes, null_position+bandpower]
+models: [null_conrad, null_conrad_l2, conventional, null_position, spikes, bandpower, null_position+spikes, null_position+bandpower]
 extra_models: []
 poolings: [all, first5]
 cs: [0.1, 1.0]
