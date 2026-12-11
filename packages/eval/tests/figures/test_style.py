@@ -34,5 +34,5 @@ def test_colours_are_high_contrast_and_separable_without_hue():
 
 
 def test_inline_names_are_one_line_and_keep_proper_nouns():
-    assert style.inline("model") == "Universal Brain Model biomarker"
+    assert style.inline("model") == "Universal Brain Model"
     assert style.inline("conventional") == "combined baseline"

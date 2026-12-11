@@ -40,7 +40,7 @@ def test_figures_have_one_position_per_method():
     boxes = macro.marker_boxes(results, ["spikes", "model"])
     assert [t.get_text() for t in boxes.axes[0].get_xticklabels()][
         0
-    ] == "Universal Brain\nModel biomarker"
+    ] == "Universal Brain\nModel"
     assert len(macro.paired_differences(results, ["spikes"]).axes[0].get_xticks()) == 1
     assert len(macro.subgroup_forest(table).axes) == 1
     plt.close("all")
