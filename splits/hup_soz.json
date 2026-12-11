@@ -1,231 +1,456 @@
 {
   "label": "soz",
-  "outer": "leave-one-patient-out",
-  "inner_folds": 5,
+  "scheme": "5-fold by patient, repeated 3 times",
+  "folds": 5,
+  "repeats": 3,
   "seed": 0,
   "patients": {
     "sub-HUP060": {
-      "inner_fold": 4,
+      "folds": [
+        4,
+        3,
+        4
+      ],
       "implant": "SEEG"
     },
     "sub-HUP064": {
-      "inner_fold": 0,
+      "folds": [
+        0,
+        1,
+        0
+      ],
       "implant": "ECOG"
     },
     "sub-HUP065": {
-      "inner_fold": 3,
+      "folds": [
+        3,
+        0,
+        0
+      ],
       "implant": "ECOG"
     },
     "sub-HUP070": {
-      "inner_fold": 3,
+      "folds": [
+        3,
+        3,
+        0
+      ],
       "implant": "ECOG"
     },
     "sub-HUP074": {
-      "inner_fold": 1,
+      "folds": [
+        1,
+        3,
+        3
+      ],
       "implant": "ECOG"
     },
     "sub-HUP075": {
-      "inner_fold": 0,
+      "folds": [
+        0,
+        4,
+        2
+      ],
       "implant": "ECOG"
     },
     "sub-HUP080": {
-      "inner_fold": 3,
+      "folds": [
+        3,
+        0,
+        4
+      ],
       "implant": "ECOG"
     },
     "sub-HUP082": {
-      "inner_fold": 2,
+      "folds": [
+        2,
+        0,
+        2
+      ],
       "implant": "ECOG"
     },
     "sub-HUP086": {
-      "inner_fold": 2,
+      "folds": [
+        2,
+        2,
+        4
+      ],
       "implant": "ECOG"
     },
     "sub-HUP087": {
-      "inner_fold": 4,
+      "folds": [
+        4,
+        4,
+        3
+      ],
       "implant": "ECOG"
     },
     "sub-HUP088": {
-      "inner_fold": 2,
+      "folds": [
+        2,
+        0,
+        0
+      ],
       "implant": "ECOG"
     },
     "sub-HUP089": {
-      "inner_fold": 3,
+      "folds": [
+        3,
+        2,
+        1
+      ],
       "implant": "ECOG"
     },
     "sub-HUP094": {
-      "inner_fold": 2,
+      "folds": [
+        2,
+        1,
+        1
+      ],
       "implant": "ECOG"
     },
     "sub-HUP097": {
-      "inner_fold": 1,
+      "folds": [
+        1,
+        2,
+        2
+      ],
       "implant": "ECOG"
     },
     "sub-HUP105": {
-      "inner_fold": 4,
+      "folds": [
+        4,
+        1,
+        1
+      ],
       "implant": "ECOG"
     },
     "sub-HUP106": {
-      "inner_fold": 1,
+      "folds": [
+        1,
+        4,
+        2
+      ],
       "implant": "ECOG"
     },
     "sub-HUP107": {
-      "inner_fold": 4,
+      "folds": [
+        4,
+        4,
+        4
+      ],
       "implant": "ECOG"
     },
     "sub-HUP111": {
-      "inner_fold": 0,
+      "folds": [
+        0,
+        3,
+        3
+      ],
       "implant": "ECOG"
     },
     "sub-HUP112": {
-      "inner_fold": 1,
+      "folds": [
+        1,
+        2,
+        0
+      ],
       "implant": "SEEG"
     },
     "sub-HUP114": {
-      "inner_fold": 0,
+      "folds": [
+        0,
+        3,
+        4
+      ],
       "implant": "ECOG"
     },
     "sub-HUP116": {
-      "inner_fold": 3,
+      "folds": [
+        3,
+        1,
+        2
+      ],
       "implant": "SEEG"
     },
     "sub-HUP117": {
-      "inner_fold": 0,
+      "folds": [
+        0,
+        0,
+        2
+      ],
       "implant": "SEEG"
     },
     "sub-HUP123": {
-      "inner_fold": 4,
+      "folds": [
+        4,
+        1,
+        3
+      ],
       "implant": "ECOG"
     },
     "sub-HUP126": {
-      "inner_fold": 1,
+      "folds": [
+        1,
+        2,
+        1
+      ],
       "implant": "ECOG"
     },
     "sub-HUP130": {
-      "inner_fold": 1,
+      "folds": [
+        1,
+        0,
+        2
+      ],
       "implant": "SEEG"
     },
     "sub-HUP133": {
-      "inner_fold": 3,
+      "folds": [
+        3,
+        3,
+        1
+      ],
       "implant": "SEEG"
     },
     "sub-HUP134": {
-      "inner_fold": 4,
+      "folds": [
+        4,
+        4,
+        2
+      ],
       "implant": "SEEG"
     },
     "sub-HUP135": {
-      "inner_fold": 0,
+      "folds": [
+        0,
+        0,
+        4
+      ],
       "implant": "SEEG"
     },
     "sub-HUP138": {
-      "inner_fold": 0,
+      "folds": [
+        0,
+        2,
+        2
+      ],
       "implant": "SEEG"
     },
     "sub-HUP139": {
-      "inner_fold": 2,
+      "folds": [
+        2,
+        0,
+        4
+      ],
       "implant": "SEEG"
     },
     "sub-HUP140": {
-      "inner_fold": 3,
+      "folds": [
+        3,
+        2,
+        0
+      ],
       "implant": "SEEG"
     },
     "sub-HUP141": {
-      "inner_fold": 1,
+      "folds": [
+        1,
+        4,
+        1
+      ],
       "implant": "SEEG"
     },
     "sub-HUP142": {
-      "inner_fold": 2,
+      "folds": [
+        2,
+        1,
+        3
+      ],
       "implant": "SEEG"
     },
     "sub-HUP144": {
-      "inner_fold": 1,
+      "folds": [
+        1,
+        2,
+        3
+      ],
       "implant": "SEEG"
     },
     "sub-HUP146": {
-      "inner_fold": 2,
+      "folds": [
+        2,
+        2,
+        1
+      ],
       "implant": "SEEG"
     },
     "sub-HUP148": {
-      "inner_fold": 3,
+      "folds": [
+        3,
+        4,
+        1
+      ],
       "implant": "SEEG"
     },
     "sub-HUP150": {
-      "inner_fold": 4,
+      "folds": [
+        4,
+        2,
+        1
+      ],
       "implant": "SEEG"
     },
     "sub-HUP151": {
-      "inner_fold": 0,
+      "folds": [
+        0,
+        1,
+        0
+      ],
       "implant": "SEEG"
     },
     "sub-HUP157": {
-      "inner_fold": 2,
+      "folds": [
+        2,
+        1,
+        3
+      ],
       "implant": "SEEG"
     },
     "sub-HUP160": {
-      "inner_fold": 2,
+      "folds": [
+        2,
+        4,
+        2
+      ],
       "implant": "SEEG"
     },
     "sub-HUP162": {
-      "inner_fold": 4,
+      "folds": [
+        4,
+        4,
+        1
+      ],
       "implant": "SEEG"
     },
     "sub-HUP163": {
-      "inner_fold": 2,
+      "folds": [
+        2,
+        3,
+        0
+      ],
       "implant": "SEEG"
     },
     "sub-HUP164": {
-      "inner_fold": 0,
+      "folds": [
+        0,
+        1,
+        4
+      ],
       "implant": "SEEG"
     },
     "sub-HUP165": {
-      "inner_fold": 4,
+      "folds": [
+        4,
+        3,
+        0
+      ],
       "implant": "SEEG"
     },
     "sub-HUP166": {
-      "inner_fold": 1,
+      "folds": [
+        1,
+        2,
+        3
+      ],
       "implant": "SEEG"
     },
     "sub-HUP171": {
-      "inner_fold": 0,
+      "folds": [
+        0,
+        0,
+        0
+      ],
       "implant": "SEEG"
     },
     "sub-HUP172": {
-      "inner_fold": 1,
+      "folds": [
+        1,
+        0,
+        3
+      ],
       "implant": "SEEG"
     },
     "sub-HUP173": {
-      "inner_fold": 4,
+      "folds": [
+        4,
+        3,
+        1
+      ],
       "implant": "SEEG"
     },
     "sub-HUP177": {
-      "inner_fold": 0,
+      "folds": [
+        0,
+        1,
+        0
+      ],
       "implant": "SEEG"
     },
     "sub-HUP179": {
-      "inner_fold": 1,
+      "folds": [
+        1,
+        3,
+        4
+      ],
       "implant": "SEEG"
     },
     "sub-HUP180": {
-      "inner_fold": 3,
+      "folds": [
+        3,
+        0,
+        2
+      ],
       "implant": "SEEG"
     },
     "sub-HUP181": {
-      "inner_fold": 3,
+      "folds": [
+        3,
+        0,
+        4
+      ],
       "implant": "SEEG"
     },
     "sub-HUP185": {
-      "inner_fold": 4,
+      "folds": [
+        4,
+        4,
+        3
+      ],
       "implant": "SEEG"
     },
     "sub-HUP187": {
-      "inner_fold": 2,
+      "folds": [
+        2,
+        4,
+        4
+      ],
       "implant": "SEEG"
     },
     "sub-HUP188": {
-      "inner_fold": 3,
+      "folds": [
+        3,
+        3,
+        3
+      ],
       "implant": "SEEG"
     },
     "sub-HUP190": {
-      "inner_fold": 0,
+      "folds": [
+        0,
+        1,
+        0
+      ],
       "implant": "SEEG"
     }
   },

@@ -33,3 +33,6 @@ Status: accepted (2026-12-10), **committed before any score against onset-zone l
 - **Added baseline `null_conrad_l2`** (region and density with a tuned L2 penalty), for the comparison in [0008](0008-localization-protocol.md).
 - **Seeds:** models using the Nystroem map run with seeds 0, 1 and 2. A patient's metric is the mean over seeds; the range of cohort means across seeds is reported.
 - **Same time windows (a bug fix, as 0008 already requires):** spikes are counted only within the full 8 s windows that band power uses, including in the spike-rate stability check.
+
+## Amendment, 2026-12-10: cross-validation scheme
+See [0008](0008-localization-protocol.md): 5-fold repeated 3 times, with seeds paired to repeats (replaces leave-one-patient-out, the 5 inner folds, and running every seed on every split).

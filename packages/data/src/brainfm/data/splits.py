@@ -1,8 +1,7 @@
-"""Patient-wise split manifests.
+"""Patient-wise split manifests: repeated k-fold over patients (ADR 0008).
 
-The outer loop is leave-one-patient-out, so the manifest only has to list the eligible
-patients. Each also gets an inner fold, used to choose regularization inside the training
-patients: for held-out patient p, group the other patients by `inner_fold`.
+Each eligible patient gets one fold per repeat. To score fold k, train on the other patients;
+their own fold numbers are the inner folds used to choose regularization.
 """
 
 import json
@@ -12,7 +11,9 @@ import numpy as np
 import pandas as pd
 
 
-def make_manifest(patients: pd.DataFrame, label: str, n_inner: int, seed: int) -> dict:
+def make_manifest(
+    patients: pd.DataFrame, label: str, n_folds: int, repeats: int, seed: int
+) -> dict:
     """Eligible patients have included contacts both with and without the label."""
     positive = patients[f"n_{label}_included"]
     reason = pd.Series(None, index=patients.index, dtype=object)
@@ -22,20 +23,22 @@ def make_manifest(patients: pd.DataFrame, label: str, n_inner: int, seed: int) -
     eligible = patients[reason.isna()].sort_values("subject")
 
     rng = np.random.default_rng(seed)
-    folds: dict[str, int] = {}
-    start = 0
-    # deal each implant type round the folds, so folds have a similar SEEG/ECoG mix
-    for _, group in eligible.groupby("implant", sort=True):
-        for i, subject in enumerate(rng.permutation(group["subject"].to_numpy())):
-            folds[str(subject)] = (start + i) % n_inner
-        start += len(group)
+    folds: dict[str, list[int]] = {s: [] for s in eligible["subject"]}
+    for _ in range(repeats):
+        start = 0
+        # deal each implant type round the folds, so folds have a similar SEEG/ECoG mix
+        for _, group in eligible.groupby("implant", sort=True):
+            for i, subject in enumerate(rng.permutation(group["subject"].to_numpy())):
+                folds[str(subject)].append((start + i) % n_folds)
+            start += len(group)
     implant = dict(zip(eligible["subject"], eligible["implant"], strict=True))
     return {
         "label": label,
-        "outer": "leave-one-patient-out",
-        "inner_folds": n_inner,
+        "scheme": f"{n_folds}-fold by patient, repeated {repeats} times",
+        "folds": n_folds,
+        "repeats": repeats,
         "seed": seed,
-        "patients": {s: {"inner_fold": folds[s], "implant": implant[s]} for s in sorted(folds)},
+        "patients": {s: {"folds": folds[s], "implant": implant[s]} for s in sorted(folds)},
         "excluded": dict(
             zip(patients.loc[reason.notna(), "subject"], reason.dropna(), strict=True)
         ),
