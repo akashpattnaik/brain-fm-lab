@@ -1,5 +1,5 @@
 # 2026-12-10: Channel and outcome tests against surgery results (exploratory)
-**Setup:** [ADR 0015](../decisions/0015-resection-tests.md), committed before any score was compared with resection or outcome labels. `uv run python scripts/surgery_tests.py experiment=headtohead`. Table: [summary](../benchmarks/surgery-summary.csv).
+**Setup:** [ADR 0015](../decisions/0015-resection-tests.md), committed before any score was compared with resection or outcome labels. `uv run python scripts/surgery_tests.py experiment=headtohead`. Tables: [summary](../benchmarks/surgery-summary.csv), [per-subject channel test](../benchmarks/surgery-channel-per-subject.csv).
 
 ## Channel test: onset contacts against contacts left in place (36 seizure-free subjects)
 | Method | AUROC | Average precision | Model minus method, AUROC (95% CI) | Model minus method, average precision (95% CI) |
