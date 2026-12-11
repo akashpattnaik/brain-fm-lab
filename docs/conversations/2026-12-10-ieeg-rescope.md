@@ -27,3 +27,5 @@
 **Better readout (ADR 0014, proposed):** attention over time windows on the frozen model, with the same small network for the conventional features. Built and timed on scrambled labels; not yet run. Contact order does not change embeddings (checked).
 
 **Figures and surgery tests:** group plots and 3D brain maps added. Channel test: model 0.825, clearly above spikes and spikes plus band power, level with the combined baseline. Outcome test: nothing predicts seizure freedom, clinicians' onset zone included. On brain signal alone (positions blanked) the model matches spikes plus band power (script not committed). Resection labels look incomplete.
+
+**External test planning:** ADR 0016 drafted for pediatric ds005398 (100 subjects for the channel test, 159 for outcome; all grid electrodes). The pediatric set and the HUP onset-zone task are both inside NeuralBench through Omni-iEEG. DRE-LZSH channel numbers appear to index each file's channel list (inferred from its tables), and its onset zone covers about 40% of contacts. OSF registration deferred.
