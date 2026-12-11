@@ -47,3 +47,23 @@ def test_first5_pools_only_the_first_run(tmp_path):
     assert (rate[0], power[0, 0]) == (pytest.approx(3 * 60 / 640), 2.0)
     with pytest.raises(ValueError):
         features.pooled_signal(tmp_path, runs, ["b"], "all")
+
+
+def test_pooled_embedding(tmp_path):
+    (tmp_path / "embeddings" / "v").mkdir(parents=True)
+    for run, value in [("r1", 1.0), ("r2", 3.0)]:
+        save_file(
+            {"embedding": np.full((40, 1, 2), value, dtype="float16")},
+            tmp_path / "embeddings" / "v" / f"{run}.safetensors",
+            metadata={"contacts": json.dumps(["a"])},
+        )
+    runs = pd.DataFrame({"recording": ["r2", "r1"]})
+
+    def pooled(pooling):
+        return features.pooled_embedding(tmp_path, "v", runs, ["a"], pooling).tolist()
+
+    assert pooled("all") == [[2.0, 2.0]]
+    assert pooled("first5") == [[1.0, 1.0]]
+    assert pooled("meanstd") == [[2.0, 2.0, 1.0, 1.0]]
+    with pytest.raises(ValueError):
+        features.pooled_embedding(tmp_path, "v", runs, ["b"], "all")

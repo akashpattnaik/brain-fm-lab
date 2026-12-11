@@ -4,6 +4,7 @@ from collections.abc import Sequence
 
 import numpy as np
 import pandas as pd
+from joblib import Parallel, delayed
 from sklearn.kernel_approximation import Nystroem
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
@@ -52,6 +53,32 @@ def mean_auroc(labels: np.ndarray, scores: np.ndarray, groups: np.ndarray) -> fl
     return float(np.mean(values)) if values else float("nan")
 
 
+def _score_fold(frame, blocks, label, row_fold, held_out, cs, gammas, seed):
+    """Choose settings on the training folds, refit, and score the held-out fold."""
+    train, test = frame[row_fold != held_out], frame[row_fold == held_out]
+    y = train[label].to_numpy(bool)
+    groups = train["subject"].to_numpy()
+    folds = row_fold[row_fold != held_out]  # the other folds are the inner folds
+    matrices = {g: design(train, test, blocks, g, seed) for g in gammas}
+    best, choice = -np.inf, (cs[0], gammas[0])
+    if len(cs) * len(gammas) > 1:
+        for g in gammas:
+            x = matrices[g][0]
+            for c in cs:
+                inner = np.full(len(y), np.nan)
+                for k in np.unique(folds):
+                    fit, val = folds != k, folds == k
+                    if y[fit].any() and not y[fit].all():
+                        inner[val] = _fit_predict(x[fit], y[fit], x[val], c)
+                done = ~np.isnan(inner)
+                value = mean_auroc(y[done], inner[done], groups[done])
+                if value > best:
+                    best, choice = value, (c, g)
+    c, g = choice
+    x_train, x_test = matrices[g]
+    return _fit_predict(x_train, y, x_test, c)
+
+
 def cross_validate(
     frame: pd.DataFrame,
     blocks: list[Block],
@@ -60,37 +87,22 @@ def cross_validate(
     cs: Sequence[float],
     gammas: Sequence[float],
     seed: int = 0,
+    n_jobs: int = 1,
 ) -> np.ndarray:
     """One score per row of `frame`, from a model that never saw that patient.
 
-    `fold` maps each patient to its fold in one repeat.
+    `fold` maps each patient to its fold in one repeat. Folds run in `n_jobs` processes.
     """
-    scores = np.full(len(frame), np.nan)
-    subject = frame["subject"].to_numpy()
     if not any(kind == "rbf" for kind, _ in blocks):
         gammas = gammas[:1]
-    row_fold = np.array([fold[s] for s in subject])
-    for held_out in np.unique(row_fold):
-        train, test = frame[row_fold != held_out], frame[row_fold == held_out]
-        y = train[label].to_numpy(bool)
-        groups = train["subject"].to_numpy()
-        folds = row_fold[row_fold != held_out]  # the other folds are the inner folds
-        matrices = {g: design(train, test, blocks, g, seed) for g in gammas}
-        best, choice = -np.inf, (cs[0], gammas[0])
-        if len(cs) * len(gammas) > 1:
-            for g in gammas:
-                x = matrices[g][0]
-                for c in cs:
-                    inner = np.full(len(y), np.nan)
-                    for k in np.unique(folds):
-                        fit, val = folds != k, folds == k
-                        if y[fit].any() and not y[fit].all():
-                            inner[val] = _fit_predict(x[fit], y[fit], x[val], c)
-                    done = ~np.isnan(inner)
-                    value = mean_auroc(y[done], inner[done], groups[done])
-                    if value > best:
-                        best, choice = value, (c, g)
-        c, g = choice
-        x_train, x_test = matrices[g]
-        scores[row_fold == held_out] = _fit_predict(x_train, y, x_test, c)
+    columns = ["subject", label, *dict.fromkeys(c for _, names in blocks for c in names)]
+    frame = frame[columns]
+    row_fold = np.array([fold[s] for s in frame["subject"]])
+    held = np.unique(row_fold)
+    found = Parallel(n_jobs=n_jobs)(
+        delayed(_score_fold)(frame, blocks, label, row_fold, k, cs, gammas, seed) for k in held
+    )
+    scores = np.full(len(frame), np.nan)
+    for k, values in zip(held, found, strict=True):
+        scores[row_fold == k] = values
     return scores

@@ -41,3 +41,22 @@ stages:
       - data/derived/hup/regions.parquet
       - data/derived/hup/spikes/janca
       - data/derived/hup/bandpower
+  hup_embeddings:
+    cmd: uv run python scripts/embed_hup.py
+    deps:
+      - data/hup/ds004100
+      - data/derived/hup/tables
+      - scripts/embed_hup.py
+      - uv.lock
+      - packages/data/src/brainfm/data
+      - packages/models/src/brainfm/models
+    params:
+      - conf/dataset/hup.yaml:
+          - root
+          - derived
+      - conf/model/ubm_base.yaml:
+      - conf/preprocess/car.yaml:
+      - conf/config.yaml:
+          - seeds
+    outs:
+      - data/derived/hup/embeddings

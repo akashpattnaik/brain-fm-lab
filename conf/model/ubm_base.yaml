@@ -1,0 +1,8 @@
+# @package model
+# Frozen Universal Brain Model, CC BY-NC 4.0 (docs/models/universal-brain.md, ADR 0012).
+name: ubm_base
+size: base
+revision: dacd78fe5461a94a094c3fbba84858eff74de3a7
+device: mps
+batch: 4
+controls: [blank_position, shuffled_position, untrained]

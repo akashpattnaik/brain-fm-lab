@@ -16,10 +16,11 @@ from brainfm.eval.features import (
     BAND_COLUMNS,
     WINDOW_S,
     contact_features,
+    embedding_columns,
     events_in_windows,
 )
 from brainfm.eval.probe import cross_validate
-from brainfm.eval.settings import check_settings
+from brainfm.eval.settings import check_embeddings, check_settings
 from brainfm.eval.spikes.rate import spike_rate
 
 POSITION = ("rbf", ["x", "y", "z"])
@@ -40,27 +41,66 @@ COMPARISONS = (
     ("null_position+bandpower", "null_position"),
     ("null_position", "null_conrad"),
     ("null_conrad_l2", "null_conrad"),
+    # ADR 0012, in order: primary, required with it, key secondary
+    ("null_position+model", "null_position"),
+    ("null_conrad+model", "null_conrad"),
+    ("null_conrad+model", "null_conrad_l2"),
+    ("null_position+spikes+model", "null_position+spikes"),
+    # exploratory: the controls
+    ("model", "model@blank_position"),
+    ("model", "model@shuffled_position"),
+    ("model", "model@untrained"),
+    ("null_position+model", "null_position+model@blank_position"),
+    ("null_position+model", "null_position+model@shuffled_position"),
+    ("null_position+model", "null_position+model@untrained"),
 )
 
 
 @dataclass
 class ExperimentConfig:
     name: str
-    models: list[str]
+    models: list[str]  # run with every pooling
+    extra_models: list[str]  # run with "all" pooling only (controls)
     poolings: list[str]
     cs: list[float]
     gammas: list[float]
+    n_jobs: int  # folds fitted in parallel; does not change results
     max_patients: int  # 0 means every eligible patient
     bootstrap: int
     wandb: str
     out: str  # folder for the result tables; empty keeps them in the run folder
 
 
+def variant_of(part: str, seed: int) -> str:
+    """The embedding cache a "model[@control]" part uses in the repeat with this seed."""
+    variant = part.partition("@")[2] or "pretrained"
+    return f"untrained_{seed}" if variant == "untrained" else variant
+
+
+def blocks_for(name: str, frame: pd.DataFrame, seed: int) -> list:
+    """Feature blocks of a model name such as "null_position+spikes+model@untrained"."""
+    blocks = []
+    for part in name.split("+"):
+        if part.startswith("model"):
+            columns = embedding_columns(frame, variant_of(part, seed))
+            if not columns:
+                raise ValueError(f"no embeddings loaded for {part}")
+            blocks.append(("linear", columns))
+        else:
+            blocks.extend(MODELS[part])
+    return blocks
+
+
+def variants_needed(names: list[str], seeds: list[int]) -> tuple[str, ...]:
+    parts = [p for name in names for p in name.split("+") if p.startswith("model")]
+    return tuple(dict.fromkeys(variant_of(p, s) for p in parts for s in seeds))
+
+
 def evaluate(
     frame: pd.DataFrame, name: str, folds: dict, label: str, exp, seeds: list[int]
 ) -> pd.DataFrame:
     """Per-patient metrics, one set per split repeat. `folds` maps patient to a fold per repeat."""
-    # The Conrad null is unpenalised, as published.
+    # The Conrad null alone is unpenalised, as published.
     cs = [np.inf] if name == "null_conrad" else exp.cs
     repeats = len(next(iter(folds.values())))
     if len(seeds) < repeats:
@@ -68,7 +108,10 @@ def evaluate(
     tables = []
     for r in range(repeats):
         fold = {s: f[r] for s, f in folds.items()}
-        scores = cross_validate(frame, MODELS[name], label, fold, cs, exp.gammas, seeds[r])
+        blocks = blocks_for(name, frame, seeds[r])
+        scores = cross_validate(
+            frame, blocks, label, fold, cs, exp.gammas, seeds[r], n_jobs=exp.n_jobs
+        )
         tables.append(metrics.per_patient(frame, scores, label).assign(repeat=r))
     return pd.concat(tables, ignore_index=True)
 
@@ -172,13 +215,18 @@ def run(cfg: DictConfig, root: Path) -> pd.DataFrame:
     patients = pd.read_parquet(derived / "tables" / "patients.parquet")
 
     results = []
+    seeds = list(cfg.seeds)
     for pooling in exp.poolings:
-        frame = contact_features(derived, pooling, subjects)
+        names = exp.models + (exp.extra_models if pooling == "all" else [])
+        variants = variants_needed(names, seeds)
+        if variants:
+            check_embeddings(cfg, derived)
+        frame = contact_features(derived, pooling, subjects, variants)
         # raw ranking by spike rate, with no classifier
         raw = metrics.per_patient(frame, frame["spike_rate"].to_numpy(), data.label)
         results.append(raw.assign(model="spike_rate_raw", pooling=pooling, repeat=0))
-        for name in exp.models:
-            table = evaluate(frame, name, folds, data.label, exp, list(cfg.seeds))
+        for name in names:
+            table = evaluate(frame, name, folds, data.label, exp, seeds)
             results.append(table.assign(model=name, pooling=pooling))
             print(f"{pooling} {name}: AUROC {table.auroc.mean():.3f}", flush=True)
     results = pd.concat(results, ignore_index=True)
