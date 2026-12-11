@@ -58,3 +58,8 @@
 - Recordings are processed in consecutive pieces of about 304 s (38 windows), each handled as HUP handles a separate run. All data is still used. Recordings under about 456 s are unchanged.
 - Run on HUP, the streaming code reproduced the cached spikes, regions, band power and embeddings exactly (14 recordings from 7 subjects).
 
+## Amendment, 2026-12-11: first ten minutes only (no pediatric score had been seen)
+- Each recording is capped at its first 608 s (two pieces of 38 windows), replacing "all of each recording is used". Shorter recordings are used whole.
+- Why: HUP gave a median of 10 minutes per subject (range 5 to 40). Without a cap some UCLA children would have several times HUP's maximum, and far more than Detroit's.
+- Cost: spike rates are noisier than with all the data.
+

@@ -16,6 +16,7 @@ import pandas as pd
 
 S3 = "https://s3.amazonaws.com/openneuro.org/ds005398"
 SEGMENT_S = 304.0  # 38 windows of 8 s, about the length of a HUP recording
+MAX_S = 2 * SEGMENT_S  # about 10 minutes, the HUP median per subject (ADR 0016)
 
 
 def clean(name: str) -> str:
@@ -97,8 +98,9 @@ def download(url: str, out: Path, size: int, kind: str, expected: str) -> Path:
 
 
 def segments(n_times: int, sfreq: float) -> list[tuple[int, int]]:
-    """Sample ranges of about SEGMENT_S that cover a recording; cuts fall between windows."""
+    """Sample ranges of about SEGMENT_S over the first MAX_S; cuts fall between windows."""
     step = int(round(SEGMENT_S * sfreq))
+    n_times = min(n_times, int(round(MAX_S * sfreq)))
     starts = [i * step for i in range(max(1, round(n_times / step)))]
     return list(zip(starts, [*starts[1:], n_times], strict=True))
 
