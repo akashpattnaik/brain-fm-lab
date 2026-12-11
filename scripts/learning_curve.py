@@ -90,8 +90,14 @@ def score_task(frames, curve, held, train, method, cs, seed):
     return pd.Series(scores, index=test.index)
 
 
-def per_subject(frame: pd.DataFrame, scores: pd.Series, channel: bool) -> pd.Series:
-    """AUROC per subject; on children, onset against preserved in seizure-free subjects."""
+def mark_adults(frame: pd.DataFrame, patients: pd.DataFrame) -> pd.DataFrame:
+    """Add the columns that restrict adult scoring the same way as the children's."""
+    outcome = patients.set_index("subject")["outcome"]
+    return frame.assign(inside=frame["subject"].map(outcome) == "S", resected_known=True)
+
+
+def per_subject(frame: pd.DataFrame, scores: pd.Series, channel: bool = True) -> pd.Series:
+    """AUROC per subject; with `channel`, onset against preserved in seizure-free subjects."""
     part = frame.assign(score=scores)
     if channel:
         part = part[part["inside"] & (part["soz"] | (part["resected_known"] & ~part["resected"]))]
@@ -120,6 +126,12 @@ def summarise(per: pd.DataFrame, n: int) -> pd.DataFrame:
     ]:  # fmt: skip
         diff = (wide[a] - wide[b]).dropna()
         rows.append((a[0], a[1], a[2], name, "auroc", len(diff), *metrics.bootstrap_mean(diff, n)))
+    for cohort in ("children", "adults"):
+        full = (cohort, cohort, ALL)
+        if (*full, "null_conrad") in wide:
+            diff = (wide[(*full, "model")] - wide[(*full, "null_conrad")]).dropna()
+            rows.append((*full, "model - null_conrad", "auroc", len(diff),
+                         *metrics.bootstrap_mean(diff, n)))  # fmt: skip
     columns = ["trained", "scored", "size", "method", "metric", "subjects", "mean", "low", "high"]
     return pd.DataFrame(rows, columns=columns)
 
@@ -143,6 +155,7 @@ def main(cfg: DictConfig) -> None:
     hup = root / "data/derived/hup"
     eligible = json.loads((root / "splits/hup_soz.json").read_text())["patients"]
     adults = contact_features(hup, "all", sorted(eligible), ("pretrained",))
+    adults = mark_adults(adults, pd.read_parquet(hup / "tables/patients.parquet"))
     frames = {"children": children, "adults": adults}
 
     per = []
@@ -156,13 +169,13 @@ def main(cfg: DictConfig) -> None:
         for (curve, size, method, _, _), scores in zip(todo, found, strict=True):
             grouped.setdefault((curve, size, method), []).append(scores)
         for (curve, size, method), parts in grouped.items():
-            values = per_subject(frames[curve[1]], pd.concat(parts), curve[1] == "children")
+            values = per_subject(frames[curve[1]], pd.concat(parts))
             per.append(values.reset_index().assign(
                 trained=curve[0], scored=curve[1], size=size, method=method, repeat=repeat
             ))  # fmt: skip
         print(f"repeat {repeat} done", flush=True)
     for target, frame in frames.items():  # spike rate needs no fitting
-        values = per_subject(frame, frame["spike_rate"], target == "children")
+        values = per_subject(frame, frame["spike_rate"])
         per.append(values.reset_index().assign(
             trained=target, scored=target, size=ALL, method="spikes", repeat=0
         ))  # fmt: skip

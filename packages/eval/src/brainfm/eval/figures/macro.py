@@ -283,10 +283,7 @@ _SERIES = {
 }
 # what "all" (size 0) means for a classifier trained and scored on the same cohort
 _ALL_SIZES = {"children": 127, "adults": 45}
-_YLABELS = {
-    "children": "AUROC: onset-zone contacts\nvs contacts left in place",
-    "adults": "AUROC: onset-zone contacts\nvs all other contacts",
-}
+_YLABEL = "AUROC: onset-zone contacts\nvs contacts left in place"
 
 
 def learning_curve(summary: pd.DataFrame, cohort: str):
@@ -313,7 +310,7 @@ def learning_curve(summary: pd.DataFrame, cohort: str):
         ax.set_xticks(ticks, [str(t) for t in ticks])
         ax.minorticks_off()
         ax.set_xlabel("Subjects trained on")
-        ax.set_ylabel(_YLABELS[cohort])
+        ax.set_ylabel(_YLABEL)
         ax.set_ylim(0.5, 0.95)
         ax.grid(axis="y", color=style.GRID, linewidth=0.8)
         figure.legend(loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.55, 0.02))

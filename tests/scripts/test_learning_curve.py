@@ -74,3 +74,9 @@ def test_summarise_reports_the_gap_to_spike_rate(module):
     out = out.set_index(["trained", "size", "method"])["mean"]
     assert np.isclose(out[("children", 56, "model - spikes")], 0.1)
     assert np.isclose(out[("children", 56, "children - adults at 56")], 0.2)
+
+
+def test_mark_adults_scores_only_seizure_free_subjects(module):
+    frame = pd.DataFrame({"subject": ["a", "b"]})
+    patients = pd.DataFrame({"subject": ["a", "b"], "outcome": ["S", "F"]})
+    assert list(module.mark_adults(frame, patients)["inside"]) == [True, False]

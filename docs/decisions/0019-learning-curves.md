@@ -23,3 +23,6 @@
 
 ## Amendment, 2026-12-11: spatial null added to the curves (after the results were seen)
 `null_conrad` (region and density) is fitted at every size beside the others, so that figures can show it. The three reading rules are unchanged.
+
+## Amendment, 2026-12-11: one scoring definition for both cohorts (after the results were seen)
+Adults are now scored as children are: onset-zone contacts against contacts left in place, in seizure-free subjects (36 of 56). Before, adults were scored against all other contacts in all 56. Training is unchanged. `model - null_conrad` at the full training size is also reported. The earlier adult head-to-head results keep their own definition.

@@ -19,7 +19,7 @@ from omegaconf import DictConfig
 
 sys.path.insert(0, str(Path(__file__).parent))
 from child_trained import folds_by_site
-from learning_curve import REPEATS, blocks_of, fit_and_score, per_subject
+from learning_curve import REPEATS, blocks_of, fit_and_score, mark_adults, per_subject
 
 CASES = ("typical", "works poorly")
 TITLES = {"typical": "typical result", "works poorly": "poor result"}
@@ -83,7 +83,11 @@ def main(cfg: DictConfig) -> None:
     out = root / "docs/figures"
     exp = cfg.experiment
     children = mapped(pediatric_scores(root, list(exp.cs), exp.n_jobs))
-    adults = pd.read_parquet(root / "data/derived/hup/scores.parquet")
+    hup = root / "data/derived/hup"
+    scored = pd.read_parquet(hup / "scores.parquet")
+    resected = pd.read_parquet(hup / "tables/contacts.parquet")[["subject", "contact", "resected"]]
+    scored = scored.merge(resected, on=["subject", "contact"], validate="one_to_one")
+    adults = mapped(mark_adults(scored, pd.read_parquet(hup / "tables/patients.parquet")))
     surface = brain.fsaverage_surface()
     chosen = []
     for cohort, label, contacts in [
@@ -110,9 +114,7 @@ def main(cfg: DictConfig) -> None:
 
 def per_subject_all(contacts: pd.DataFrame, column: str) -> pd.Series:
     """AUROC per subject over the contacts drawn."""
-    return per_subject(
-        contacts.assign(resected_known=True, resected=False), contacts[column], False
-    )
+    return per_subject(contacts, contacts[column], channel=False)
 
 
 if __name__ == "__main__":
