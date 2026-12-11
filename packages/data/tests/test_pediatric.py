@@ -76,3 +76,14 @@ def test_segments_cover_the_first_ten_minutes_and_cut_between_windows():
     assert pediatric.segments(500 * 100, 100.0) == [(0, 30400), (30400, 50000)]
     long = pediatric.segments(5000 * 100, 100.0)
     assert long == [(0, 30400), (30400, 60800)]  # 76 windows, then stop
+
+
+def test_signal_stretches_drop_blank_windows_without_splicing():
+    data = np.random.default_rng(0).normal(0, 1e-5, (2, 8 * 100 * 5 + 50))
+    assert pediatric.signal_stretches(data, 100.0) == [(0, 4050)]  # nothing blank
+    data[:, 800:2400] = 0.0
+    assert pediatric.signal_stretches(data, 100.0) == [(0, 800), (2400, 4050)]
+    data[0, 800:1600] = np.linspace(0, 1e-5, 800)  # one live channel keeps the window
+    assert pediatric.signal_stretches(data, 100.0) == [(0, 1600), (2400, 4050)]
+    data[:, :] = 0.0
+    assert pediatric.signal_stretches(data, 100.0) == []
