@@ -9,7 +9,7 @@
 - **Output:** one 768-d token per contact per 0.5 s
 - **Requires:** Python 3.12+, neuroai December 2026 release
 - **Reported numbers:** not collected
-- **Our numbers:** none yet; [feasibility](../experiments/2026-12-10-ubm-feasibility.md) only (0.10 s per 8 s window on MPS)
+- **Our numbers:** onset-zone AUROC 0.81 on 56 HUP patients ([comparison](../experiments/2026-12-10-model-comparison.md)); 0.10 s per 8 s window on MPS
 
 ## Pretraining overlap with HUP
 - **The paper** does not name HUP. It says the public weights were trained on the datasets "cleared for release" (section A.4, page 41); we found no list of them, in the paper or the checkpoint's `config.json`.

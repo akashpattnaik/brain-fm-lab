@@ -1,0 +1,268 @@
+pooling,implant,model,metric,patients,mean,low,high,detectable_gain
+all,all,spike_rate_raw,auroc,56,0.7397,0.6859,0.7926,
+all,all,spike_rate_raw,average_precision,56,0.3972,0.3206,0.4758,
+all,all,null_conrad,auroc,56,0.7558,0.7035,0.8081,
+all,all,null_conrad,average_precision,56,0.4090,0.3296,0.4931,
+all,all,null_conrad_l2,auroc,56,0.7565,0.7045,0.8085,
+all,all,null_conrad_l2,average_precision,56,0.4088,0.3293,0.4928,
+all,all,null_position,auroc,56,0.6812,0.6222,0.7397,
+all,all,null_position,average_precision,56,0.2983,0.2368,0.3630,
+all,all,null_position+spikes,auroc,56,0.7591,0.7067,0.8105,
+all,all,null_position+spikes,average_precision,56,0.4208,0.3450,0.4968,
+all,all,null_position+model,auroc,56,0.8098,0.7621,0.8534,
+all,all,null_position+model,average_precision,56,0.4672,0.3981,0.5362,
+all,all,null_conrad+model,auroc,56,0.8110,0.7635,0.8545,
+all,all,null_conrad+model,average_precision,56,0.4712,0.4016,0.5403,
+all,all,null_position+spikes+model,auroc,56,0.8159,0.7690,0.8587,
+all,all,null_position+spikes+model,average_precision,56,0.4785,0.4071,0.5497,
+all,all,model,auroc,56,0.8096,0.7620,0.8531,
+all,all,model,average_precision,56,0.4665,0.3975,0.5353,
+all,all,model@blank_position,auroc,56,0.7780,0.7271,0.8246,
+all,all,model@blank_position,average_precision,56,0.4133,0.3449,0.4838,
+all,all,model@shuffled_position,auroc,56,0.7130,0.6601,0.7620,
+all,all,model@shuffled_position,average_precision,56,0.2933,0.2404,0.3478,
+all,all,model@untrained,auroc,56,0.6802,0.6164,0.7417,
+all,all,model@untrained,average_precision,56,0.3076,0.2444,0.3735,
+all,all,null_position+model@blank_position,auroc,56,0.7785,0.7276,0.8252,
+all,all,null_position+model@blank_position,average_precision,56,0.4138,0.3453,0.4841,
+all,all,null_position+model@shuffled_position,auroc,56,0.7128,0.6604,0.7617,
+all,all,null_position+model@shuffled_position,average_precision,56,0.2923,0.2402,0.3469,
+all,all,null_position+model@untrained,auroc,56,0.6768,0.6144,0.7379,
+all,all,null_position+model@untrained,average_precision,56,0.3084,0.2457,0.3740,
+first5,all,spike_rate_raw,auroc,56,0.7238,0.6730,0.7742,
+first5,all,spike_rate_raw,average_precision,56,0.3549,0.2811,0.4313,
+first5,all,null_conrad,auroc,56,0.7558,0.7035,0.8081,
+first5,all,null_conrad,average_precision,56,0.4090,0.3296,0.4931,
+first5,all,null_conrad_l2,auroc,56,0.7565,0.7045,0.8085,
+first5,all,null_conrad_l2,average_precision,56,0.4088,0.3293,0.4928,
+first5,all,null_position,auroc,56,0.6812,0.6222,0.7397,
+first5,all,null_position,average_precision,56,0.2983,0.2368,0.3630,
+first5,all,null_position+spikes,auroc,56,0.7559,0.7043,0.8064,
+first5,all,null_position+spikes,average_precision,56,0.3917,0.3196,0.4657,
+first5,all,null_position+model,auroc,56,0.8056,0.7576,0.8495,
+first5,all,null_position+model,average_precision,56,0.4537,0.3852,0.5217,
+first5,all,null_conrad+model,auroc,56,0.8075,0.7600,0.8509,
+first5,all,null_conrad+model,average_precision,56,0.4571,0.3878,0.5256,
+first5,all,null_position+spikes+model,auroc,56,0.8095,0.7618,0.8529,
+first5,all,null_position+spikes+model,average_precision,56,0.4604,0.3906,0.5302,
+meanstd,all,spike_rate_raw,auroc,56,0.7397,0.6859,0.7926,
+meanstd,all,spike_rate_raw,average_precision,56,0.3972,0.3206,0.4758,
+meanstd,all,null_conrad,auroc,56,0.7558,0.7035,0.8081,
+meanstd,all,null_conrad,average_precision,56,0.4090,0.3296,0.4931,
+meanstd,all,null_conrad_l2,auroc,56,0.7565,0.7045,0.8085,
+meanstd,all,null_conrad_l2,average_precision,56,0.4088,0.3293,0.4928,
+meanstd,all,null_position,auroc,56,0.6812,0.6222,0.7397,
+meanstd,all,null_position,average_precision,56,0.2983,0.2368,0.3630,
+meanstd,all,null_position+spikes,auroc,56,0.7591,0.7067,0.8105,
+meanstd,all,null_position+spikes,average_precision,56,0.4208,0.3450,0.4968,
+meanstd,all,null_position+model,auroc,56,0.8011,0.7506,0.8475,
+meanstd,all,null_position+model,average_precision,56,0.4568,0.3835,0.5300,
+meanstd,all,null_conrad+model,auroc,56,0.8025,0.7521,0.8488,
+meanstd,all,null_conrad+model,average_precision,56,0.4606,0.3871,0.5339,
+meanstd,all,null_position+spikes+model,auroc,56,0.8049,0.7555,0.8502,
+meanstd,all,null_position+spikes+model,average_precision,56,0.4668,0.3935,0.5404,
+all,all,null_position+spikes - null_position,auroc,56,0.0779,0.0364,0.1238,0.0620
+all,all,null_position - null_conrad,auroc,56,-0.0746,-0.1174,-0.0310,0.0636
+all,all,null_conrad_l2 - null_conrad,auroc,56,0.0008,-0.0007,0.0022,0.0020
+all,all,null_position+model - null_position,auroc,56,0.1287,0.0790,0.1782,0.0727
+all,all,null_conrad+model - null_conrad,auroc,56,0.0553,0.0160,0.0966,0.0583
+all,all,null_conrad+model - null_conrad_l2,auroc,56,0.0545,0.0154,0.0954,0.0580
+all,all,null_position+spikes+model - null_position+spikes,auroc,56,0.0568,0.0152,0.0997,0.0605
+all,all,model - model@blank_position,auroc,56,0.0316,-0.0069,0.0698,0.0553
+all,all,model - model@shuffled_position,auroc,56,0.0966,0.0591,0.1344,0.0542
+all,all,model - model@untrained,auroc,56,0.1295,0.0791,0.1801,0.0727
+all,all,null_position+model - null_position+model@blank_position,auroc,56,0.0314,-0.0069,0.0694,0.0552
+all,all,null_position+model - null_position+model@shuffled_position,auroc,56,0.0971,0.0595,0.1346,0.0539
+all,all,null_position+model - null_position+model@untrained,auroc,56,0.1331,0.0834,0.1826,0.0715
+first5,all,null_position+spikes - null_position,auroc,56,0.0747,0.0353,0.1186,0.0590
+first5,all,null_position - null_conrad,auroc,56,-0.0746,-0.1174,-0.0310,0.0636
+first5,all,null_conrad_l2 - null_conrad,auroc,56,0.0008,-0.0007,0.0022,0.0020
+first5,all,null_position+model - null_position,auroc,56,0.1244,0.0731,0.1755,0.0748
+first5,all,null_conrad+model - null_conrad,auroc,56,0.0517,0.0113,0.0938,0.0602
+first5,all,null_conrad+model - null_conrad_l2,auroc,56,0.0510,0.0106,0.0931,0.0600
+first5,all,null_position+spikes+model - null_position+spikes,auroc,56,0.0537,0.0159,0.0923,0.0545
+meanstd,all,null_position+spikes - null_position,auroc,56,0.0779,0.0364,0.1238,0.0620
+meanstd,all,null_position - null_conrad,auroc,56,-0.0746,-0.1174,-0.0310,0.0636
+meanstd,all,null_conrad_l2 - null_conrad,auroc,56,0.0008,-0.0007,0.0022,0.0020
+meanstd,all,null_position+model - null_position,auroc,56,0.1199,0.0689,0.1713,0.0745
+meanstd,all,null_conrad+model - null_conrad,auroc,56,0.0467,0.0053,0.0917,0.0629
+meanstd,all,null_conrad+model - null_conrad_l2,auroc,56,0.0460,0.0045,0.0909,0.0627
+meanstd,all,null_position+spikes+model - null_position+spikes,auroc,56,0.0458,0.0045,0.0886,0.0601
+all,SEEG,spike_rate_raw,auroc,36,0.7964,0.7354,0.8540,
+all,SEEG,spike_rate_raw,average_precision,36,0.4652,0.3734,0.5582,
+all,SEEG,null_conrad,auroc,36,0.7599,0.6883,0.8282,
+all,SEEG,null_conrad,average_precision,36,0.4323,0.3250,0.5428,
+all,SEEG,null_conrad_l2,auroc,36,0.7609,0.6895,0.8288,
+all,SEEG,null_conrad_l2,average_precision,36,0.4326,0.3254,0.5428,
+all,SEEG,null_position,auroc,36,0.6939,0.6106,0.7726,
+all,SEEG,null_position,average_precision,36,0.3327,0.2454,0.4254,
+all,SEEG,null_position+spikes,auroc,36,0.8064,0.7437,0.8649,
+all,SEEG,null_position+spikes,average_precision,36,0.4974,0.3985,0.5966,
+all,SEEG,null_position+model,auroc,36,0.8433,0.7936,0.8874,
+all,SEEG,null_position+model,average_precision,36,0.5197,0.4282,0.6090,
+all,SEEG,null_conrad+model,auroc,36,0.8447,0.7954,0.8884,
+all,SEEG,null_conrad+model,average_precision,36,0.5250,0.4331,0.6141,
+all,SEEG,null_position+spikes+model,auroc,36,0.8531,0.8077,0.8943,
+all,SEEG,null_position+spikes+model,average_precision,36,0.5407,0.4457,0.6309,
+all,SEEG,model,auroc,36,0.8433,0.7936,0.8874,
+all,SEEG,model,average_precision,36,0.5191,0.4275,0.6084,
+all,SEEG,model@blank_position,auroc,36,0.8264,0.7738,0.8749,
+all,SEEG,model@blank_position,average_precision,36,0.4643,0.3794,0.5500,
+all,SEEG,model@shuffled_position,auroc,36,0.7532,0.6984,0.8043,
+all,SEEG,model@shuffled_position,average_precision,36,0.3209,0.2497,0.3987,
+all,SEEG,model@untrained,auroc,36,0.6904,0.6025,0.7718,
+all,SEEG,model@untrained,average_precision,36,0.3388,0.2559,0.4273,
+all,SEEG,null_position+model@blank_position,auroc,36,0.8267,0.7741,0.8751,
+all,SEEG,null_position+model@blank_position,average_precision,36,0.4641,0.3793,0.5495,
+all,SEEG,null_position+model@shuffled_position,auroc,36,0.7530,0.6984,0.8037,
+all,SEEG,null_position+model@shuffled_position,average_precision,36,0.3206,0.2496,0.3976,
+all,SEEG,null_position+model@untrained,auroc,36,0.6926,0.6057,0.7729,
+all,SEEG,null_position+model@untrained,average_precision,36,0.3416,0.2621,0.4255,
+first5,SEEG,spike_rate_raw,auroc,36,0.7649,0.7060,0.8237,
+first5,SEEG,spike_rate_raw,average_precision,36,0.4107,0.3162,0.5070,
+first5,SEEG,null_conrad,auroc,36,0.7599,0.6883,0.8282,
+first5,SEEG,null_conrad,average_precision,36,0.4323,0.3250,0.5428,
+first5,SEEG,null_conrad_l2,auroc,36,0.7609,0.6895,0.8288,
+first5,SEEG,null_conrad_l2,average_precision,36,0.4326,0.3254,0.5428,
+first5,SEEG,null_position,auroc,36,0.6939,0.6106,0.7726,
+first5,SEEG,null_position,average_precision,36,0.3327,0.2454,0.4254,
+first5,SEEG,null_position+spikes,auroc,36,0.7904,0.7269,0.8493,
+first5,SEEG,null_position+spikes,average_precision,36,0.4446,0.3482,0.5422,
+first5,SEEG,null_position+model,auroc,36,0.8355,0.7844,0.8818,
+first5,SEEG,null_position+model,average_precision,36,0.5033,0.4108,0.5936,
+first5,SEEG,null_conrad+model,auroc,36,0.8376,0.7870,0.8836,
+first5,SEEG,null_conrad+model,average_precision,36,0.5072,0.4138,0.5983,
+first5,SEEG,null_position+spikes+model,auroc,36,0.8413,0.7919,0.8861,
+first5,SEEG,null_position+spikes+model,average_precision,36,0.5124,0.4189,0.6037,
+meanstd,SEEG,spike_rate_raw,auroc,36,0.7964,0.7354,0.8540,
+meanstd,SEEG,spike_rate_raw,average_precision,36,0.4652,0.3734,0.5582,
+meanstd,SEEG,null_conrad,auroc,36,0.7599,0.6883,0.8282,
+meanstd,SEEG,null_conrad,average_precision,36,0.4323,0.3250,0.5428,
+meanstd,SEEG,null_conrad_l2,auroc,36,0.7609,0.6895,0.8288,
+meanstd,SEEG,null_conrad_l2,average_precision,36,0.4326,0.3254,0.5428,
+meanstd,SEEG,null_position,auroc,36,0.6939,0.6106,0.7726,
+meanstd,SEEG,null_position,average_precision,36,0.3327,0.2454,0.4254,
+meanstd,SEEG,null_position+spikes,auroc,36,0.8064,0.7437,0.8649,
+meanstd,SEEG,null_position+spikes,average_precision,36,0.4974,0.3985,0.5966,
+meanstd,SEEG,null_position+model,auroc,36,0.8366,0.7846,0.8830,
+meanstd,SEEG,null_position+model,average_precision,36,0.5066,0.4082,0.6035,
+meanstd,SEEG,null_conrad+model,auroc,36,0.8376,0.7857,0.8837,
+meanstd,SEEG,null_conrad+model,average_precision,36,0.5099,0.4107,0.6069,
+meanstd,SEEG,null_position+spikes+model,auroc,36,0.8418,0.7934,0.8858,
+meanstd,SEEG,null_position+spikes+model,average_precision,36,0.5194,0.4220,0.6151,
+all,SEEG,null_position+spikes - null_position,auroc,36,0.1125,0.0577,0.1740,0.0831
+all,SEEG,null_position - null_conrad,auroc,36,-0.0660,-0.1228,-0.0070,0.0849
+all,SEEG,null_conrad_l2 - null_conrad,auroc,36,0.0010,-0.0009,0.0029,0.0028
+all,SEEG,null_position+model - null_position,auroc,36,0.1495,0.0918,0.2120,0.0880
+all,SEEG,null_conrad+model - null_conrad,auroc,36,0.0848,0.0348,0.1382,0.0744
+all,SEEG,null_conrad+model - null_conrad_l2,auroc,36,0.0838,0.0340,0.1372,0.0739
+all,SEEG,null_position+spikes+model - null_position+spikes,auroc,36,0.0467,-0.0012,0.0966,0.0719
+all,SEEG,model - model@blank_position,auroc,36,0.0169,-0.0335,0.0682,0.0733
+all,SEEG,model - model@shuffled_position,auroc,36,0.0901,0.0389,0.1417,0.0746
+all,SEEG,model - model@untrained,auroc,36,0.1529,0.0951,0.2150,0.0870
+all,SEEG,null_position+model - null_position+model@blank_position,auroc,36,0.0167,-0.0337,0.0680,0.0732
+all,SEEG,null_position+model - null_position+model@shuffled_position,auroc,36,0.0903,0.0391,0.1417,0.0742
+all,SEEG,null_position+model - null_position+model@untrained,auroc,36,0.1507,0.0941,0.2121,0.0857
+first5,SEEG,null_position+spikes - null_position,auroc,36,0.0965,0.0455,0.1542,0.0782
+first5,SEEG,null_position - null_conrad,auroc,36,-0.0660,-0.1228,-0.0070,0.0849
+first5,SEEG,null_conrad_l2 - null_conrad,auroc,36,0.0010,-0.0009,0.0029,0.0028
+first5,SEEG,null_position+model - null_position,auroc,36,0.1416,0.0810,0.2062,0.0913
+first5,SEEG,null_conrad+model - null_conrad,auroc,36,0.0777,0.0231,0.1348,0.0806
+first5,SEEG,null_conrad+model - null_conrad_l2,auroc,36,0.0767,0.0220,0.1337,0.0803
+first5,SEEG,null_position+spikes+model - null_position+spikes,auroc,36,0.0509,0.0078,0.0950,0.0649
+meanstd,SEEG,null_position+spikes - null_position,auroc,36,0.1125,0.0577,0.1740,0.0831
+meanstd,SEEG,null_position - null_conrad,auroc,36,-0.0660,-0.1228,-0.0070,0.0849
+meanstd,SEEG,null_conrad_l2 - null_conrad,auroc,36,0.0010,-0.0009,0.0029,0.0028
+meanstd,SEEG,null_position+model - null_position,auroc,36,0.1427,0.0812,0.2064,0.0915
+meanstd,SEEG,null_conrad+model - null_conrad,auroc,36,0.0777,0.0254,0.1359,0.0795
+meanstd,SEEG,null_conrad+model - null_conrad_l2,auroc,36,0.0767,0.0247,0.1344,0.0791
+meanstd,SEEG,null_position+spikes+model - null_position+spikes,auroc,36,0.0355,-0.0138,0.0846,0.0722
+all,ECOG,spike_rate_raw,auroc,20,0.6378,0.5532,0.7262,
+all,ECOG,spike_rate_raw,average_precision,20,0.2747,0.1715,0.3987,
+all,ECOG,null_conrad,auroc,20,0.7484,0.6761,0.8182,
+all,ECOG,null_conrad,average_precision,20,0.3672,0.2542,0.4924,
+all,ECOG,null_conrad_l2,auroc,20,0.7488,0.6773,0.8183,
+all,ECOG,null_conrad_l2,average_precision,20,0.3659,0.2526,0.4913,
+all,ECOG,null_position,auroc,20,0.6582,0.5737,0.7395,
+all,ECOG,null_position,average_precision,20,0.2364,0.1735,0.3035,
+all,ECOG,null_position+spikes,auroc,20,0.6740,0.5890,0.7600,
+all,ECOG,null_position+spikes,average_precision,20,0.2828,0.1969,0.3820,
+all,ECOG,null_position+model,auroc,20,0.7495,0.6513,0.8328,
+all,ECOG,null_position+model,average_precision,20,0.3727,0.2795,0.4731,
+all,ECOG,null_conrad+model,auroc,20,0.7505,0.6524,0.8331,
+all,ECOG,null_conrad+model,average_precision,20,0.3745,0.2806,0.4752,
+all,ECOG,null_position+spikes+model,auroc,20,0.7490,0.6494,0.8322,
+all,ECOG,null_position+spikes+model,average_precision,20,0.3665,0.2728,0.4686,
+all,ECOG,model,auroc,20,0.7490,0.6509,0.8323,
+all,ECOG,model,average_precision,20,0.3717,0.2787,0.4720,
+all,ECOG,model@blank_position,auroc,20,0.6909,0.5923,0.7762,
+all,ECOG,model@blank_position,average_precision,20,0.3215,0.2222,0.4307,
+all,ECOG,model@shuffled_position,auroc,20,0.6407,0.5449,0.7282,
+all,ECOG,model@shuffled_position,average_precision,20,0.2434,0.1797,0.3119,
+all,ECOG,model@untrained,auroc,20,0.6617,0.5742,0.7500,
+all,ECOG,model@untrained,average_precision,20,0.2514,0.1682,0.3529,
+all,ECOG,null_position+model@blank_position,auroc,20,0.6918,0.5932,0.7770,
+all,ECOG,null_position+model@blank_position,average_precision,20,0.3232,0.2234,0.4326,
+all,ECOG,null_position+model@shuffled_position,auroc,20,0.6404,0.5448,0.7274,
+all,ECOG,null_position+model@shuffled_position,average_precision,20,0.2413,0.1783,0.3097,
+all,ECOG,null_position+model@untrained,auroc,20,0.6482,0.5636,0.7340,
+all,ECOG,null_position+model@untrained,average_precision,20,0.2485,0.1608,0.3596,
+first5,ECOG,spike_rate_raw,auroc,20,0.6497,0.5669,0.7336,
+first5,ECOG,spike_rate_raw,average_precision,20,0.2545,0.1648,0.3638,
+first5,ECOG,null_conrad,auroc,20,0.7484,0.6761,0.8182,
+first5,ECOG,null_conrad,average_precision,20,0.3672,0.2542,0.4924,
+first5,ECOG,null_conrad_l2,auroc,20,0.7488,0.6773,0.8183,
+first5,ECOG,null_conrad_l2,average_precision,20,0.3659,0.2526,0.4913,
+first5,ECOG,null_position,auroc,20,0.6582,0.5737,0.7395,
+first5,ECOG,null_position,average_precision,20,0.2364,0.1735,0.3035,
+first5,ECOG,null_position+spikes,auroc,20,0.6937,0.6073,0.7808,
+first5,ECOG,null_position+spikes,average_precision,20,0.2965,0.2076,0.4020,
+first5,ECOG,null_position+model,auroc,20,0.7518,0.6522,0.8348,
+first5,ECOG,null_position+model,average_precision,20,0.3643,0.2754,0.4640,
+first5,ECOG,null_conrad+model,auroc,20,0.7534,0.6544,0.8354,
+first5,ECOG,null_conrad+model,average_precision,20,0.3669,0.2759,0.4677,
+first5,ECOG,null_position+spikes+model,auroc,20,0.7524,0.6521,0.8347,
+first5,ECOG,null_position+spikes+model,average_precision,20,0.3668,0.2747,0.4697,
+meanstd,ECOG,spike_rate_raw,auroc,20,0.6378,0.5532,0.7262,
+meanstd,ECOG,spike_rate_raw,average_precision,20,0.2747,0.1715,0.3987,
+meanstd,ECOG,null_conrad,auroc,20,0.7484,0.6761,0.8182,
+meanstd,ECOG,null_conrad,average_precision,20,0.3672,0.2542,0.4924,
+meanstd,ECOG,null_conrad_l2,auroc,20,0.7488,0.6773,0.8183,
+meanstd,ECOG,null_conrad_l2,average_precision,20,0.3659,0.2526,0.4913,
+meanstd,ECOG,null_position,auroc,20,0.6582,0.5737,0.7395,
+meanstd,ECOG,null_position,average_precision,20,0.2364,0.1735,0.3035,
+meanstd,ECOG,null_position+spikes,auroc,20,0.6740,0.5890,0.7600,
+meanstd,ECOG,null_position+spikes,average_precision,20,0.2828,0.1969,0.3820,
+meanstd,ECOG,null_position+model,auroc,20,0.7372,0.6331,0.8268,
+meanstd,ECOG,null_position+model,average_precision,20,0.3673,0.2722,0.4734,
+meanstd,ECOG,null_conrad+model,auroc,20,0.7394,0.6359,0.8281,
+meanstd,ECOG,null_conrad+model,average_precision,20,0.3718,0.2751,0.4792,
+meanstd,ECOG,null_position+spikes+model,auroc,20,0.7384,0.6341,0.8272,
+meanstd,ECOG,null_position+spikes+model,average_precision,20,0.3721,0.2751,0.4794,
+all,ECOG,null_position+spikes - null_position,auroc,20,0.0158,-0.0357,0.0688,0.0761
+all,ECOG,null_position - null_conrad,auroc,20,-0.0902,-0.1511,-0.0251,0.0935
+all,ECOG,null_conrad_l2 - null_conrad,auroc,20,0.0004,-0.0016,0.0020,0.0027
+all,ECOG,null_position+model - null_position,auroc,20,0.0913,-0.0032,0.1689,0.1275
+all,ECOG,null_conrad+model - null_conrad,auroc,20,0.0021,-0.0564,0.0605,0.0860
+all,ECOG,null_conrad+model - null_conrad_l2,auroc,20,0.0017,-0.0566,0.0601,0.0861
+all,ECOG,null_position+spikes+model - null_position+spikes,auroc,20,0.0750,-0.0001,0.1498,0.1110
+all,ECOG,model - model@blank_position,auroc,20,0.0581,-0.0009,0.1096,0.0808
+all,ECOG,model - model@shuffled_position,auroc,20,0.1083,0.0569,0.1576,0.0725
+all,ECOG,model - model@untrained,auroc,20,0.0873,-0.0036,0.1715,0.1289
+all,ECOG,null_position+model - null_position+model@blank_position,auroc,20,0.0578,-0.0006,0.1091,0.0803
+all,ECOG,null_position+model - null_position+model@shuffled_position,auroc,20,0.1092,0.0585,0.1584,0.0721
+all,ECOG,null_position+model - null_position+model@untrained,auroc,20,0.1013,0.0109,0.1834,0.1280
+first5,ECOG,null_position+spikes - null_position,auroc,20,0.0355,-0.0209,0.0944,0.0834
+first5,ECOG,null_position - null_conrad,auroc,20,-0.0902,-0.1511,-0.0251,0.0935
+first5,ECOG,null_conrad_l2 - null_conrad,auroc,20,0.0004,-0.0016,0.0020,0.0027
+first5,ECOG,null_position+model - null_position,auroc,20,0.0935,-0.0035,0.1722,0.1308
+first5,ECOG,null_conrad+model - null_conrad,auroc,20,0.0050,-0.0521,0.0571,0.0799
+first5,ECOG,null_conrad+model - null_conrad_l2,auroc,20,0.0047,-0.0529,0.0567,0.0799
+first5,ECOG,null_position+spikes+model - null_position+spikes,auroc,20,0.0587,-0.0095,0.1269,0.1006
+meanstd,ECOG,null_position+spikes - null_position,auroc,20,0.0158,-0.0357,0.0688,0.0761
+meanstd,ECOG,null_position - null_conrad,auroc,20,-0.0902,-0.1511,-0.0251,0.0935
+meanstd,ECOG,null_conrad_l2 - null_conrad,auroc,20,0.0004,-0.0016,0.0020,0.0027
+meanstd,ECOG,null_position+model - null_position,auroc,20,0.0790,-0.0171,0.1564,0.1270
+meanstd,ECOG,null_conrad+model - null_conrad,auroc,20,-0.0090,-0.0744,0.0551,0.0957
+meanstd,ECOG,null_conrad+model - null_conrad_l2,auroc,20,-0.0094,-0.0747,0.0548,0.0960
+meanstd,ECOG,null_position+spikes+model - null_position+spikes,auroc,20,0.0644,-0.0092,0.1376,0.1082
