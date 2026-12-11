@@ -594,6 +594,7 @@ dependencies = [
     { name = "safetensors" },
     { name = "scikit-learn" },
     { name = "scipy" },
+    { name = "torch" },
     { name = "torchvision" },
     { name = "wandb" },
 ]
@@ -614,6 +615,7 @@ requires-dist = [
     { name = "safetensors", specifier = ">=0.8.0" },
     { name = "scikit-learn" },
     { name = "scipy" },
+    { name = "torch" },
     { name = "torchvision", specifier = ">=0.29.2" },
     { name = "wandb" },
 ]
