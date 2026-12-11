@@ -266,3 +266,80 @@ def subgroup_forest(table: pd.DataFrame):
         first.invert_yaxis()
         figure.supxlabel("AUROC difference, Universal Brain Model minus method (95% CI)", y=-0.09)
     return figure
+
+
+# (panel, trained on, method, legend entry, colour, line, filled, side)
+_CURVES = (
+    ("children", "children", "model", "Universal Brain Model", style.ACCENT, "-", True, 1),
+    ("children", "adults", "model", "Universal Brain Model, trained on adults", style.ACCENT,
+     "--", False, -1),
+    ("children", "children", "conventional", "Combined baseline", style.OTHER, "-", True, 0),
+    ("adults", "adults", "model", None, style.ACCENT, "-", True, 1),
+    ("adults", "adults", "conventional", None, style.OTHER, "-", True, 0),
+)  # fmt: skip
+_PANELS = {
+    "children": ("Children", "AUROC: onset-zone contacts\nvs contacts left in place"),
+    "adults": ("Adults", "AUROC: onset-zone contacts\nvs all other contacts"),
+}
+# what "all" (size 0) means for each (trained on, scored on)
+_ALL_SIZES = {("children", "children"): 127, ("adults", "children"): 56, ("adults", "adults"): 45}
+
+
+def learning_curves(summary: pd.DataFrame):
+    """AUROC by number of training subjects, and the model's lead over spike rate beneath.
+
+    `summary` is `learning-curve-summary.csv`. Bars are 95% intervals over scored subjects.
+    """
+    table = summary.copy()
+    table["x"] = [
+        _ALL_SIZES[(r.trained, r.scored)] if r.size_ == 0 else r.size_
+        for r in table.rename(columns={"size": "size_"}).itertuples()
+    ]
+    with style.context():
+        figure, grid = plt.subplots(
+            2, 2, figsize=(11, 7), sharex="col", sharey="row",
+            gridspec_kw={"height_ratios": [2.6, 1], "width_ratios": [1.4, 1]},
+        )  # fmt: skip
+        for column, (panel, (title, ylabel)) in enumerate(_PANELS.items()):
+            top, bottom = grid[0, column], grid[1, column]
+            here = table[table["scored"] == panel]
+            for where, trained, method, name, colour, line, filled, side in _CURVES:
+                if where != panel:
+                    continue
+                look = {
+                    "color": colour, "linestyle": line, "linewidth": 2, "marker": "o",
+                    "markersize": 7, "markerfacecolor": colour if filled else style.SURFACE,
+                    "capsize": 3, "elinewidth": 1.2,
+                }  # fmt: skip
+                axes = [(top, method)] + ([(bottom, "model - spikes")] if method == "model" else [])
+                for ax, key in axes:
+                    part = here[(here["trained"] == trained) & (here["method"] == key)]
+                    part = part.sort_values("x")
+                    errors = [part["mean"] - part["low"], part["high"] - part["mean"]]
+                    # a small sideways step so that intervals at one size stay readable
+                    ax.errorbar(part["x"] * 1.035**side, part["mean"], errors, label=name, **look)
+            (spikes,) = here[here["method"] == "spikes"].itertuples()
+            top.axhline(spikes.mean, color=style.INK, linestyle=":", linewidth=1.8)
+            edge = 175 if panel == "children" else 62
+            top.errorbar(
+                edge, spikes.mean, [[spikes.mean - spikes.low], [spikes.high - spikes.mean]],
+                color=style.INK, marker="s", markersize=6, capsize=3, linestyle=":",
+                label="Spike rate (no training)",
+            )  # fmt: skip
+            bottom.axhline(0, color=style.INK, linestyle=":", linewidth=1.8)
+            ticks = [10, 20, 56, 127] if panel == "children" else [10, 20, 45]
+            bottom.set_xscale("log")
+            bottom.set_xticks(ticks, [str(t) for t in ticks])
+            bottom.minorticks_off()
+            bottom.set_xlabel("Subjects trained on")
+            top.set_title(title)
+            top.set_ylabel(ylabel)
+            top.yaxis.label.set_visible(True)
+            top.tick_params(labelleft=True)
+            for ax in (top, bottom):
+                ax.grid(axis="y", color=style.GRID, linewidth=0.8)
+        grid[1, 0].set_ylabel("Model minus\nspike rate (AUROC)")
+        figure.legend(*grid[0, 0].get_legend_handles_labels(), loc="lower center", ncol=4,
+                      frameon=False, bbox_to_anchor=(0.5, -0.04))  # fmt: skip
+        figure.tight_layout()
+    return figure

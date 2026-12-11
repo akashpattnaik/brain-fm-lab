@@ -65,3 +65,19 @@ def test_group_figures_carry_no_titles():
         assert all(not a.get_title(loc=loc) for a in figure.axes for loc in ("left", "center"))
         assert figure.axes[0].get_ylabel() or figure.axes[0].get_xlabel()
     plt.close("all")
+
+
+def test_learning_curves_draws_each_cohort_with_its_difference_strip():
+    rows = []
+    for trained, scored in [("children", "children"), ("adults", "children"), ("adults", "adults")]:
+        for size in (10, 0):
+            for method in ("model", "conventional", "model - spikes"):
+                rows.append((trained, scored, size, method, 0.8, 0.7, 0.9))
+    for cohort in ("children", "adults"):
+        rows.append((cohort, cohort, 0, "spikes", 0.75, 0.7, 0.8))
+    columns = ["trained", "scored", "size", "method", "mean", "low", "high"]
+    figure = macro.learning_curves(pd.DataFrame(rows, columns=columns))
+    assert len(figure.axes) == 4
+    names = [t.get_text() for t in figure.legends[0].get_texts()]
+    assert "Universal Brain Model, trained on adults" in names and len(names) == 4
+    plt.close(figure)
