@@ -24,3 +24,17 @@ With 10 or 20 training subjects the combined baseline's mean is above the model'
 
 ## Limits
 Exploratory, on data already scored. Intervals cover which subjects are scored, not which are trained on (five draws). Adults and children differ in age, hospital and sleep state together. The model probably saw these recordings in pretraining.
+
+## Update, 2026-12-11: adults scored as children are
+This replaces the "Adults, other adults" row and adult comparisons above (ADR 0019 amendment). Scored in the 36 seizure-free adults, onset zone against contacts left in place; trained as before.
+
+| At the full training size, adults | Value (95% interval) |
+|---|---|
+| Model | 0.817 (0.753 to 0.873) |
+| Spike rate | 0.749 (0.684 to 0.811) |
+| Spatial null | 0.776 (0.714 to 0.835) |
+| Combined baseline | 0.838 (0.785 to 0.884) |
+| Model minus spike rate | +0.069 (0.022 to 0.116) |
+| Model minus spatial null | +0.042 (-0.017 to 0.101) |
+
+With 10 or 20 adults the model's interval against spike rate includes zero. In children, model minus spatial null is +0.240 (0.194 to 0.288).
