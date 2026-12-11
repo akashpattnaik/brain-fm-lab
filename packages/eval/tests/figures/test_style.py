@@ -26,11 +26,11 @@ def contrast(a, b):
 
 
 def test_colours_are_high_contrast_and_separable_without_hue():
-    for colour in (style.ACCENT, style.OTHER, style.MUTED, style.INK):
+    colours = (style.ACCENT, style.OTHER, style.MUTED, style.INK, style.HIT, style.FALSE_PICK)
+    for colour in colours:
         assert contrast(colour, style.SURFACE) >= 3
     assert contrast(style.ACCENT, style.OTHER) >= 2
-    ramp = [luminance(style.SCORES(x)) for x in (0.0, 0.25, 0.5, 0.75, 1.0)]
-    assert ramp == sorted(ramp, reverse=True)
+    assert contrast(style.HIT, style.INK) >= 3  # found against missed
 
 
 def test_inline_names_are_one_line_and_keep_proper_nouns():

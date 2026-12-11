@@ -76,6 +76,23 @@ def outcome_auc(
     ).assign(metric="auc", subjects=len(y))
 
 
+def channel_per_subject(
+    contacts: pd.DataFrame, free: pd.Series, methods: Sequence[str]
+) -> pd.DataFrame:
+    """One row per seizure-free subject and method; `positive_share` is chance for AP."""
+    kept = channel_contacts(contacts, free)
+    share = kept.groupby("subject")["soz"].mean()
+    return pd.concat(
+        [
+            metrics.per_patient(kept, kept[m].to_numpy(), "soz").assign(
+                method=m, positive_share=lambda t: t["subject"].map(share)
+            )
+            for m in methods
+        ],
+        ignore_index=True,
+    )[["subject", "method", "auroc", "average_precision", "positive_share"]]
+
+
 def channel_test(
     contacts: pd.DataFrame, free: pd.Series, methods: Sequence[str], reference: str = "model"
 ) -> pd.DataFrame:

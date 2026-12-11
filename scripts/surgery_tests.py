@@ -89,6 +89,10 @@ def main(cfg: DictConfig) -> None:
                 raise ValueError(f"{name}: does not reproduce the committed results")
         print(f"scored {name}", flush=True)
     summary = analyse(contacts, patients, exp.bootstrap)
+    free = surgery.seizure_free(patients)
+    surgery.channel_per_subject(contacts, free, list(METHODS)).to_csv(
+        root / "docs/benchmarks/surgery-channel-per-subject.csv", index=False, float_format="%.4f"
+    )
     summary.to_csv(root / "docs/benchmarks/surgery-summary.csv", index=False, float_format="%.4f")
     flat = {
         f"{r.test}/{r.analysis}/{r.method}/{r.metric}": r.mean

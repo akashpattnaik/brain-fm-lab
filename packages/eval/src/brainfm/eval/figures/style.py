@@ -3,7 +3,6 @@
 from pathlib import Path
 
 import matplotlib as mpl
-from matplotlib.colors import LinearSegmentedColormap
 
 SURFACE = "#ffffff"
 INK = "#191919"
@@ -13,8 +12,9 @@ GRID = "#e6e6e6"
 # greyscale printing; both are at least 3:1 against the surface (tests check this).
 ACCENT = "#0b5cad"  # the foundation model
 OTHER = "#949494"  # everything it is compared with
-# one hue, light to dark: low to high score
-SCORES = LinearSegmentedColormap.from_list("scores", ["#9ec5f0", "#2a78c9", "#06254a"])
+# brain maps: a method's top picks. Shape also differs, so colour is never the only cue.
+HIT = "#1e7fe0"  # picked, and in the clinicians' onset zone (sphere)
+FALSE_PICK = "#c25e00"  # picked, but outside it (cube)
 
 LABELS = {
     "model": "Universal Brain\nModel",
