@@ -71,3 +71,14 @@ Report both for the primary and key secondary comparisons.
 ## Amendment, 2026-12-10: the Conrad comparison, both penalized and not
 **Written after code review, before any model score** and before the penalized baseline had been run.
 `null_conrad+model` is L2-penalized and `null_conrad` is not, so a gain could come from the penalty. Test 2 above now requires `null_conrad+model` to beat **both** `null_conrad` (as published) and `null_conrad_l2` (the same features with a tuned L2 penalty).
+
+## Amendment, 2026-12-10: 5-fold repeated 3 times replaces leave-one-patient-out
+**Written after the baseline scores (leave-one-patient-out) were seen, before any model score.**
+**Why:** speed (15 training rounds instead of 56), and guidance to hold out about 20% repeatedly rather than one case at a time ([Varoquaux et al.](https://arxiv.org/abs/1606.05201); their evidence is mostly about leaving out single samples and accuracy, so it applies only in part).
+**Rule**
+- Patients are split into 5 folds, balanced by implant type, 3 times (`splits/hup_soz.json`, split seed 0). Contacts of a patient are never split.
+- A patient's metric is the mean over the 3 repeats. The patient stays the unit of statistics.
+- Penalty and RBF width are chosen inside each training set, leaving out one of its 4 folds at a time.
+- Models with a random feature map use seed 0, 1, 2 for repeats 1, 2, 3, so the range reported across repeats covers both sources.
+
+**Cost:** training on about 45 patients instead of 55. All baselines are rerun the same way. This replaces the outer and inner scheme above and in [0011](0011-baseline-analysis.md).
