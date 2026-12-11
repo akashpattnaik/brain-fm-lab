@@ -7,18 +7,21 @@ from matplotlib.colors import LinearSegmentedColormap
 
 SURFACE = "#ffffff"
 INK = "#191919"
-MUTED = "#666666"
+MUTED = "#555555"
 GRID = "#e6e6e6"
-ACCENT = "#257de0"  # the foundation model
-OTHER = "#9c9c9c"  # everything it is compared with
+# Chosen to differ in lightness as well as hue, so they survive colour blindness and
+# greyscale printing; both are at least 3:1 against the surface (tests check this).
+ACCENT = "#0b5cad"  # the foundation model
+OTHER = "#949494"  # everything it is compared with
 # one hue, light to dark: low to high score
-SCORES = LinearSegmentedColormap.from_list("scores", ["#cce3fd", "#519ced", "#0e3d7e"])
+SCORES = LinearSegmentedColormap.from_list("scores", ["#9ec5f0", "#2a78c9", "#06254a"])
 
 LABELS = {
     "model": "Foundation model",
     "conventional": "Combined baseline",
     "null_conrad": "Spatial null\n(region + density)",
     "spikes": "Spike rate",
+    "signal": "Spikes +\nband power",
     "bandpower": "Band power",
     "null_position": "Position only",
 }
