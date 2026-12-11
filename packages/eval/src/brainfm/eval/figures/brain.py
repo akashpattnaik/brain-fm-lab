@@ -106,7 +106,7 @@ def patient_figure(
         auroc = metrics.per_patient(rows, rows[method].to_numpy(), "soz")["auroc"].iloc[0]
         columns.append(
             (
-                style.label(method).split(chr(10))[0],
+                style.label(method).split("\n(")[0].replace("\n", " "),
                 f"AUROC {auroc:.2f}",
                 list(style.SCORES(rank)),
                 1.7 + 1.7 * rank,
@@ -124,7 +124,7 @@ def patient_figure(
                 axes[i, j].axis("off")
             box = axes[0, j].get_position()
             middle = (box.x0 + box.x1) / 2
-            figure.text(middle, 0.865, name, ha="center", fontsize=15, fontweight="bold")
+            figure.text(middle, 0.865, name, ha="center", fontsize=13.5, fontweight="bold")
             figure.text(middle, 0.825, note, ha="center", fontsize=13, color=style.MUTED)
         bar = figure.colorbar(
             ScalarMappable(Normalize(0, 1), style.SCORES),

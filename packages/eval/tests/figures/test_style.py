@@ -31,3 +31,8 @@ def test_colours_are_high_contrast_and_separable_without_hue():
     assert contrast(style.ACCENT, style.OTHER) >= 2
     ramp = [luminance(style.SCORES(x)) for x in (0.0, 0.25, 0.5, 0.75, 1.0)]
     assert ramp == sorted(ramp, reverse=True)
+
+
+def test_inline_names_are_one_line_and_keep_proper_nouns():
+    assert style.inline("model") == "Universal Brain Model biomarker"
+    assert style.inline("conventional") == "combined baseline"

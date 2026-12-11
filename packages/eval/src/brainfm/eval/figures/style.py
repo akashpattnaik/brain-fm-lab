@@ -17,8 +17,8 @@ OTHER = "#949494"  # everything it is compared with
 SCORES = LinearSegmentedColormap.from_list("scores", ["#9ec5f0", "#2a78c9", "#06254a"])
 
 LABELS = {
-    "model": "Foundation model",
-    "conventional": "Combined baseline",
+    "model": "Universal Brain\nModel biomarker",
+    "conventional": "Combined\nbaseline",
     "null_conrad": "Spatial null\n(region + density)",
     "spikes": "Spike rate",
     "signal": "Spikes +\nband power",
@@ -51,6 +51,12 @@ def context():
 
 def label(name: str) -> str:
     return LABELS.get(name, name)
+
+
+def inline(name: str) -> str:
+    """The name on one line, for use inside a phrase; proper nouns keep their capitals."""
+    text = label(name).replace("\n", " ")
+    return text if name == "model" else text[0].lower() + text[1:]
 
 
 def save(figure, path: Path, dpi: int = 160, tight: bool = True) -> Path:

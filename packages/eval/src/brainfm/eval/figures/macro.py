@@ -88,9 +88,7 @@ def paired_differences(results: pd.DataFrame, others: Sequence[str], reference: 
             )
         ax.set_xticks(range(len(others)), [style.label(o) for o in others])
         ax.set_ylim(min(d.min() for d in diffs) - 0.05, top + 0.22)
-        ax.set_ylabel(
-            f"AUROC difference per subject\n{style.label(reference).lower()} minus method"
-        )
+        ax.set_ylabel(f"AUROC difference per subject\n{style.inline(reference)} minus method")
     return figure
 
 
@@ -152,7 +150,7 @@ def lead_bars(results: pd.DataFrame, others: Sequence[str], reference: str = "mo
             max(h for *_, h in stats.values()) + 0.045,
         )
         ax.set_xlabel(
-            f"AUROC difference, {style.label(reference).lower()} minus method\n"
+            f"AUROC difference, {style.inline(reference)} minus method\n"
             f"paired over {len(wide)} subjects, 95% CI",
             fontsize=15,
         )
@@ -200,14 +198,7 @@ def channel_bars(summary: pd.DataFrame, chance_ap: float, accent: str = "model")
                 fontsize=11,
                 bbox={"facecolor": style.SURFACE, "edgecolor": "none", "pad": 1},
             )
-            # one word per line, so that neighbouring names cannot collide
-            names = [
-                style.label(m).replace("(region + density)", "(region +\ndensity)") for m in order
-            ]
-            names = [
-                n.replace("Combined ", "Combined\n").replace("Foundation ", "Foundation\n")
-                for n in names
-            ]
+            names = [style.label(m).replace("(region + ", "(region +\n") for m in order]
             ax.set_xticks(x, names, fontsize=11)
             ax.tick_params(length=0, axis="x")
             ax.tick_params(axis="y", labelsize=12)
@@ -277,7 +268,7 @@ def subgroup_forest(table: pd.DataFrame):
                     color=style.ACCENT if clear else style.SURFACE,
                     edgecolors=style.ACCENT,
                 )
-            ax.set_xlabel("minus " + style.label(other).replace("\n", " ").lower(), fontsize=9)
+            ax.set_xlabel("minus " + style.inline(other), fontsize=9)
             ax.grid(axis="x", color=style.GRID)
         counts = table[table["other"] == others[0]].set_index(["group", "value"])["patients"]
         first = np.atleast_1d(axes)[0]
@@ -289,5 +280,7 @@ def subgroup_forest(table: pd.DataFrame):
             ],
         )
         first.invert_yaxis()
-        figure.supxlabel("AUROC difference, foundation model minus method (95% CI)", y=-0.04)
+        figure.supxlabel(
+            "AUROC difference, Universal Brain Model biomarker minus method (95% CI)", y=-0.09
+        )
     return figure
