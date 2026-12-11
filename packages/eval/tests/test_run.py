@@ -185,3 +185,11 @@ def test_readout_experiment_end_to_end(tmp_path, monkeypatch, pytestconfig):
     for name in run.READOUTS:
         assert name in rows.index
     assert rows.loc["model_attention", "mean"] > 0.8
+
+
+def test_shuffled_labels_keep_each_patients_count():
+    frame = pd.DataFrame({"subject": ["a"] * 50 + ["b"] * 50, "soz": [True] * 5 + [False] * 95})
+    out = run.shuffle_within_patient(frame, "soz", seed=0)
+    assert out.groupby("subject")["soz"].sum().to_dict() == {"a": 5, "b": 0}
+    assert not out["soz"].equals(frame["soz"])
+    assert frame["soz"][:5].all()  # the input is left alone
