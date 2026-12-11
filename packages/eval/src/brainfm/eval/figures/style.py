@@ -12,9 +12,7 @@ GRID = "#e6e6e6"
 # greyscale printing; both are at least 3:1 against the surface (tests check this).
 ACCENT = "#0b5cad"  # the foundation model
 OTHER = "#949494"  # everything it is compared with
-# brain maps: a method's top picks. Shape also differs, so colour is never the only cue.
-HIT = "#1e7fe0"  # picked, and in the clinicians' onset zone (sphere)
-FALSE_PICK = "#c25e00"  # picked, but outside it (cube)
+HIT = "#1e7fe0"  # brain maps: fill of a method's picks; the clinicians' contacts get a ring
 
 LABELS = {
     "model": "Universal Brain\nModel",

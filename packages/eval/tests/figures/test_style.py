@@ -26,7 +26,7 @@ def contrast(a, b):
 
 
 def test_colours_are_high_contrast_and_separable_without_hue():
-    colours = (style.ACCENT, style.OTHER, style.MUTED, style.INK, style.HIT, style.FALSE_PICK)
+    colours = (style.ACCENT, style.OTHER, style.MUTED, style.INK, style.HIT)
     for colour in colours:
         assert contrast(colour, style.SURFACE) >= 3
     assert contrast(style.ACCENT, style.OTHER) >= 2
