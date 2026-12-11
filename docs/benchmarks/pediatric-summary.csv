@@ -1,0 +1,107 @@
+test,site,method,metric,subjects,mean,low,high
+channel,all,model,auroc,100,0.7447,0.6991,0.7887
+channel,all,model,average_precision,100,0.4318,0.3712,0.4963
+channel,all,model,pooled_auroc,100,0.7388,,
+channel,all,null_conrad,auroc,100,0.6293,0.5816,0.6750
+channel,all,null_conrad,average_precision,100,0.3250,0.2681,0.3822
+channel,all,null_conrad,pooled_auroc,100,0.5847,,
+channel,all,signal,auroc,100,0.8097,0.7714,0.8466
+channel,all,signal,average_precision,100,0.5167,0.4538,0.5802
+channel,all,signal,pooled_auroc,100,0.7763,,
+channel,all,spikes,auroc,100,0.8612,0.8242,0.8948
+channel,all,spikes,average_precision,100,0.6248,0.5589,0.6893
+channel,all,spikes,pooled_auroc,100,0.8391,,
+channel,all,conventional,auroc,100,0.7667,0.7213,0.8100
+channel,all,conventional,average_precision,100,0.5003,0.4351,0.5654
+channel,all,conventional,pooled_auroc,100,0.7588,,
+channel,all,model@blank_position,auroc,100,0.7632,0.7138,0.8099
+channel,all,model@blank_position,average_precision,100,0.4900,0.4242,0.5562
+channel,all,model@blank_position,pooled_auroc,100,0.7809,,
+channel,all,model - null_conrad,auroc,100,0.1154,0.0620,0.1705
+channel,all,model - null_conrad,average_precision,100,0.1068,0.0370,0.1749
+channel,all,model - signal,auroc,100,-0.0651,-0.1032,-0.0279
+channel,all,model - signal,average_precision,100,-0.0848,-0.1369,-0.0341
+channel,all,model - spikes,auroc,100,-0.1165,-0.1657,-0.0686
+channel,all,model - spikes,average_precision,100,-0.1929,-0.2540,-0.1344
+channel,all,model - conventional,auroc,100,-0.0220,-0.0565,0.0117
+channel,all,model - conventional,average_precision,100,-0.0685,-0.1135,-0.0232
+channel,all,model - model@blank_position,auroc,100,-0.0186,-0.0540,0.0187
+channel,all,model - model@blank_position,average_precision,100,-0.0581,-0.1043,-0.0096
+channel,Detroit,model,auroc,85,0.7322,0.6797,0.7810
+channel,Detroit,model,average_precision,85,0.4113,0.3436,0.4811
+channel,Detroit,model,pooled_auroc,85,0.7436,,
+channel,Detroit,null_conrad,auroc,85,0.6289,0.5771,0.6796
+channel,Detroit,null_conrad,average_precision,85,0.3359,0.2739,0.4001
+channel,Detroit,null_conrad,pooled_auroc,85,0.5936,,
+channel,Detroit,signal,auroc,85,0.8013,0.7594,0.8388
+channel,Detroit,signal,average_precision,85,0.4936,0.4260,0.5593
+channel,Detroit,signal,pooled_auroc,85,0.7695,,
+channel,Detroit,spikes,auroc,85,0.8647,0.8254,0.8995
+channel,Detroit,spikes,average_precision,85,0.6163,0.5455,0.6831
+channel,Detroit,spikes,pooled_auroc,85,0.8427,,
+channel,Detroit,conventional,auroc,85,0.7563,0.7060,0.8031
+channel,Detroit,conventional,average_precision,85,0.4847,0.4157,0.5522
+channel,Detroit,conventional,pooled_auroc,85,0.7605,,
+channel,Detroit,model@blank_position,auroc,85,0.7588,0.7063,0.8079
+channel,Detroit,model@blank_position,average_precision,85,0.4705,0.4001,0.5393
+channel,Detroit,model@blank_position,pooled_auroc,85,0.7763,,
+channel,Detroit,model - null_conrad,auroc,85,0.1033,0.0424,0.1649
+channel,Detroit,model - null_conrad,average_precision,85,0.0754,0.0001,0.1496
+channel,Detroit,model - signal,auroc,85,-0.0691,-0.1089,-0.0306
+channel,Detroit,model - signal,average_precision,85,-0.0823,-0.1391,-0.0263
+channel,Detroit,model - spikes,auroc,85,-0.1325,-0.1867,-0.0810
+channel,Detroit,model - spikes,average_precision,85,-0.2050,-0.2708,-0.1399
+channel,Detroit,model - conventional,auroc,85,-0.0241,-0.0626,0.0122
+channel,Detroit,model - conventional,average_precision,85,-0.0733,-0.1239,-0.0252
+channel,Detroit,model - model@blank_position,auroc,85,-0.0265,-0.0623,0.0089
+channel,Detroit,model - model@blank_position,average_precision,85,-0.0592,-0.1087,-0.0091
+channel,UCLA,model,auroc,15,0.8153,0.7266,0.8994
+channel,UCLA,model,average_precision,15,0.5480,0.4049,0.6918
+channel,UCLA,model,pooled_auroc,15,0.7062,,
+channel,UCLA,null_conrad,auroc,15,0.6317,0.5182,0.7455
+channel,UCLA,null_conrad,average_precision,15,0.2636,0.1604,0.3866
+channel,UCLA,null_conrad,pooled_auroc,15,0.5228,,
+channel,UCLA,signal,auroc,15,0.8576,0.7441,0.9436
+channel,UCLA,signal,average_precision,15,0.6473,0.4584,0.8196
+channel,UCLA,signal,pooled_auroc,15,0.8226,,
+channel,UCLA,spikes,auroc,15,0.8413,0.7257,0.9372
+channel,UCLA,spikes,average_precision,15,0.6725,0.4944,0.8352
+channel,UCLA,spikes,pooled_auroc,15,0.8085,,
+channel,UCLA,conventional,auroc,15,0.8251,0.7197,0.9188
+channel,UCLA,conventional,average_precision,15,0.5887,0.4162,0.7541
+channel,UCLA,conventional,pooled_auroc,15,0.7490,,
+channel,UCLA,model@blank_position,auroc,15,0.7886,0.6556,0.9032
+channel,UCLA,model@blank_position,average_precision,15,0.6003,0.4319,0.7555
+channel,UCLA,model@blank_position,pooled_auroc,15,0.8140,,
+channel,UCLA,model - null_conrad,auroc,15,0.1836,0.0832,0.2783
+channel,UCLA,model - null_conrad,average_precision,15,0.2844,0.1649,0.4125
+channel,UCLA,model - signal,auroc,15,-0.0423,-0.1407,0.0813
+channel,UCLA,model - signal,average_precision,15,-0.0993,-0.2441,0.0385
+channel,UCLA,model - spikes,auroc,15,-0.0260,-0.1337,0.1044
+channel,UCLA,model - spikes,average_precision,15,-0.1245,-0.2749,0.0010
+channel,UCLA,model - conventional,auroc,15,-0.0098,-0.0916,0.0833
+channel,UCLA,model - conventional,average_precision,15,-0.0407,-0.1753,0.0811
+channel,UCLA,model - model@blank_position,auroc,15,0.0267,-0.0969,0.1700
+channel,UCLA,model - model@blank_position,average_precision,15,-0.0522,-0.1990,0.1125
+channel,all,model@blank_position - signal,auroc,100,-0.0465,-0.0795,-0.0152
+outcome,all,model,auc,159,0.5761,0.4846,0.6677
+outcome,all,null_conrad,auc,159,0.6442,0.5503,0.7324
+outcome,all,signal,auc,159,0.5523,0.4533,0.6550
+outcome,all,spikes,auc,159,0.5935,0.4980,0.6935
+outcome,all,conventional,auc,159,0.6083,0.5148,0.7004
+outcome,all,model@blank_position,auc,159,0.4776,0.3808,0.5768
+outcome,all,clinician_soz,auc,159,0.5476,0.4435,0.6504
+outcome,all,resected_fraction,auc,159,0.4438,0.3466,0.5442
+outcome,all,model - null_conrad,auc,159,-0.0681,-0.1899,0.0608
+outcome,all,model - signal,auc,159,0.0237,-0.0643,0.1084
+outcome,all,model - spikes,auc,159,-0.0174,-0.1246,0.0863
+outcome,all,model - conventional,auc,159,-0.0323,-0.1105,0.0472
+outcome,all,model - model@blank_position,auc,159,0.0985,-0.0025,0.1947
+outcome,all,model - clinician_soz,auc,159,0.0285,-0.0932,0.1504
+outcome,all,model - resected_fraction,auc,159,0.1323,-0.0065,0.2691
+outcome,all,null_conrad - resected_fraction,auc,159,0.2004,0.0428,0.3515
+outcome,all,signal - resected_fraction,auc,159,0.1085,-0.0330,0.2517
+outcome,all,spikes - resected_fraction,auc,159,0.1497,0.0031,0.2982
+outcome,all,conventional - resected_fraction,auc,159,0.1646,0.0180,0.3128
+outcome,all,model@blank_position - resected_fraction,auc,159,0.0338,-0.0890,0.1575
+outcome,all,clinician_soz - resected_fraction,auc,159,0.1038,-0.0633,0.2669
