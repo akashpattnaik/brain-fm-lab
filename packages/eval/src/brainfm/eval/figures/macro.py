@@ -372,5 +372,5 @@ def headline_dots(summary: pd.DataFrame):
                            & (summary["size"] == 0)].set_index("method")  # fmt: skip
             _dot_panel(ax, rows, order)
             ax.set_title(cohort.capitalize(), loc="left", fontweight="bold", fontsize=20)
-        axes[1].set_xlabel("AUROC (0.5 is chance)")
+        axes[1].set_xlabel("AUROC: onset-zone contacts vs\ncontacts left in place (0.5 is chance)")
     return figure
