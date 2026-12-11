@@ -280,7 +280,5 @@ def subgroup_forest(table: pd.DataFrame):
             ],
         )
         first.invert_yaxis()
-        figure.supxlabel(
-            "AUROC difference, Universal Brain Model minus method (95% CI)", y=-0.09
-        )
+        figure.supxlabel("AUROC difference, Universal Brain Model minus method (95% CI)", y=-0.09)
     return figure
