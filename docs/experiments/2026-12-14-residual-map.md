@@ -1,0 +1,21 @@
+# Residual map: where the recording adds to the electrode map
+
+Figure: `docs/figures/residual-map-children.png`, from `scripts/residual_map.py`.
+
+**Quantity.** Per contact, the Universal Brain Model's within-subject rank minus the spatial null model's rank
+(electrode region and density, no EEG), signed toward the clinicians' call: onset contacts count as model - null,
+contacts left in place as null - model. Ranks are the child-trained, five-fold out-of-fold scores averaged over
+repeats; the script recomputes them and refuses to run if the per-subject AUROC drifts from the committed values.
+Gains are Gaussian-smoothed (9 mm) on the fsaverage surface; points with fewer than 6 subjects within 18 mm are grey.
+
+**Result (children, 100 subjects, 8,223 contacts).** Mean gain is +0.20 on onset contacts and +0.05 on contacts left
+in place. The map is positive around the sylvian fissure and temporal-parietal cortex, and negative at the frontal
+pole, occipital cortex and the medial surface, where electrode placement alone ranked contacts as well or better.
+
+**Limits.**
+- Adults are not mapped: the mean gain over their 36 scored subjects is about +0.01, so the map would be noise
+  (the model does not reliably beat the spatial null model there).
+- The map is smoothed and pooled across subjects. Coverage differs by region, and the grey mask only counts subjects,
+  not contacts or onset zones. Orange regions may reflect few onset contacts rather than a real deficit.
+- No uncertainty is shown; a subject-level bootstrap of the map is not done.
+- Pretraining data may include these recordings (without clinical labels).
