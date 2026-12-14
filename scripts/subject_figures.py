@@ -48,23 +48,30 @@ def scatter(table: pd.DataFrame):
 
 def ranked(table: pd.DataFrame):
     """Per cohort, subjects left to right by the model's AUROC; spike rate on the same column."""
-    with style.context():
-        fig, axes = plt.subplots(2, 1, figsize=(11, 7), layout="constrained", sharey=True)
+    plain = {"font.size": 13, "axes.labelsize": 13, "xtick.labelsize": 12, "ytick.labelsize": 12}
+    with style.context(), plt.rc_context(plain):
+        fig, axes = plt.subplots(2, 1, figsize=(8, 8), layout="constrained", sharey=True)
+        fig.suptitle(
+            "Universal Brain Model vs spike rate, per subject",
+            x=0.0, ha="left", fontsize=19, fontweight="bold",
+        )  # fmt: skip
         for ax, (cohort, title) in zip(axes, COHORTS.items(), strict=True):
             v = wide(table, cohort).sort_values("model")
+            n_win, n = wins(v)
             x = np.arange(len(v))
             lower = np.minimum(v["model"], v["spikes"])
             upper = np.maximum(v["model"], v["spikes"])
             ax.vlines(x, lower, upper, color=style.GRID, lw=1.6)
-            ax.scatter(x, v["spikes"], s=16, color=style.OTHER, label="Spike rate", zorder=3)
-            ax.scatter(x, v["model"], s=22, color=style.ACCENT, label="Universal Brain Model",
+            ax.scatter(x, v["spikes"], s=22, color=style.OTHER, label="Spike rate", zorder=3)
+            ax.scatter(x, v["model"], s=30, color=style.ACCENT, label="Universal Brain Model",
                        zorder=4)  # fmt: skip
             ax.axhline(0.5, color=style.INK, lw=0.8)
             ax.set_xlim(-1, len(v))
             ax.set_xticks([])
             ax.set_ylabel("AUROC (0.5 is chance)")
-            ax.set_title(title, loc="left", fontweight="bold", fontsize=13)
             ax.set_xlabel("Subjects, ordered by model score")
+            ax.set_title(f"{title}: model higher in {n_win} of {n}", loc="left",
+                         fontweight="bold", fontsize=15)  # fmt: skip
         axes[0].legend(loc="lower right", frameon=False)
     return fig
 
