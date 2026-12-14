@@ -36,7 +36,7 @@ REACH = 18.0  # mm, radius in which subjects are counted
 MIN_SUBJECTS = 6
 # grey in the middle, the model's blue where the recording helped, orange where the map alone did
 CMAP = LinearSegmentedColormap.from_list("gain", ["#d9731a", "#eeeeee", style.ACCENT])
-LIMIT = 0.25
+LIMIT = 0.25  # of a subject's ranking, i.e. 25 percentile points
 
 
 def add_gain(frame: pd.DataFrame) -> pd.DataFrame:
@@ -94,35 +94,54 @@ def render(surface, values: np.ndarray, view: str, size: int = 900) -> np.ndarra
     return image
 
 
+def trim(image: np.ndarray, pad: int = 12) -> np.ndarray:
+    """Crop a render to its non-background pixels, plus `pad`."""
+    content = (image[..., :3] < 250).any(axis=2)
+    rows, cols = np.where(content.any(axis=1))[0], np.where(content.any(axis=0))[0]
+    top, bottom = max(rows[0] - pad, 0), rows[-1] + pad
+    left, right = max(cols[0] - pad, 0), cols[-1] + pad
+    return image[top:bottom, left:right]
+
+
 def figure(contacts: pd.DataFrame, surface, n_subjects: int):
     vertices = np.vstack([v for v, _ in surface])
     value, count = smooth(contacts, vertices)
     value[count < MIN_SUBJECTS] = np.nan
     views = [("left", "Left side"), ("top", "From above"), ("right", "Right side")]
     with mpl.rc_context(style.RC):
-        fig, axes = plt.subplots(1, 3, figsize=(12, 4.9))
-        fig.subplots_adjust(left=0.0, right=1.0, top=0.86, bottom=0.27, wspace=0.0)
-        for ax, (view, title) in zip(axes, views, strict=True):
-            ax.imshow(render(surface, value, view))
-            ax.set_title(title, color=style.MUTED, fontsize=11)
+        images = [trim(render(surface, value, view)) for view, _ in views]
+        ratios = [im.shape[1] / im.shape[0] for im in images]
+        fig, axes = plt.subplots(
+            1, 3, figsize=(11, 3.3), gridspec_kw={"width_ratios": ratios, "wspace": 0.04}
+        )
+        fig.subplots_adjust(left=0.0, right=1.0, top=0.86, bottom=0.17)
+        for ax, image, (_, title) in zip(axes, images, views, strict=True):
+            ax.imshow(image)
+            ax.set_title(title, color=style.MUTED, fontsize=11, pad=4)
             ax.axis("off")
         fig.suptitle(
-            "Where the recording adds to the electrode map",
-            x=0.02, y=0.97, ha="left", fontsize=17, fontweight="bold",
+            "Where the EEG helps beyond the electrode map",
+            x=0.0, y=1.06, ha="left", fontsize=17, fontweight="bold",
         )  # fmt: skip
-        bar = fig.add_axes((0.36, 0.215, 0.28, 0.03))
+        bar = fig.add_axes((0.36, 0.11, 0.28, 0.035))
         bar.imshow(np.linspace(0, 1, 256)[None], cmap=CMAP, aspect="auto")
         bar.set_yticks([])
-        bar.set_xticks([0, 127, 255], ["electrode map\nranked better", "same", "model\nranked better"])
+        ticks = [0, 63.75, 127.5, 191.25, 255]
+        bar.set_xticks(ticks, [f"{v:+d}".replace("+0", "0") for v in (-25, -12, 0, 12, 25)])
+        bar.set_xlabel(
+            "Percentile points: how far closer to the clinicians' call the model puts a contact than the "
+            "electrode map alone\n(+20 = a true onset contact sits 20 points higher in the child's ranking; "
+            "a preserved contact, 20 points lower)",
+            fontsize=9, color=style.MUTED, labelpad=6,
+        )  # fmt: skip
         bar.tick_params(length=0, labelsize=9)
         for spine in bar.spines.values():
             spine.set_visible(False)
         fig.text(
-            0.02, 0.01,
-            f"{n_subjects} children, {len(contacts)} contacts (onset zone and contacts left in place). "
-            "Each contact: Universal Brain Model rank minus spatial null model rank,\nsigned toward the "
-            "clinicians' call, within subject; smoothed over 9 mm. Grey: fewer than "
-            f"{MIN_SUBJECTS} subjects nearby. Pretraining data may include these recordings.",
+            0.0, -0.17,
+            f"{n_subjects} children, {len(contacts)} contacts (clinicians' onset zone and contacts left in place). "
+            "Electrode map = spatial null model (region and density, no EEG). Averaged over nearby\n"
+            f"contacts (9 mm); grey where fewer than {MIN_SUBJECTS} children contribute.",
             fontsize=8.5, color=style.MUTED, va="bottom",
         )  # fmt: skip
     return fig
