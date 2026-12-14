@@ -19,3 +19,11 @@ pole, occipital cortex and the medial surface, where electrode placement alone r
   not contacts or onset zones. Orange regions may reflect few onset contacts rather than a real deficit.
 - No uncertainty is shown; a subject-level bootstrap of the map is not done.
 - Pretraining data may include these recordings (without clinical labels).
+
+## Per-subject figures
+
+`scripts/subject_figures.py` draws two views of `docs/benchmarks/learning-curve-per-subject.csv` (trained and tested
+within each cohort, all training subjects): `subjects-scatter.png` (model against spike rate AUROC, one dot per
+subject) and `subjects-ranked.png` (subjects ordered by the model's AUROC, spike rate in the same column). The model is
+higher than spike rate in 57 of 100 children and 23 of 36 adults; the mean gain (+0.04, +0.07) comes with large
+subject-to-subject spread and a few subjects where the model is far worse. Many children sit at a ceiling near 1.0.

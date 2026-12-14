@@ -44,9 +44,7 @@ def add_gain(frame: pd.DataFrame) -> pd.DataFrame:
     return frame.assign(gain=(frame["model"] - frame["null_conrad"]) * sign)
 
 
-def smooth(
-    contacts: pd.DataFrame, vertices: np.ndarray
-) -> tuple[np.ndarray, np.ndarray]:
+def smooth(contacts: pd.DataFrame, vertices: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """(kernel-weighted mean gain, number of subjects within REACH) at each vertex, in mm."""
     at = contacts[["x", "y", "z"]].to_numpy() * 1000
     gain = contacts["gain"].to_numpy()
