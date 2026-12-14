@@ -69,9 +69,9 @@ def ranked(table: pd.DataFrame):
             ax.set_xlim(-1, len(v))
             ax.set_xticks([])
             ax.set_ylabel("AUROC (0.5 is chance)")
-            ax.set_xlabel("Subjects, ordered by model score")
             ax.set_title(f"{title}: model higher in {n_win} of {n}", loc="left",
                          fontweight="bold", fontsize=15)  # fmt: skip
+        axes[1].set_xlabel("Subjects, ordered by model score")
         axes[0].legend(loc="lower right", frameon=False)
     return fig
 
