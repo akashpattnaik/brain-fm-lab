@@ -53,7 +53,7 @@ def ranked(table: pd.DataFrame):
         fig, axes = plt.subplots(2, 1, figsize=(8, 8), layout="constrained", sharey=True)
         fig.suptitle(
             "How well does a foundation model rank clinician-marked\n"
-            "seizure onset-zone contacts above contacts left in place?",
+            "seizure onset zone contacts above contacts left in place?",
             x=0.0, y=1.01, ha="left", fontsize=16.5, fontweight="bold",
         )  # fmt: skip
         fig.get_layout_engine().set(rect=(0, 0, 1, 0.92))
