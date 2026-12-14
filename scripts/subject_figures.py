@@ -53,7 +53,14 @@ def ranked(table: pd.DataFrame):
         fig, axes = plt.subplots(2, 1, figsize=(8, 8), layout="constrained", sharey=True)
         fig.suptitle(
             "Universal Brain Model vs spike rate, per subject",
-            x=0.0, ha="left", fontsize=19, fontweight="bold",
+            x=0.0, y=1.01, ha="left", fontsize=19, fontweight="bold",
+        )  # fmt: skip
+        fig.get_layout_engine().set(rect=(0, 0, 1, 0.885))
+        fig.text(
+            0.0, 0.955,
+            "AUROC: how well a method ranks a subject's clinician-marked onset-zone contacts above\n"
+            "contacts left in place (1 = all onset contacts on top, 0.5 = chance)",
+            fontsize=11.5, color=style.MUTED, va="top",
         )  # fmt: skip
         for ax, (cohort, title) in zip(axes, COHORTS.items(), strict=True):
             v = wide(table, cohort).sort_values("model")
