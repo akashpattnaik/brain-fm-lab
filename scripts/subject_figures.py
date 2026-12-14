@@ -56,13 +56,7 @@ def ranked(table: pd.DataFrame):
             "onset-zone contacts above contacts left in place?",
             x=0.0, y=1.01, ha="left", fontsize=15, fontweight="bold",
         )  # fmt: skip
-        fig.get_layout_engine().set(rect=(0, 0, 1, 0.86))
-        fig.text(
-            0.0, 0.925,
-            "AUROC: 1 = every onset-zone contact ranked above every preserved one, 0.5 = chance.\n"
-            "Universal Brain Model vs spike rate, one column per subject.",
-            fontsize=11.5, color=style.MUTED, va="top",
-        )  # fmt: skip
+        fig.get_layout_engine().set(rect=(0, 0, 1, 0.92))
         for ax, (cohort, title) in zip(axes, COHORTS.items(), strict=True):
             v = wide(table, cohort).sort_values("model")
             n_win, n = wins(v)
