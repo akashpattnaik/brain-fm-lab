@@ -46,18 +46,27 @@ def scatter(table: pd.DataFrame):
     return fig
 
 
-def ranked(table: pd.DataFrame):
-    """Per cohort, subjects left to right by the model's AUROC; spike rate on the same column."""
-    plain = {"font.size": 13, "axes.labelsize": 13, "xtick.labelsize": 12, "ytick.labelsize": 12}
+def ranked(table: pd.DataFrame, main_text: bool = False):
+    """Per cohort, subjects left to right by the model's AUROC; spike rate on the same column.
+
+    The post version is square and carries the question as its title; the main-text version is
+    wider, smaller in type, and has no title (the caption carries it).
+    """
+    size = 11 if main_text else 13
+    plain = {"font.size": size, "axes.labelsize": size, "xtick.labelsize": size - 1,
+             "ytick.labelsize": size - 1}  # fmt: skip
     with style.context(), plt.rc_context(plain):
-        fig, axes = plt.subplots(2, 1, figsize=(8, 8), layout="constrained", sharey=True)
-        fig.suptitle(
-            "How well does a foundation model rank clinician-marked\n"
-            "seizure onset zone contacts above contacts left in place?",
-            x=0.0, y=1.01, ha="left", fontsize=16.5, fontweight="bold",
-        )  # fmt: skip
-        fig.get_layout_engine().set(rect=(0, 0, 1, 0.92))
-        for ax, (cohort, title) in zip(axes, COHORTS.items(), strict=True):
+        fig, axes = plt.subplots(
+            2, 1, figsize=(7.2, 6.2) if main_text else (8, 8), layout="constrained", sharey=True
+        )
+        if not main_text:
+            fig.suptitle(
+                "How well does a foundation model rank clinician-marked\n"
+                "seizure onset zone contacts above contacts left in place?",
+                x=0.0, y=1.01, ha="left", fontsize=16.5, fontweight="bold",
+            )  # fmt: skip
+            fig.get_layout_engine().set(rect=(0, 0, 1, 0.92))
+        for ax, (cohort, name) in zip(axes, COHORTS.items(), strict=True):
             v = wide(table, cohort).sort_values("model")
             n_win, n = wins(v)
             x = np.arange(len(v))
@@ -71,8 +80,8 @@ def ranked(table: pd.DataFrame):
             ax.set_xlim(-1, len(v))
             ax.set_xticks([])
             ax.set_ylabel("AUROC (0.5 is chance)")
-            ax.set_title(f"{title}: model higher in {n_win} of {n}", loc="left",
-                         fontweight="bold", fontsize=15)  # fmt: skip
+            ax.set_title(f"{name}: model higher in {n_win} of {n}", loc="left",
+                         fontweight="bold", fontsize=size + 2)  # fmt: skip
         axes[1].set_xlabel("Subjects, ordered by model score")
         axes[0].legend(loc="lower right", frameon=False)
     return fig
@@ -83,6 +92,8 @@ def main() -> None:
     out = Path("docs/figures")
     style.save(scatter(table), out / "subjects-scatter.png", dpi=150)
     style.save(ranked(table), out / "subjects-ranked.png", dpi=150)
+    style.save(ranked(table, main_text=True), out / "subjects-ranked-main.png", dpi=300)
+    style.save(ranked(table, main_text=True), out / "subjects-ranked-main.png", dpi=300)
 
 
 if __name__ == "__main__":

@@ -27,3 +27,14 @@ within each cohort, all training subjects): `subjects-scatter.png` (model agains
 subject) and `subjects-ranked.png` (subjects ordered by the model's AUROC, spike rate in the same column). The model is
 higher than spike rate in 57 of 100 children and 23 of 36 adults; the mean gain (+0.04, +0.07) comes with large
 subject-to-subject spread and a few subjects where the model is far worse. Many children sit at a ceiling near 1.0.
+
+## Main-text caption for `subjects-ranked-main.png`
+
+**Figure X. Per-subject onset zone AUROC of the Universal Brain Model and of interictal spike rate.** AUROC for
+ranking clinician-marked seizure onset zone contacts above contacts left in place, within each seizure-free subject:
+100 children (ds005398) and 36 adults (ds004100). Each column is one subject, ordered by the model's AUROC; the grey
+line joins the two methods' scores for that subject. An AUROC of 1 means every onset zone contact is ranked above
+every contact left in place, and 0.5 (horizontal line) is chance. The model (frozen, with a linear probe) was trained
+and tested within each population, with five-fold cross-validation across subjects. It scored higher than spike rate in
+57 of 100 children (mean AUROC 0.90 vs 0.86) and 23 of 36 adults (0.82 vs 0.75). The model's pretraining data may
+include these recordings (without clinical labels).
